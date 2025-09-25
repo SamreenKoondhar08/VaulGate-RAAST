@@ -1,0 +1,50 @@
+/*Moeez Custom Class*/
+
+.wallet-component{
+    box-shadow: var(--lumo-box-shadow-s);
+    border-radius: 10%;
+
+
+    background: #FDC830;  /* fallback for old browsers */
+    background: -webkit-linear-gradient(to right, #F37335, #FDC830);  /* Chrome 10-25, Safari 5.1-6 */
+    background: linear-gradient(to right, #F37335, #FDC830); /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+
+}
+
+.wallet-component-status-field{
+    align-items: center;
+    font-size: var(--lumo-font-size-m);
+    font-weight: 700;
+    height: var(--lumo-size-l);
+}
+
+.wallet-component-balance-field{
+    align-items: center;
+    font-size: var(--lumo-font-size-m);
+    font-weight: 700;
+    height: var(--lumo-size-l);
+    /*padding: var(--lumo-space-m);*/
+}
+
+.wallet-component-header{
+    border-radius: 10%;
+    align-items: start;
+    justify-content: start;
+    padding: var(--lumo-space-m);
+}
+
+.wallet-component-body{
+    align-items: start;
+    justify-content: start;
+    padding: var(--lumo-space-l);
+    border-radius: 10%;
+
+    background: #eafbea;  /* fallback for old browsers */
+    /*background: #bdc3c7;  !* fallback for old browsers *!*/
+    /*background: -webkit-linear-gradient(to right, #2c3e50, #bdc3c7);  !* Chrome 10-25, Safari 5.1-6 *!*/
+    /*background: linear-gradient(to right, #2c3e50, #bdc3c7); !* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ *!*/
+
+    /*vertical-align: baseline;*/
+
+    vertical-align: center;
+}

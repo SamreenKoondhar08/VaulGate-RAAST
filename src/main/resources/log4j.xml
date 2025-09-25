@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE log4j:configuration SYSTEM "log4j.dtd">
+
+<log4j:configuration xmlns:log4j="http://jakarta.apache.org/log4j/">
+
+    <appender name="CONSOLE" class="org.apache.log4j.ConsoleAppender">
+        <layout class="org.apache.log4j.EnhancedPatternLayout">
+            <!--            <param name="ConversionPattern" value="[%p] %m%n"/>-->
+            <!--            <param name="ConversionPattern" value="%black(%d{ISO8601}) %highlight(%-5level) [%blue(%t)] %yellow(%C{1.}): %msg%n%throwable"/>-->
+            <param name="ConversionPattern" value="%d %p %C{1.} [%t] %m%n"/>
+        </layout>
+    </appender>
+
+    <!--<appender name="MISC" class="org.apache.log4j.DailyRollingFileAppender">
+         <param name="file" value="web/WEB-INF/logs/SwitchUI_misc.log"/>
+         <param name="datePattern" value=".yyyy-MM-dd"/>
+         <layout class="org.apache.log4j.PatternLayout">
+             <param name="ConversionPattern" value="[%p] (%d) %m%n"/>
+         </layout>
+     </appender>-->
+
+    <!--<appender name="MAIN" class="org.apache.log4j.DailyRollingFileAppender">
+        <param name="file" value="./logs/WalletLogFile.log"/>
+        <param name="datePattern" value=".yyyy-MM-dd"/>
+        <layout class="org.apache.log4j.EnhancedPatternLayout">
+            <param name="ConversionPattern" value="[%p] (%d) %m%n"/>-->
+
+    <!--            <param name="ConversionPattern" value="%d %p %C{1.} [%t] %m%n"/>-->
+    <!--        </layout>-->
+    <!--    </appender>-->
+
+
+    <!--    // Working Block Start-->
+    <appender name="MAIN" class="org.apache.log4j.rolling.RollingFileAppender">
+        <rollingPolicy class="org.apache.log4j.rolling.TimeBasedRollingPolicy">
+            <param name="ActiveFileName" value="./logs/ApiGatewayLogFile.log" />
+            <!--            <param name="FileNamePattern" value="./logs/WalletLogFile.%d{MM-dd-yyyy-HH-mm}.%i.log.gz" />-->
+            <!--            <param name="FileNamePattern" value="./logs/WalletLogFile.%d{dd-MM-yyyy}.%i.log.gz" />-->
+            <param name="FileNamePattern" value="./logs/ApiGatewayLogFile.%d{dd-MM-yyyy}.log.gz" />
+
+        </rollingPolicy>
+
+        <!--        Working ok but Creating issue with daily rollover-->
+        <!--        <triggeringPolicy-->
+        <!--                class="org.apache.log4j.rolling.SizeBasedTriggeringPolicy">-->
+        <!--&lt;!&ndash;            <param name="MaxFileSize" value="5242880" />&ndash;&gt;-->
+        <!--            <param name="MaxFileSize" value="10485760" />-->
+        <!--        </triggeringPolicy>-->
+
+
+        <layout class="org.apache.log4j.EnhancedPatternLayout">
+            <!--            <param name="ConversionPattern" value="%d{yyyy-MM-dd HH:mm:ss} %-5p %C{1.} [%t]  - %m%n" />-->
+<!--            <param name="ConversionPattern" value="%d{yyyy-MM-dd HH:mm:ss.SSS} -%5p PID:[%t] %-40.40logger{39} : %m%n" />-->
+            <param name="ConversionPattern" value="%d{yyyy-MM-dd HH:mm:ss.SSS} -%5p %-40.40logger{39} : %m%n" />
+
+        </layout>
+    </appender>
+
+
+    <logger name="org.apache" additivity="false">
+        <level value="WARN"/>
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="MAIN"/>
+    </logger>
+
+
+    <logger name="org.hibernate" additivity="false">
+        <level value="INFO"/>
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="MAIN"/>
+    </logger>
+
+
+    <logger name="com.gmail.moeez.spring" additivity="false">
+        <level value="INFO"/>
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="MAIN"/>
+    </logger>
+
+
+    <root>
+        <level value="ERROR"/>
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="MAIN"/>
+    </root>
+
+</log4j:configuration>

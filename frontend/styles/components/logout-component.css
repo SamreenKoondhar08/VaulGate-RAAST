@@ -1,0 +1,19 @@
+.logout-vertical-layout{
+    /*background : var(--login-primary-color-1);*/
+    /*background : var(--login-primary-color-2);*/
+    /*background : var(--login-primary-color-3);*/
+
+    /*width: 350px;*/
+    width: 250px;
+    border-radius: var(--lumo-border-radius);
+    box-shadow: var(--lumo-box-shadow-s);
+    margin: var(--lumo-space-xs);
+    height: auto;
+}
+
+.logout-message{
+    color: var(--default-font-primary-color);
+    /*font-weight: bold;*/
+    font-size: var(--lumo-icon-size-s);
+    align-content: center;
+}

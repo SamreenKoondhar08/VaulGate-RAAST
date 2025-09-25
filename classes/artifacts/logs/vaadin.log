@@ -1,0 +1,175 @@
+11-11-2019 14:58:53.377 [restartedMain] INFO  com.gmail.moeez.spring.Application.logStarting - Starting Application on DESKTOP-98KF2SM with PID 14264 (started by HP in D:\Moeez Ur Rehman\Merchant Portal Projects\merchant-portal)
+11-11-2019 14:58:53.392 [restartedMain] DEBUG com.gmail.moeez.spring.Application.logStarting - Running with Spring Boot v2.1.7.RELEASE, Spring v5.1.9.RELEASE
+11-11-2019 14:58:53.392 [restartedMain] INFO  com.gmail.moeez.spring.Application.logStartupProfileInfo - No active profile set, falling back to default profiles: default
+11-11-2019 14:58:53.439 [restartedMain] INFO  o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor.logTo - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+11-11-2019 14:58:53.439 [restartedMain] INFO  o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor.logTo - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+11-11-2019 14:58:54.501 [restartedMain] INFO  o.s.b.w.e.tomcat.TomcatWebServer.initialize - Tomcat initialized with port(s): 8080 (http)
+11-11-2019 14:58:54.517 [restartedMain] INFO  o.a.catalina.core.StandardService.log - Starting service [Tomcat]
+11-11-2019 14:58:54.517 [restartedMain] INFO  o.a.catalina.core.StandardEngine.log - Starting Servlet engine: [Apache Tomcat/9.0.22]
+11-11-2019 14:58:54.595 [restartedMain] INFO  o.a.c.c.C.[Tomcat].[localhost].[/].log - Initializing Spring embedded WebApplicationContext
+11-11-2019 14:58:54.595 [restartedMain] INFO  o.s.web.context.ContextLoader.prepareWebApplicationContext - Root WebApplicationContext: initialization completed in 1156 ms
+11-11-2019 14:59:06.092 [restartedMain] INFO  c.v.f.s.VaadinServletContextInitializer.contextInitialized - Search for subclasses and classes with annotations took 11 seconds
+11-11-2019 14:59:06.108 [restartedMain] INFO  c.v.f.s.startup.DevModeInitializer.initDevModeHandler - Starting dev-mode updaters in D:\Moeez Ur Rehman\Merchant Portal Projects\merchant-portal folder.
+11-11-2019 14:59:06.108 [restartedMain] INFO  dev-updater.<init> - Scanning classes to find frontend configurations and dependencies...
+11-11-2019 14:59:07.389 [restartedMain] INFO  dev-updater.<init> - Visited 1599 classes. Took 1273 ms.
+11-11-2019 14:59:07.389 [restartedMain] INFO  dev-updater.execute - Skipping `npm install`.
+11-11-2019 14:59:07.389 [restartedMain] INFO  dev-updater.execute - Copying frontend resources from jar files ...
+11-11-2019 14:59:07.498 [restartedMain] INFO  dev-updater.execute - Visited 11 resources. Took 111 ms.
+11-11-2019 14:59:07.514 [restartedMain] INFO  dev-updater.updateMainJsFile - Updated D:\Moeez Ur Rehman\Merchant Portal Projects\merchant-portal\target\frontend\generated-flow-imports.js
+11-11-2019 14:59:09.513 [restartedMain] INFO  dev-webpack.<init> - Starting webpack-dev-server, port: 57337 dir: D:\Moeez Ur Rehman\Merchant Portal Projects\merchant-portal
+   C:\Program Files\nodejs\node.exe D:\Moeez Ur Rehman\Merchant Portal Projects\merchant-portal\node_modules\webpack-dev-server\bin\webpack-dev-server.js --config D:\Moeez Ur Rehman\Merchant Portal Projects\merchant-portal\webpack.config.js --port 57337 --watchDogPort=57336 -d --inline=false
+11-11-2019 14:59:10.841 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mi ｢wds｣: Project is running at http://localhost:57337/webpack-dev-server/[0m
+11-11-2019 14:59:10.841 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mi ｢wds｣: webpack output is served from /[0m
+11-11-2019 14:59:10.841 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mi ｢wds｣: Content not from webpack is served from D:\Moeez Ur Rehman\Merchant Portal Projects\merchant-portal, src/main/webapp[0m
+11-11-2019 14:59:10.841 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mWatchdog connected.[0m
+11-11-2019 14:59:14.356 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m         Serving the 'stats.json' file dynamically.[0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mi ｢wdm｣: Hash: 5f51bc8dc639439c3965[0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mVersion: webpack 4.30.0[0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mTime: 3564ms[0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mBuilt at: 11/11/2019 2:59:14 PM[0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                                                                     Asset       Size      Chunks                    Chunk Names[0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                         build/vaadin-bundle-86f0f26a3d76f53bdfd3.cache.js   6.74 MiB      bundle  [emitted]  [big]  bundle[0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                      build/vaadin-bundle-86f0f26a3d76f53bdfd3.cache.js.gz   1.69 MiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                     build/vaadin-bundle.es5-3ae3ee57f28cc320485b.cache.js   7.52 MiB  bundle.es5  [emitted]  [big]  bundle.es5[0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                  build/vaadin-bundle.es5-3ae3ee57f28cc320485b.cache.js.gz   1.78 MiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                                          build\webcomponentsjs\LICENSE.md   1.52 KiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                                           build\webcomponentsjs\README.md   10.5 KiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                         build\webcomponentsjs\bundles\webcomponents-ce.js   19.7 KiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                     build\webcomponentsjs\bundles\webcomponents-ce.js.map    129 KiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                   build\webcomponentsjs\bundles\webcomponents-sd-ce-pf.js    112 KiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m               build\webcomponentsjs\bundles\webcomponents-sd-ce-pf.js.map    666 KiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                      build\webcomponentsjs\bundles\webcomponents-sd-ce.js   83.9 KiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                  build\webcomponentsjs\bundles\webcomponents-sd-ce.js.map    539 KiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                         build\webcomponentsjs\bundles\webcomponents-sd.js   65.2 KiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                     build\webcomponentsjs\bundles\webcomponents-sd.js.map    410 KiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                      build\webcomponentsjs\custom-elements-es5-adapter.js  950 bytes              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                                        build\webcomponentsjs\package.json   2.48 KiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mbuild\webcomponentsjs\src\entrypoints\custom-elements-es5-adapter-index.js  659 bytes              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m       build\webcomponentsjs\src\entrypoints\webcomponents-bundle-index.js   1.66 KiB              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m           build\webcomponentsjs\src\entrypoints\webcomponents-ce-index.js  675 bytes              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m        build\webcomponentsjs\src\entrypoints\webcomponents-sd-ce-index.js  860 bytes              [emitted]         [0m
+11-11-2019 14:59:14.512 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m     build\webcomponentsjs\src\entrypoints\webcomponents-sd-ce-pf-index.js   1.22 KiB              [emitted]         [0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m           build\webcomponentsjs\src\entrypoints\webcomponents-sd-index.js  767 bytes              [emitted]         [0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                             build\webcomponentsjs\webcomponents-bundle.js    113 KiB              [emitted]         [0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                         build\webcomponentsjs\webcomponents-bundle.js.map    669 KiB              [emitted]         [0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m                             build\webcomponentsjs\webcomponents-loader.js   6.13 KiB              [emitted]         [0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mEntrypoint bundle [big] = build/vaadin-bundle-86f0f26a3d76f53bdfd3.cache.js[0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mEntrypoint bundle.es5 [big] = build/vaadin-bundle.es5-3ae3ee57f28cc320485b.cache.js[0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../node_modules/@vaadin/flow-frontend/com/github/appreciated/apexcharts/apexcharts-wrapper-styles.css] 220 bytes {bundle} {bundle.es5} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../node_modules/@vaadin/flow-frontend/com/github/appreciated/apexcharts/apexcharts-wrapper.js] 7.96 KiB {bundle.es5} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../node_modules/@vaadin/flow-frontend/com/github/appreciated/apexcharts/apexcharts-wrapper.js] 6.2 KiB {bundle} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../node_modules/@vaadin/flow-frontend/comboBoxConnector-es6.js] 414 bytes {bundle.es5} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../node_modules/@vaadin/flow-frontend/comboBoxConnector-es6.js] 414 bytes {bundle} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../node_modules/@vaadin/flow-frontend/comboBoxConnector.js] 11.9 KiB {bundle.es5} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../node_modules/@vaadin/flow-frontend/comboBoxConnector.js] 11.3 KiB {bundle} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../node_modules/@vaadin/flow-frontend/contextMenuConnector-es6.js] 319 bytes {bundle.es5} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../node_modules/@vaadin/flow-frontend/contextMenuConnector-es6.js] 319 bytes {bundle} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../node_modules/@vaadin/flow-frontend/contextMenuConnector.js] 3.44 KiB {bundle.es5} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../node_modules/@vaadin/flow-frontend/contextMenuConnector.js] 3.3 KiB {bundle} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../node_modules/@vaadin/flow-frontend/datepickerConnector.js] 5.59 KiB {bundle.es5} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../node_modules/@vaadin/flow-frontend/datepickerConnector.js] 5.21 KiB {bundle} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../target/frontend/generated-flow-imports.js] 6.53 KiB {bundle.es5} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m[../target/frontend/generated-flow-imports.js] 6.29 KiB {bundle} [built][0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m    + 592 hidden modules[0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mi ｢wdm｣: Compiled successfully.[0m
+11-11-2019 14:59:14.528 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35m
+----------------- Frontend compiled successfully. -----------------[0m
+11-11-2019 14:59:14.840 [restartedMain] WARN  o.a.c.c.C.[Tomcat].[localhost].[/].log - Cannot deserialize session attribute [com.vaadin.flow.server.VaadinSession.springServlet] for session [D48D1DBC7FC90BBC9EE2B69847838D71]
+11-11-2019 14:59:14.856 [restartedMain] ERROR o.a.catalina.session.StandardManager.log - Exception loading sessions from persistent storage
+java.lang.ClassCastException: [Ljava.lang.StackTraceElement; cannot be cast to java.lang.String
+	at java.io.ObjectInputStream.readTypeString(ObjectInputStream.java:1644)
+	at java.io.ObjectStreamClass.readNonProxy(ObjectStreamClass.java:791)
+	at java.io.ObjectInputStream.readClassDescriptor(ObjectInputStream.java:887)
+	at java.io.ObjectInputStream.readNonProxyDesc(ObjectInputStream.java:1848)
+	at java.io.ObjectInputStream.readClassDesc(ObjectInputStream.java:1745)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:2033)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1567)
+	at java.io.ObjectInputStream.readObject(ObjectInputStream.java:427)
+	at org.apache.catalina.session.StandardSession.doReadObject(StandardSession.java:1576)
+	at org.apache.catalina.session.StandardSession.readObjectData(StandardSession.java:1048)
+	at org.apache.catalina.session.StandardManager.doLoad(StandardManager.java:218)
+	at org.apache.catalina.session.StandardManager.load(StandardManager.java:162)
+	at org.apache.catalina.session.StandardManager.startInternal(StandardManager.java:354)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:183)
+	at org.apache.catalina.core.StandardContext.startInternal(StandardContext.java:5160)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:183)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1384)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1374)
+	at java.util.concurrent.FutureTask.run$$$capture(FutureTask.java:266)
+	at java.util.concurrent.FutureTask.run(FutureTask.java)
+	at org.apache.tomcat.util.threads.InlineExecutorService.execute(InlineExecutorService.java:75)
+	at java.util.concurrent.AbstractExecutorService.submit(AbstractExecutorService.java:134)
+	at org.apache.catalina.core.ContainerBase.startInternal(ContainerBase.java:909)
+	at org.apache.catalina.core.StandardHost.startInternal(StandardHost.java:841)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:183)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1384)
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1374)
+	at java.util.concurrent.FutureTask.run$$$capture(FutureTask.java:266)
+	at java.util.concurrent.FutureTask.run(FutureTask.java)
+	at org.apache.tomcat.util.threads.InlineExecutorService.execute(InlineExecutorService.java:75)
+	at java.util.concurrent.AbstractExecutorService.submit(AbstractExecutorService.java:134)
+	at org.apache.catalina.core.ContainerBase.startInternal(ContainerBase.java:909)
+	at org.apache.catalina.core.StandardEngine.startInternal(StandardEngine.java:262)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:183)
+	at org.apache.catalina.core.StandardService.startInternal(StandardService.java:421)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:183)
+	at org.apache.catalina.core.StandardServer.startInternal(StandardServer.java:932)
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:183)
+	at org.apache.catalina.startup.Tomcat.start(Tomcat.java:456)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.initialize(TomcatWebServer.java:105)
+	at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.<init>(TomcatWebServer.java:86)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getTomcatWebServer(TomcatServletWebServerFactory.java:416)
+	at org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory.getWebServer(TomcatServletWebServerFactory.java:180)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.createWebServer(ServletWebServerApplicationContext.java:180)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.onRefresh(ServletWebServerApplicationContext.java:153)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:543)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:141)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:743)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:390)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:312)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1214)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1203)
+	at com.gmail.moeez.spring.Application.main(Application.java:20)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.springframework.boot.devtools.restart.RestartLauncher.run(RestartLauncher.java:49)
+11-11-2019 14:59:15.184 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: Ant [pattern='/VAADIN/**'], []
+11-11-2019 14:59:15.184 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: Ant [pattern='/favicon.ico'], []
+11-11-2019 14:59:15.184 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: Ant [pattern='/robots.txt'], []
+11-11-2019 14:59:15.184 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: Ant [pattern='/manifest.webmanifest'], []
+11-11-2019 14:59:15.184 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: Ant [pattern='/sw.js'], []
+11-11-2019 14:59:15.184 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: Ant [pattern='/offline-page.html'], []
+11-11-2019 14:59:15.184 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: Ant [pattern='/icons/**'], []
+11-11-2019 14:59:15.184 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: Ant [pattern='/images/**'], []
+11-11-2019 14:59:15.184 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: Ant [pattern='/frontend/**'], []
+11-11-2019 14:59:15.184 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: Ant [pattern='/webjars/**'], []
+11-11-2019 14:59:15.184 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: Ant [pattern='/h2-console/**'], []
+11-11-2019 14:59:15.184 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: Ant [pattern='/frontend-es5/**'], []
+11-11-2019 14:59:15.184 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: Ant [pattern='/frontend-es6/**'], []
+11-11-2019 14:59:15.246 [restartedMain] INFO  o.s.s.web.DefaultSecurityFilterChain.<init> - Creating filter chain: any request, [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@3c109790, org.springframework.security.web.context.SecurityContextPersistenceFilter@6fcc2a3e, org.springframework.security.web.header.HeaderWriterFilter@78a271e1, org.springframework.security.web.authentication.logout.LogoutFilter@6d02784c, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@2d5c19b6, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@61c34853, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@66acbde6, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@714ca80d, org.springframework.security.web.session.SessionManagementFilter@46c8acee, org.springframework.security.web.access.ExceptionTranslationFilter@4c98f860, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@30d43a36]
+11-11-2019 14:59:15.418 [restartedMain] INFO  o.s.s.c.ThreadPoolTaskExecutor.initialize - Initializing ExecutorService 'applicationTaskExecutor'
+11-11-2019 14:59:15.575 [restartedMain] INFO  o.s.b.d.a.OptionalLiveReloadServer.startServer - LiveReload server is running on port 35729
+11-11-2019 14:59:15.668 [restartedMain] INFO  o.s.b.w.e.tomcat.TomcatWebServer.start - Tomcat started on port(s): 8080 (http) with context path ''
+11-11-2019 14:59:15.668 [restartedMain] INFO  com.gmail.moeez.spring.Application.logStarted - Started Application in 22.682 seconds (JVM running for 23.341)
+11-11-2019 14:59:26.744 [http-nio-8080-exec-1] INFO  o.a.c.c.C.[Tomcat].[localhost].[/].log - Initializing Spring DispatcherServlet 'dispatcherServlet'
+11-11-2019 14:59:26.744 [http-nio-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet.initServletBean - Initializing Servlet 'dispatcherServlet'
+11-11-2019 14:59:26.744 [http-nio-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet.initServletBean - Completed initialization in 0 ms
+11-11-2019 14:59:26.759 [http-nio-8080-exec-2] WARN  c.v.f.s.DefaultDeploymentConfiguration.checkProductionMode - 
+====================================================================
+Vaadin is running in DEBUG MODE.
+In order to run your application in production mode and disable debug features, you should enable it by setting the servlet init parameter productionMode to true.
+See https://vaadin.com/docs/v14/flow/production/tutorial-production-mode-basic.html for more information about the production mode.
+====================================================================
+11-11-2019 14:59:27.244 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mWatchdog connection closed. Trying to re-run watchdog.[0m
+11-11-2019 14:59:27.244 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mWatchdog connected.[0m
+11-11-2019 14:59:27.556 [http-nio-8080-exec-3] INFO  c.v.flow.spring.SpringInstantiator.getI18NProvider - The number of beans implementing 'I18NProvider' is 0. Cannot use Spring beans for I18N, falling back to the default behavior
+11-11-2019 14:59:29.587 [http-nio-8080-exec-10] INFO  com.gmail.moeez.spring.ui.views.Home.info - [root] Initializing AppBar
+11-11-2019 14:59:30.102 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mWatchdog connection closed. Trying to re-run watchdog.[0m
+11-11-2019 14:59:30.102 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mWatchdog connected.[0m
+11-11-2019 14:59:32.821 [http-nio-8080-exec-5] INFO  com.gmail.moeez.spring.ui.views.Home.info - [root] Initializing AppBar
+11-11-2019 15:06:55.573 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mWatchdog connection closed. Trying to re-run watchdog.[0m
+11-11-2019 15:06:55.589 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mWatchdog connected.[0m
+11-11-2019 15:10:03.239 [webpack] INFO  dev-webpack.lambda$readLinesLoop$2 - [38;5;35mStopped 'webpack-dev-server'[0m
+11-11-2019 15:10:03.239 [Thread-56] INFO  o.s.s.c.ThreadPoolTaskExecutor.shutdown - Shutting down ExecutorService 'applicationTaskExecutor'
