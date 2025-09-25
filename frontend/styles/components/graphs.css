@@ -1,0 +1,8 @@
+.graphs_vertical_bar_chart{
+    /* Responsive sizing and spacing */
+    --lumo-space-r-m: var(--lumo-space-m);
+    --lumo-space-r-l: var(--lumo-space-l);
+    --lumo-space-r-x: var(--lumo-space-l);
+    --lumo-space-wide-r-m: var(--lumo-space-wide-m);
+    --lumo-space-wide-r-l: var(--lumo-space-wide-l);
+}

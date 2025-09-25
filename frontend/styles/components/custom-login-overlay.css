@@ -1,0 +1,99 @@
+.login-component {
+    background-color: var(--lumo-base-color);
+    box-shadow: var(--lumo-box-shadow-s);
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+}
+
+/* Container */
+.login-component__container {
+    padding-left: var(--lumo-space-r-l);
+    padding-right: var(--lumo-space-r-l);
+    transition: padding var(--transition-duration-m);
+}
+
+/* Navi icon */
+.login-component__navi-icon,
+.login-component__context-icon {
+    margin-bottom: calc((var(--login-component-height) - var(--lumo-icon-size-m)) / 2);
+    margin-right: var(--lumo-space-l);
+    margin-top: calc((var(--login-component-height) - var(--lumo-icon-size-m)) / 2);
+}
+
+/* Title */
+.login-component__title {
+    flex-grow: 1;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.login-component__title:not(:empty) {
+    margin-bottom: calc((var(--login-component-height) - (var(--lumo-font-size-l) * var(--lumo-line-height-xs))) / 2);
+    margin-top: calc((var(--login-component-height) - (var(--lumo-font-size-l) * var(--lumo-line-height-xs))) / 2);
+}
+
+/* Action items */
+.login-component__action-items > *:not(:last-child) {
+    margin-right: var(--lumo-space-s);
+}
+
+/* Search */
+.login-component vaadin-text-field {
+    padding-bottom: 0;
+    padding-top: 0;
+}
+
+/* Avatar */
+.login-component__avatar {
+    border-radius: 100%;
+    flex-shrink: 0;
+    height: var(--lumo-size-s);
+    margin-left: var(--lumo-space-m);
+    width: var(--lumo-size-s);
+}
+
+/* Tabs */
+.login-component__tab-container {
+    padding-left: var(--lumo-space-r-l);
+    padding-right: var(--lumo-space-r-l);
+}
+
+.login-component__tabs {
+    box-shadow: none;
+}
+
+.login-component__tab vaadin-button {
+    margin-bottom: 0;
+    margin-left: var(--lumo-space-s);
+    margin-top: 0;
+}
+
+.login-component__add-tab {
+    flex-shrink: 0;
+}
+
+/*!* Hide the menu button on 'wide' viewports *!*/
+/*@media (min-width: 1024px) {*/
+/*    .login-component__navi-icon {*/
+/*        display: none;*/
+/*    }*/
+/*}*/
+
+/*!* === IE 11 workarounds === *!*/
+/*@media all and (-ms-high-contrast: none), (-ms-high-contrast: active) {*/
+/*    !* IE 11 can't handle different themes for sub-parts of the application, without the parts having own*/
+/*       shadow roots. Instead of polluting the code for all browsers, the relevant colors of dark theme*/
+/*       is hard coded here. *!*/
+/*    .login-component {*/
+/*        color: hsl(214, 100%, 98%);*/
+/*        background-color: hsl(214, 35%, 21%);*/
+/*        box-shadow: 0 2px 4px -1px hsla(214, 8%, 4%, 0.23), 0 3px 12px -1px hsla(214, 12%, 6%, 0.32);*/
+/*    }*/
+
+/*    .login-component__title {*/
+/*        color: hsl(214, 100%, 98%);*/
+/*    }*/
+/*}*/

@@ -1,0 +1,5 @@
+2019-11-11 17:58:22,203 INFO o.s.b.StartupInfoLogger [restartedMain] Starting Application on DESKTOP-98KF2SM with PID 10672 (started by HP in D:\Moeez Ur Rehman\Merchant Portal Projects\merchant-portal)
+2019-11-11 17:58:22,235 INFO o.s.b.SpringApplication [restartedMain] No active profile set, falling back to default profiles: default
+2019-11-11 17:58:47,807 INFO o.s.b.StartupInfoLogger [restartedMain] Started Application in 26.307 seconds (JVM running for 27.737)
+2019-11-11 17:59:21,643 INFO c.g.m.s.L.MyLogger [http-nio-8080-exec-9] [root] Initializing AppBar
+2019-11-11 17:59:26,548 INFO c.g.m.s.L.MyLogger [http-nio-8080-exec-5] [root] Initializing AppBar
