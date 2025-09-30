@@ -23,20 +23,20 @@ public class Application extends SpringBootServletInitializer  {
 
     public static void main(String[] args) {
 
-        Access.init();
-//        SpringApplication.run(Application.class, args);
+       Access.init();
+     SpringApplication.run(Application.class, args);
 
 //        SpringApplication.run(Application.class, args);
 
-        SpringApplication app = new SpringApplication(Application.class);
+//        SpringApplication app = new SpringApplication(Application.class);
+//
+//        // Set external config location (folder or specific file)
+//        app.setDefaultProperties(
+//                Collections.singletonMap("spring.config.location", "file:application.properties")
+//        );
 
-        // Set external config location (folder or specific file)
-        app.setDefaultProperties(
-                Collections.singletonMap("spring.config.location", "file:application.properties")
-        );
 
-
-        app.run(args);
+//        app.run(args);
     }
 
 

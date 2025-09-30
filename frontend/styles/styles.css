@@ -1,21 +1,22 @@
 :root {
-  --app-bar-height: var(--lumo-size-xl);
+  /*--app-bar-height: var(--lumo-size-xl);*/
 
-  --navi-drawer-width: calc(var(--lumo-size-l) * 7);
+  --navi-drawer-width: calc(var(--lumo-size-xm) * 8);
   --mz-navi-drawer-width: calc(var(--lumo-size-l) * 7);
   --navi-drawer-rail-width: calc(var(--lumo-size-l) * 1.75);
-  --navi-item-indentation: calc(var(--lumo-icon-size-s) + var(--lumo-space-l));
+  --navi-item-indentation: calc(var(--lumo-icon-size-s) + var(--lumo-space-s));
 
   --details-drawer-width: calc(var(--lumo-size-m) * 11);
 
   --transition-duration-s: 160ms;
   --transition-duration-m: 240ms;
   --transition-duration-l: 320ms;
+  --transition-duration-600-ease : 600ms ease;
 
   /* Responsive sizing and spacing */
   --lumo-space-r-m: var(--lumo-space-m);
   --lumo-space-r-l: var(--lumo-space-l);
-  --lumo-space-r-x: var(--lumo-space-l);
+  --lumo-space-r-x: var(--lumo-space-xl);
   --lumo-space-wide-r-m: var(--lumo-space-wide-m);
   --lumo-space-wide-r-l: var(--lumo-space-wide-l);
 
@@ -44,20 +45,157 @@
 
   /*//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////*/
   /*Defining default Font colors and lengths etc */
-  /*--default-primary-color : #ffdf00;*/
-  --default-primary-color : #FFB713;
-  --default-secondary-color : #5f6769;
-  --default-font-primary-color : black;
-  --default-font-secondary-color : white;
-  /*--default-font--shade-color : ;*/
+  /*!*--default-primary-color : #ffdf00;*!*/
+  /*!*--default-font--shade-color : ;*!*/
+
+  /*--default-primary-color : #FFB713;*/
+  /*--default-secondary-color : #5f6769;*/
+  /*--default-font-primary-color : black;*/
+  /*--default-font-secondary-color : white;*/
+
+
+  /*////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////*/
+  /*Properties Designed from Vaadin Lumo Design*/
+  /*--lumo-border-radius: 0.5em;*/
+  /*--lumo-size-xl: 3rem;*/
+  /*--lumo-size-l: 2.5rem;*/
+  /*--lumo-size-m: 2rem;*/
+  /*--lumo-size-s: 1.75rem;*/
+  /*--lumo-size-xs: 1.5rem;*/
+  /*--lumo-space-xl: 1.875rem;*/
+  /*--lumo-space-l: 1.25rem;*/
+  /*--lumo-space-m: 0.625rem;*/
+  /*--lumo-space-s: 0.3125rem;*/
+  /*--lumo-space-xs: 0.1875rem;*/
+  --lumo-font-size: 1rem;
+  --lumo-font-size-xxxl: 1.75rem;
+  --lumo-font-size-xxl: 1.375rem;
+  --lumo-font-size-xl: 1.125rem;
+  --lumo-font-size-l: 1rem;
+  --lumo-font-size-m: 0.875rem;
+  --lumo-font-size-s: 0.8125rem;
+  --lumo-font-size-xs: 0.75rem;
+  --lumo-font-size-xxs: 0.6875rem;
+  /*--lumo-shade-5pct: rgba(110, 85, 28, 0.05);*/
+  /*--lumo-shade-10pct: rgba(110, 85, 28, 0.1);*/
+  /*--lumo-shade-20pct: rgba(110, 85, 28, 0.2);*/
+  /*--lumo-shade-30pct: rgba(110, 85, 28, 0.3);*/
+  /*--lumo-shade-40pct: rgba(110, 85, 28, 0.4);*/
+  /*--lumo-shade-50pct: rgba(110, 85, 28, 0.5);*/
+  /*--lumo-shade-60pct: rgba(110, 85, 28, 0.6);*/
+  /*--lumo-shade-70pct: rgba(110, 85, 28, 0.7);*/
+  /*--lumo-shade-80pct: rgba(110, 85, 28, 0.8);*/
+  /*--lumo-shade-90pct: rgba(110, 85, 28, 0.9);*/
+  /*--lumo-primary-text-color: #ffb70ffa;*/
+  /*--lumo-primary-color-50pct: rgba(255, 183, 15, 0.5);*/
+  /*--lumo-primary-color-10pct: rgba(255, 183, 15, 0.1);*/
+  /*--lumo-error-text-color: #d73823fa;*/
+  /*--lumo-error-color-50pct: rgba(215, 56, 35, 0.5);*/
+  /*--lumo-error-color-10pct: rgba(215, 56, 35, 0.1);*/
+  /*--lumo-success-text-color: #dce212f0;*/
+  /*--lumo-success-color-50pct: rgba(220, 226, 18, 0.5);*/
+  /*--lumo-success-color-10pct: rgba(220, 226, 18, 0.1);*/
+  /*--lumo-shade: hsl(42, 60%, 27%);*/
+  /*--lumo-primary-color: #ffb70ffa;*/
+  /*--lumo-error-color: #d73823fa;*/
+  /*--lumo-success-color: #dce212f0;*/
+  /*--lumo-header-text-color: #ffb70ffa;*/
+  /*--lumo-primary-contrast-color: #ffffff;*/
+  /*--lumo-tint-5pct: rgba(251, 176, 14, 0.05);*/
+  /*--lumo-tint-10pct: rgba(251, 176, 14, 0.1);*/
+  /*--lumo-tint-20pct: rgba(251, 176, 14, 0.2);*/
+  /*--lumo-tint-30pct: rgba(251, 176, 14, 0.3);*/
+  /*--lumo-tint-40pct: rgba(251, 176, 14, 0.4);*/
+  /*--lumo-tint-50pct: rgba(251, 176, 14, 0.5);*/
+  /*--lumo-tint-60pct: rgba(251, 176, 14, 0.6);*/
+  /*--lumo-tint-70pct: rgba(251, 176, 14, 0.7);*/
+  /*--lumo-tint-80pct: rgba(251, 176, 14, 0.8);*/
+  /*--lumo-tint-90pct: rgba(251, 176, 14, 0.9);*/
+  /*--lumo-tint: #fbb00edb;*/
+  /*--lumo-error-contrast-color: #FFF;*/
+  /*--lumo-success-contrast-color: #fcfcfc;*/
+  /*--lumo-body-text-color: rgba(102, 97, 87, 0.9);*/
+  /*--lumo-secondary-text-color: rgba(75, 59, 22, 0.7);*/
+
+  /*--lumo-base-color : var(--lumo-body-text-color);*/
+  /*--lumo-base-color : var(--lumo-tint-60pct);*/
+  /*--lumo-box-shadow-s : var(--lumo-shade-40pct);*/
+  /*--lumo-contrast-20pct : var(--lumo-tint-20pct);*/
+  /*--lumo-contrast-30pct : var(--lumo-tint-30pct);*/
+  /*--lumo-contrast-10pct : var(--lumo-tint-10pct);*/
+  --lumo-icon-size-s : var(--lumo-size-xs);
+  --lumo-icon-size-m : var(--lumo-size-s);
+  /*--lumo-line-height-m: 1.6;*/
+  /*--lumo-line-height-s: 1.35;*/
+  /*--lumo-line-height-xs: 1.2;*/
+  /*--lumo-box-shadow-m : var(--lumo-shade-60pct);*/
+
+  /*--app-bar-height: calc(var(--lumo-size-m)* 2);*/
+  /*--default-primary-color : var(--lumo-primary-color);*/
+  /*--default-secondary-color : var(--lumo-body-text-color);*/
+  /*--default-font-primary-color : var(--lumo-primary-text-color);*/
+  /*--default-font-secondary-color : var(--lumo-secondary-text-color);*/
+
+
+  --lumo-font-family: Frutiger, "Frutiger Linotype", Univers, Calibri, "Gill Sans", "Gill Sans MT", "Myriad Pro", Myriad, "DejaVu Sans Condensed", "Liberation Sans", "Nimbus Sans L", Tahoma, Geneva, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --lumo-border-radius: 0.75em;
+  --lumo-size-xxxl: 3.5rem;
+  --lumo-size-xxl: 3.25rem;
+  --lumo-size-xl: 3rem;
+  --lumo-size-l: 2.5rem;
+  --lumo-size-xm: 2.25rem;
+  --lumo-size-m: 2rem;
+  --lumo-size-s: 1.75rem;
+  --lumo-size-xs: 1.5rem;
+  --lumo-space-xl: 1.875rem;
+  --lumo-space-l: 1.25rem;
+  --lumo-space-m: 0.625rem;
+  --lumo-space-s: 0.3125rem;
+  --lumo-space-xs: 0.1875rem;
+  ---lumo-primary-text-color: rgb(116, 190, 138);
+   --lumo-primary-color-50pct: rgba(116, 190, 138, 0.5);
+   --lumo-primary-color-10pct: rgba(116, 190, 138, 0.1);
+   --lumo-primary-color: hsl(138, 36%, 60%);
+
+   --app-bar-height: calc(var(--lumo-size-m)* 2);
+   --default-primary-color : var(--lumo-primary-color);
+   /*--default-secondary-color : var(--lumo-body-text-color);*/
+   --default-font-primary-color : var(--lumo-primary-text-color);
+   /*--default-font-secondary-color : var(--lumo-secondary-text-color);*/
+     --default-box-shadow-color : rgb(63,61,86);
+   --default-background : rgba(95, 154, 112, 0.3);
+
+  --lumo-default-contrast-color: rgba(25, 36, 52, 100);
+  --lumo-default-contrast-color-80: rgba(25, 36, 52, 0.8);
+  --lumo-default-contrast-color-50: rgba(25, 36, 52, 0.5);
+  --lumo-default-contrast-color-30: rgba(25, 36, 52, 0.3);
+  --lumo-default-contrast-color-20: rgba(25, 36, 52, 0.2);
+  --lumo-default-contrast-color-10: rgba(25, 36, 52, 0.1);
+
 
 }
+
+root.body::-webkit-scrollbar {
+  /*width: 0.25rem;*/
+  width: 0.30rem;
+}
+
+root.body::-webkit-scrollbar-track {
+  background: #1e1e24;
+}
+
+root.body::-webkit-scrollbar-thumb {
+  background: var(--lumo-primary-text-color);
+}
+
 
 @media (max-width: 479px) {
   :root {
     --lumo-space-r-x: 0;
   }
 }
+
+
 
 @media (min-width: 480px) and (max-width: 1023px) {
   :root {
@@ -75,7 +213,7 @@
 }
 
 .root {
-  background-color: var(--lumo-contrast-5pct);
+  background-color: var(--lumo-default-contrast-color-10);
 /*  Pastel Mustard*/
 /*  background-color: #fde74c;*/
 /*  background-color: #fdeb6c;*/
@@ -98,7 +236,7 @@
 }
 
 .loginLayout{
-  --app-bar-height: var(--lumo-size-xl);
+  /*--app-bar-height: var(--lumo-size-xl);*/
 
   --navi-drawer-width: calc(var(--lumo-size-m) * 7);
   --navi-drawer-rail-width: calc(var(--lumo-size-m) * 1.75);
@@ -113,8 +251,8 @@
   /* Responsive sizing and spacing */
   --lumo-space-r-m: var(--lumo-space-m);
   --lumo-space-r-l: var(--lumo-space-l);
-  --lumo-space-r-x: var(--lumo-space-l);
-  --lumo-space-wide-r-m: var(--lumo-space-wide-m);
+  --lumo-space-r-x: var(--lumo-space-r-x);
+  --lumo-space-wide-r-m: var(--lumo-space-r-m);
   --lumo-space-wide-r-l: var(--lumo-space-wide-l);
 }
 
@@ -142,7 +280,8 @@
 }
 
 .loginLayout {
-  background-color: var(--lumo-contrast-5pct);
+/*background-color: var(--lumo-contrast-5pct);*/
+  background-color: var(--lumo-default-contrast-color-10);
 }
 
 
@@ -194,33 +333,56 @@ vaadin-text-field {
 /*}*/
 
 
+
+/*////////////////////////////////////////////////////////////////////////////////////////*/
 .custom-form{
   background: white;
-  box-shadow: var(--lumo-box-shadow-s);
+  box-shadow: var(--lumo-size-s);
   border-radius: 2%;
   align-items: center;
-
 }
 
 .custom-primary-button{
-  background : var(--default-primary-color);
-  color : var(--default-font-secondary-color);
-  box-shadow: var(--lumo-box-shadow-s);
+  background : #74be8a;
+ color : white;
+  box-shadow: var(--lumo-size-s);
 }
 
+
 .custom-secondary-button{
-  background : var(--default-secondary-color);
-  color : var(--default-font-secondary-color);
-  box-shadow: var(--lumo-box-shadow-s);
+
+  background : #173349;
+  color : white;
+
+  box-shadow: var(--lumo-size-s);
 }
+
+/*.custom-secondary-button{
+  background : var(--default-secondary-color);
+  color : var(--lumo-primary-contrast-color);
+  box-shadow: var(--lumo-size-s);
+}*/
 
 .custom-upload-button{
   /*background : var(--default-secondary-color);*/
   color :  var(--default-secondary-color);
-  box-shadow: var(--lumo-box-shadow-s);
+  box-shadow: var(--lumo-size-s);
 }
 
 .custom-appBar-button{
-  color : var(--default-primary-color);
-  box-shadow: var(--lumo-box-shadow-s);
+  background : #4CAF50;
+   color : black;
+
+   box-shadow: var(--lumo-size-s);
 }
+
+.grid-column{
+  padding: var(--lumo-space-xs);
+  word-spacing: var(--lumo-space-m);
+}
+
+
+.custom-paginated-grid{
+}::-webkit-scrollbar{width: 0.25rem;}
+::-webkit-scrollbar-track{background: var(--lumo-primary-color);}
+::-webkit-scrollbar-thumb{background: var(--lumo-default-contrast-color);}

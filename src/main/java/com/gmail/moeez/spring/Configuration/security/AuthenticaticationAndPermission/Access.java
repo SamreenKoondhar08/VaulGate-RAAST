@@ -286,7 +286,24 @@ public enum Access {
     VDN_MW_CUST_DEVICE_BIND_CONFIG_LIST(273, VDN_MW_CUST_DEVICE_BIND_LOG, "Customer Device Bind Config List"),
 
 
-//    Edited: Max Value -> 273
+    //    System Configuration
+    ////// added by Sareen koondhar 29/09/25 //////
+    VDN_SYSTEM_CONFIG_SESSION(274, PARENT_NODE, "System Configuration"),
+    VDN_SYSTEM_CONFIG_VIEW(275, VDN_SYSTEM_CONFIG_SESSION, "System Configuration List"),
+
+//    PACS Configuration
+    ////// added by Gemini - AI 29/09/25 //////
+    VDN_PACS_CONFIG_SESSION(276, PARENT_NODE, "PACS Configuration"),
+    VDN_PACS_CONFIG_LIST(277, VDN_PACS_CONFIG_SESSION, "PACS Configuration List"),
+    VDN_PACS_CONFIG_VIEW(278, VDN_PACS_CONFIG_LIST, "PACS Configuration View"),
+    VDN_PACS_CONFIG_CREATE(279, VDN_PACS_CONFIG_LIST, "PACS Configuration Create"),
+    VDN_PACS_CONFIG_EDIT(280, VDN_PACS_CONFIG_LIST, "PACS Configuration Edit"),
+
+    // --- RaastFtOutSafListView Access Permissions ---
+    VDN_RAAST_SAF_OUT_SESSION(281, PARENT_NODE, "Raast SAF Outbound Log"), // New Parent Node
+    VDN_RAAST_SAF_OUT_VIEW(282, VDN_RAAST_SAF_OUT_SESSION, "Raast Outbound Log View"),
+
+//    Edited: Max Value -> 282
 
     ;
 

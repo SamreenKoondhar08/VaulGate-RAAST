@@ -176,7 +176,9 @@ public class AppBar extends FlexBoxLayout implements KeyNotifier {
 	private void initAvatar() {
 		avatar = new Image();
 		avatar.setClassName(CLASS_NAME + "__avatar");
-		avatar.setSrc(IMG_PATH + "logos/illico_cash.png");
+//		avatar.setSrc(IMG_PATH + "logos/illico_cash.png");
+		avatar.setSrc(IMG_PATH + "logos/vslogo.png");
+
 //		avatar.setAlt("User");
 //		avatar = ((userProfile)(VaadinServletService.getCurrentServletRequest().getSession().getAttribute("userProfile"))).getProfilePicture();
 

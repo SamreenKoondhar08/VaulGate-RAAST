@@ -19,7 +19,11 @@ public class BrandExpression extends Div {
 		setClassName(CLASS_NAME);
 
 //		logo = new Image(UIUtils.IMG_PATH + "logos/18.png", "");
-		logo = new Image(UIUtils.IMG_PATH + "logos/illico_cash.png", "");
+//		logo = new Image(UIUtils.IMG_PATH + "logos/illico_cash.png", "");
+//		logo = new Image(UIUtils.IMG_PATH + "logos/illico_cash.png", "");
+
+		logo = new Image(UIUtils.IMG_PATH + "logos/vs_logo.png", "");
+		logo = new Image(UIUtils.IMG_PATH + "logos/vs_logo.png", "");
 		logo.setAlt(text + " logo");
 		logo.setClassName(CLASS_NAME + "__logo");
 
@@ -36,7 +40,8 @@ public class BrandExpression extends Div {
 
 
 //		logo = new Image(UIUtils.IMG_PATH + "logos/18.png", "");
-		logo = new Image(UIUtils.IMG_PATH + "logos/illico_cash.png", "");
+//		logo = new Image(UIUtils.IMG_PATH + "logos/illico_cash.png", "");
+		logo = new Image(UIUtils.IMG_PATH + "logos/vs_logo.png", "");
 		logo.setAlt(text + " logo");
 		logo.setClassName(CLASS_NAME + "__logo");
 //

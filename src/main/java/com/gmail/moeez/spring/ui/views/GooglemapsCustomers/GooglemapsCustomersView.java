@@ -73,7 +73,8 @@ public class GooglemapsCustomersView extends SplitViewFrame implements BeforeEnt
 
     private String greenIconUrl = "images/logos/Location-Green-48x48.png";
     private String RedIconUrl = "images/logos/Location-Red-48x48.png";
-    private String illicoURLForCenter = "images/logos/illico-48x48.png";
+//    private String illicoURLForCenter = "images/logos/illico-48x48.png";
+private String illicoURLForCenter = "images/logos/RAAST_48x32.png";
 
 
     String apiKey = "AIzaSyD1M51o0v-ceUaeT9zHCdRM6JpeiCQeL70";

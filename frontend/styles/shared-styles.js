@@ -63,7 +63,7 @@ $_documentContainer.innerHTML = `<dom-module id="moeez-app-layout-theme" theme-f
         background-image: url(../../src/main/resources/META-INF/resources/Icons/icon.png);
         /*background-size: cover; !*or cover, your choice*!*/
       }
-      
+
       [part="backdrop"] {
         background-image: url(../../src/main/webapp/images/giphy-downsized-large.gif);
         /*background-size: cover;*/

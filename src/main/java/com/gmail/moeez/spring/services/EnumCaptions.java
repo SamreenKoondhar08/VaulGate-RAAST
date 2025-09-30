@@ -51,7 +51,9 @@ import com.gmail.moeez.spring.ui.views.UserManagement.SecurityLogging.SecurityLo
 import com.gmail.moeez.spring.ui.views.UserManagement.Users.UsersListView;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
-
+import com.gmail.moeez.spring.ui.views.SystemConfiguration.SystemConfigurationListView;
+import com.gmail.moeez.spring.ui.views.RaastFtOutSaf.RaastFtOutSafListView;
+import com.gmail.moeez.spring.ui.views.PACSConfiguration.PACSConfigurationListView;
 import java.util.*;
 
 public class EnumCaptions {
@@ -63,6 +65,16 @@ public class EnumCaptions {
          */
         SecurityQuestionsView(VaadinIcon.QUESTION_CIRCLE, SecurityQuestionsListView.class,"main.SecurityQuestions", Access.VDN_SECURITY_QUESTIONS_LIST,"Security Questions"),
         CustomerSecurityQuestionsView(VaadinIcon.QUESTION_CIRCLE_O, CustomerSecurityQuestionsListView.class,"main.CustomerSecurityQuestions", Access.VDN_CUSTOMER_SECURITY_QUESTIONS_LIST,"Customer Security Questions"),
+
+
+
+
+        ///////////////////////// Samreen Koondhar Added on 29/09/2025 - Start  //////////////////////////////
+        SystemConfigurationListView(VaadinIcon.COGS, SystemConfigurationListView.class, "main.SystemConfiguration", Access.VDN_SYSTEM_CONFIG_VIEW, "System Configuration List View"),
+        PACSConfigurationListView(VaadinIcon.FILE_TEXT_O, PACSConfigurationListView.class, "main.PACSConfig", Access.VDN_PACS_CONFIG_LIST, "PACS Configuration List View"),
+        RaastFtOutSafListView(VaadinIcon.LIST_UL, RaastFtOutSafListView.class, "main.RaastOutboundLog", Access.VDN_RAAST_SAF_OUT_VIEW, "Raast Fund Transfer Outbound SAF Records"),
+        ///////////////////////// Samreen Koondhar Added on 00/00/2025 - End  //////////////////////////////
+
 
 
         //        Moeez Updated, Dated: August 27th 2021, Subject: VT-RAW-202108261
