@@ -74,10 +74,6 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
     @Autowired
     private PACSConfigurationImplementation pacsConfigurationImplementation;
 
-    // SwitchMessageFieldsImplementation ki zaroorat nahi hai
-    // @Autowired
-    // private SwitchMessageFieldsImplementation switchMessageFieldsImplementation;
-
     private ConfigurableFilterDataProvider<PACSConfiguration, Void, PACSConfigurationFilter> dp;
     private MZGrid mzGrid;
     private PaginatedGrid<PACSConfiguration> grid;
@@ -164,7 +160,6 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
         AddRecordBox.setJustifyContentMode(FlexComponent.JustifyContentMode.START);
         AddRecordBox.setAlignItems(FlexComponent.Alignment.BASELINE);
         AddRecordBox.setPadding(Horizontal.RESPONSIVE_L, Bottom.XS);
-        // Permission check 'VDN_SMS_CONFIG_CREATE' se 'VDN_PACS_CONFIG_CREATE' mein badalna behtar hoga.
         AddRecord.setVisible(UserSessionUtility.checkUserHasPermission(Access.VDN_SMS_CONFIG_CREATE));
 
         appBar.addComponentAtIndex(1, AddRecordBox);
@@ -179,7 +174,6 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
 
         this.edit = new Tab(getTranslation("main.Edit"));
         this.edit.addClassNames("tab-bar__heading");
-        // Permission check 'VDN_SMS_CONFIG_EDIT' se 'VDN_PACS_CONFIG_EDIT' mein badalna behtar hoga.
         this.edit.setVisible(UserSessionUtility.checkUserHasPermission(Access.VDN_SMS_CONFIG_EDIT));
 
         this.tabs = new Tabs(this.details, this.edit);
@@ -190,10 +184,8 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
 
             if (selectedTab.equals(this.details)) {
                 details.setVisible(true);
-                // SwitchMessageFieldsImplementation argument nikal diya gaya hai
                 detailsDrawer.setContent(new PACSConfigurationSliderDetails(this.selectedPACSConfig));
             } else if (selectedTab.equals(edit)) {
-                // SwitchMessageFieldsImplementation argument nikal diya gaya hai
                 PACSConfigurationAddEditForm pacsConfigAddEditForm = new PACSConfigurationAddEditForm(
                         this.selectedPACSConfig,this.pacsConfigurationImplementation);
                 pacsConfigAddEditForm.setDp(this.pacsConfigSearchForm.getDp());
@@ -237,13 +229,12 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
         this.mzGrid.getGrid().setRowsDraggable(false);
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             makeExcelFile();
-            this.mzGrid.getDownloadExcelFileButton().setEnabled(true); // Changed this back to getDownloadExcelFileButton()
+            this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
         return this.mzGrid;
     }
 
     private void showDetails(PACSConfiguration pacsConfig) {
-        // SwitchMessageFieldsImplementation argument nikal diya gaya hai
         detailsDrawer.setContent(new PACSConfigurationSliderDetails(pacsConfig));
         log(pacsConfig);
         detailsDrawer.show();
@@ -366,7 +357,6 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
 
 
     private void showAddRecord(){
-        // SwitchMessageFieldsImplementation argument nikal diya gaya hai
         PACSConfigurationAddEditForm pacsConfigAddEditForm = new PACSConfigurationAddEditForm(
                 new PACSConfiguration(), this.pacsConfigurationImplementation);
         pacsConfigAddEditForm.setDp(this.pacsConfigSearchForm.getDp());
@@ -382,10 +372,6 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }
 
-    // setMessageBody method ki zaroorat nahi hai
-    // private String setMessageBody(String body, String fieldCodes) {
-    //     return body;
-    // }
 
 
     private void makeExcelFile() {
@@ -431,9 +417,7 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
                 row.createCell(index++).setCellValue(pacsConfig.getOrigMsgType() != null ? pacsConfig.getOrigMsgType() : "NA");
                 row.createCell(index++).setCellValue(pacsConfig.getTranStatus() != null ? pacsConfig.getTranStatus() : "NA");
                 row.createCell(index++).setCellValue(pacsConfig.getReasonCode() != null ? pacsConfig.getReasonCode() : "NA");
-                // isEnabled ki value ko String mein convert kar diya gaya hai (1/0 se Enable/Disable)
                 row.createCell(index++).setCellValue(pacsConfig.getIsEnabled() != null && pacsConfig.getIsEnabled() == 1 ? "Enable" : "Disable");
-                // actionRevert ki value ko String mein convert kar diya gaya hai (1/0 se Yes/No)
                 row.createCell(index++).setCellValue(pacsConfig.getActionRevert() != null && pacsConfig.getActionRevert() == 1 ? "Yes" : "No");
                 row.createCell(index++).setCellValue(pacsConfig.getReasonDesc() != null ? pacsConfig.getReasonDesc() : "");
             }

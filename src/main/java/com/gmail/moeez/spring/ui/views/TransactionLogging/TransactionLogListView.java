@@ -525,6 +525,709 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
 //        accountNumber.setKey("accountNumber");
 //        accountNumber.setSortable(true).setResizable(true);
 
+
+        // -------------- New Columns Added by Samreen Koondhar on 7/10/2025  Start ---------------
+
+
+// SRC_AMT
+        Header srcAmtHeader = new Header();
+        srcAmtHeader.addClassName("form-header");
+        srcAmtHeader.setText(getTranslation("TransactionLog.srcAmt"));
+        Grid.Column srcAmt = grid.addColumn(transactionLog -> transactionLog.getSrcAmt() != null ? UIUtils.formatAmount(transactionLog.getSrcAmt()) : "NA")
+                .setAutoWidth(true)
+                .setHeader(srcAmtHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        srcAmt.setKey("srcAmt");
+        srcAmt.setSortProperty("srcAmt");
+        srcAmt.setSortable(true).setResizable(true);
+
+// SRC_CURRENCY
+        Header srcCurrencyHeader = new Header();
+        srcCurrencyHeader.addClassName("form-header");
+        Grid.Column srcCurrency = grid.addColumn(transactionLog -> transactionLog.getSrcCurrency() != null ? transactionLog.getSrcCurrency() : "NA")
+                .setAutoWidth(true)
+                .setHeader(srcCurrencyHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        srcCurrencyHeader.setText(getTranslation("TransactionLog.srcCurrency"));
+        srcCurrency.setKey("srcCurrency");
+        srcCurrency.setSortProperty("srcCurrency");
+        srcCurrency.setSortable(true).setResizable(true);
+
+// RAAST_REQUEST_ID
+        Header raastRequestIdHeader = new Header();
+        raastRequestIdHeader.addClassName("form-header");
+        Grid.Column raastRequestId = grid.addColumn(transactionLog -> transactionLog.getRaastRequestId() != null ? transactionLog.getRaastRequestId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastRequestIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastRequestIdHeader.setText(getTranslation("TransactionLog.raastRequestId"));
+        raastRequestId.setKey("raastRequestId");
+        raastRequestId.setSortProperty("raastRequestId");
+        raastRequestId.setSortable(true).setResizable(true);
+
+// RAAST_RECORD_ID
+        Header raastRecordIdHeader = new Header();
+        raastRecordIdHeader.addClassName("form-header");
+        Grid.Column raastRecordId = grid.addColumn(transactionLog -> transactionLog.getRaastRecordId() != null ? transactionLog.getRaastRecordId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastRecordIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastRecordIdHeader.setText(getTranslation("TransactionLog.raastRecordId"));
+        raastRecordId.setKey("raastRecordId");
+        raastRecordId.setSortProperty("raastRecordId");
+        raastRecordId.setSortable(true).setResizable(true);
+
+// RAAST_MSG_ID
+        Header raastMsgIdHeader = new Header();
+        raastMsgIdHeader.addClassName("form-header");
+        Grid.Column raastMsgId = grid.addColumn(transactionLog -> transactionLog.getRaastMsgId() != null ? transactionLog.getRaastMsgId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastMsgIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastMsgIdHeader.setText(getTranslation("TransactionLog.raastMsgId"));
+        raastMsgId.setKey("raastMsgId");
+        raastMsgId.setSortProperty("raastMsgId");
+        raastMsgId.setSortable(true).setResizable(true);
+
+// RAAST_ID
+        Header raastIdHeader = new Header();
+        raastIdHeader.addClassName("form-header");
+        Grid.Column raastId = grid.addColumn(transactionLog -> transactionLog.getRaastId() != null ? transactionLog.getRaastId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastIdHeader.setText(getTranslation("TransactionLog.raastId"));
+        raastId.setKey("raastId");
+        raastId.setSortProperty("raastId");
+        raastId.setSortable(true).setResizable(true);
+
+// IS_PAYMENT_POSTED
+        Header isPaymentPostedHeader = new Header();
+        isPaymentPostedHeader.addClassName("form-header");
+        isPaymentPostedHeader.setText(getTranslation("TransactionLog.isPaymentPosted"));
+        Grid.Column isPaymentPosted = grid.addColumn(transactionLog -> transactionLog.getIsPaymentPosted() != null && transactionLog.getIsPaymentPosted() == 1 ? "Yes" : "No")
+                .setAutoWidth(true)
+                .setHeader(isPaymentPostedHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        isPaymentPosted.setKey("isPaymentPosted");
+        isPaymentPosted.setSortProperty("isPaymentPosted");
+        isPaymentPosted.setSortable(true).setResizable(true);
+
+// IS_PAYMENT_STATUS_RECEIVED
+        Header isPaymentStatusReceivedHeader = new Header();
+        isPaymentStatusReceivedHeader.addClassName("form-header");
+        isPaymentStatusReceivedHeader.setText(getTranslation("TransactionLog.isPaymentStatusReceived"));
+        Grid.Column isPaymentStatusReceived = grid.addColumn(transactionLog -> transactionLog.getIsPaymentStatusReceived() != null && transactionLog.getIsPaymentStatusReceived() == 1 ? "Yes" : "No")
+                .setAutoWidth(true)
+                .setHeader(isPaymentStatusReceivedHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        isPaymentStatusReceived.setKey("isPaymentStatusReceived");
+        isPaymentStatusReceived.setSortProperty("isPaymentStatusReceived");
+        isPaymentStatusReceived.setSortable(true).setResizable(true);
+
+// IS_PAYMENT_ACCEPTED
+        Header isPaymentAcceptedHeader = new Header();
+        isPaymentAcceptedHeader.addClassName("form-header");
+        isPaymentAcceptedHeader.setText(getTranslation("TransactionLog.isPaymentAccepted"));
+        Grid.Column isPaymentAccepted = grid.addColumn(transactionLog -> transactionLog.getIsPaymentAccepted() != null && transactionLog.getIsPaymentAccepted() == 1 ? "Yes" : "No")
+                .setAutoWidth(true)
+                .setHeader(isPaymentAcceptedHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        isPaymentAccepted.setKey("isPaymentAccepted");
+        isPaymentAccepted.setSortProperty("isPaymentAccepted");
+        isPaymentAccepted.setSortable(true).setResizable(true);
+
+// IS_PAYMENT_RECEIVED
+        Header isPaymentReceivedHeader = new Header();
+        isPaymentReceivedHeader.addClassName("form-header");
+        isPaymentReceivedHeader.setText(getTranslation("TransactionLog.isPaymentReceived"));
+        Grid.Column isPaymentReceived = grid.addColumn(transactionLog -> transactionLog.getIsPaymentReceived() != null && transactionLog.getIsPaymentReceived() == 1 ? "Yes" : "No")
+                .setAutoWidth(true)
+                .setHeader(isPaymentReceivedHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        isPaymentReceived.setKey("isPaymentReceived");
+        isPaymentReceived.setSortProperty("isPaymentReceived");
+        isPaymentReceived.setSortable(true).setResizable(true);
+
+// IS_PAYMENT_STATUS_SENT
+        Header isPaymentStatusSentHeader = new Header();
+        isPaymentStatusSentHeader.addClassName("form-header");
+        isPaymentStatusSentHeader.setText(getTranslation("TransactionLog.isPaymentStatusSent"));
+        Grid.Column isPaymentStatusSent = grid.addColumn(transactionLog -> transactionLog.getIsPaymentStatusSent() != null && transactionLog.getIsPaymentStatusSent() == 1 ? "Yes" : "No")
+                .setAutoWidth(true)
+                .setHeader(isPaymentStatusSentHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        isPaymentStatusSent.setKey("isPaymentStatusSent");
+        isPaymentStatusSent.setSortProperty("isPaymentStatusSent");
+        isPaymentStatusSent.setSortable(true).setResizable(true);
+
+// PAYMENT_CREDIT_DATE_TIME
+        Header paymentCreditDateTimeHeader = new Header();
+        paymentCreditDateTimeHeader.addClassName("form-header");
+        paymentCreditDateTimeHeader.setText(getTranslation("TransactionLog.paymentCreditDateTime"));
+
+        Grid.Column paymentCreditDateTime = grid.addColumn(new LocalDateTimeRenderer<>(
+
+                        transactionLog -> transactionLog.getPaymentCreditDateTime() != null ?
+                                transactionLog.getPaymentCreditDateTime().toInstant()
+                                        .atZone(java.time.ZoneId.systemDefault())
+                                        .toLocalDateTime() :
+                                null,
+
+                        java.time.format.DateTimeFormatter.ofPattern("MMM dd, YYYY HH:mm:ss").withLocale(new Locale("en")))) // Aap apna desired format de sakte hain
+                .setAutoWidth(true)
+                .setHeader(paymentCreditDateTimeHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+
+        paymentCreditDateTime.setKey("paymentCreditDateTime");
+        paymentCreditDateTime.setSortProperty("paymentCreditDateTime");
+        paymentCreditDateTime.setSortable(true).setResizable(true);
+
+// SRC_ACCOUNT_TITLE
+        Header srcAccountTitleHeader = new Header();
+        srcAccountTitleHeader.addClassName("form-header");
+        Grid.Column srcAccountTitle = grid.addColumn(transactionLog -> transactionLog.getSrcAccountTitle() != null ? transactionLog.getSrcAccountTitle() : "NA")
+                .setAutoWidth(true)
+                .setHeader(srcAccountTitleHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        srcAccountTitleHeader.setText(getTranslation("TransactionLog.srcAccountTitle"));
+        srcAccountTitle.setKey("srcAccountTitle");
+        srcAccountTitle.setSortProperty("srcAccountTitle");
+        srcAccountTitle.setSortable(true).setResizable(true);
+
+// SRC_BANK_CODE
+        Header srcBankCodeHeader = new Header();
+        srcBankCodeHeader.addClassName("form-header");
+        Grid.Column srcBankCode = grid.addColumn(transactionLog -> transactionLog.getSrcBankCode() != null ? transactionLog.getSrcBankCode() : "NA")
+                .setAutoWidth(true)
+                .setHeader(srcBankCodeHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        srcBankCodeHeader.setText(getTranslation("TransactionLog.srcBankCode"));
+        srcBankCode.setKey("srcBankCode");
+        srcBankCode.setSortProperty("srcBankCode");
+        srcBankCode.setSortable(true).setResizable(true);
+
+// SERVICER
+        Header servicerHeader = new Header();
+        servicerHeader.addClassName("form-header");
+        Grid.Column servicer = grid.addColumn(transactionLog -> transactionLog.getServicer() != null ? transactionLog.getServicer() : "NA")
+                .setAutoWidth(true)
+                .setHeader(servicerHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        servicerHeader.setText(getTranslation("TransactionLog.servicer"));
+        servicer.setKey("servicer");
+        servicer.setSortProperty("servicer");
+        servicer.setSortable(true).setResizable(true);
+
+// ALIAS_STATUS
+        Header aliasStatusHeader = new Header();
+        aliasStatusHeader.addClassName("form-header");
+        Grid.Column aliasStatus = grid.addColumn(transactionLog -> transactionLog.getAliasStatus() != null ? transactionLog.getAliasStatus() : "NA")
+                .setAutoWidth(true)
+                .setHeader(aliasStatusHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        aliasStatusHeader.setText(getTranslation("TransactionLog.aliasStatus"));
+        aliasStatus.setKey("aliasStatus");
+        aliasStatus.setSortProperty("aliasStatus");
+        aliasStatus.setSortable(true).setResizable(true);
+
+// ALIAS_EXPIRY
+        Header aliasExpiryHeader = new Header();
+        aliasExpiryHeader.addClassName("form-header");
+        Grid.Column aliasExpiry = grid.addColumn(transactionLog -> transactionLog.getAliasExpiry() != null ? transactionLog.getAliasExpiry() : "NA")
+                .setAutoWidth(true)
+                .setHeader(aliasExpiryHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        aliasExpiryHeader.setText(getTranslation("TransactionLog.aliasExpiry"));
+        aliasExpiry.setKey("aliasExpiry");
+        aliasExpiry.setSortProperty("aliasExpiry");
+        aliasExpiry.setSortable(true).setResizable(true);
+
+// ALIAS_START_DATE
+        Header aliasStartDateHeader = new Header();
+        aliasStartDateHeader.addClassName("form-header");
+        Grid.Column aliasStartDate = grid.addColumn(transactionLog -> transactionLog.getAliasStartDate() != null ? transactionLog.getAliasStartDate() : "NA")
+                .setAutoWidth(true)
+                .setHeader(aliasStartDateHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        aliasStartDateHeader.setText(getTranslation("TransactionLog.aliasStartDate"));
+        aliasStartDate.setKey("aliasStartDate");
+        aliasStartDate.setSortProperty("aliasStartDate");
+        aliasStartDate.setSortable(true).setResizable(true);
+
+// ALIAS_VALUE
+        Header aliasValueHeader = new Header();
+        aliasValueHeader.addClassName("form-header");
+        Grid.Column aliasValue = grid.addColumn(transactionLog -> transactionLog.getAliasValue() != null ? transactionLog.getAliasValue() : "NA")
+                .setAutoWidth(true)
+                .setHeader(aliasValueHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        aliasValueHeader.setText(getTranslation("TransactionLog.aliasValue"));
+        aliasValue.setKey("aliasValue");
+        aliasValue.setSortProperty("aliasValue");
+        aliasValue.setSortable(true).setResizable(true);
+
+// ALIAS_TYPE
+        Header aliasTypeHeader = new Header();
+        aliasTypeHeader.addClassName("form-header");
+        Grid.Column aliasType = grid.addColumn(transactionLog -> transactionLog.getAliasType() != null ? transactionLog.getAliasType() : "NA")
+                .setAutoWidth(true)
+                .setHeader(aliasTypeHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        aliasTypeHeader.setText(getTranslation("TransactionLog.aliasType"));
+        aliasType.setKey("aliasType");
+        aliasType.setSortProperty("aliasType");
+        aliasType.setSortable(true).setResizable(true);
+
+// USER_DOC_VALUE
+        Header userDocValueHeader = new Header();
+        userDocValueHeader.addClassName("form-header");
+        Grid.Column userDocValue = grid.addColumn(transactionLog -> transactionLog.getUserDocValue() != null ? transactionLog.getUserDocValue() : "NA")
+                .setAutoWidth(true)
+                .setHeader(userDocValueHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        userDocValueHeader.setText(getTranslation("TransactionLog.userDocValue"));
+        userDocValue.setKey("userDocValue");
+        userDocValue.setSortProperty("userDocValue");
+        userDocValue.setSortable(true).setResizable(true);
+
+// USER_DOC_TYPE
+        Header userDocTypeHeader = new Header();
+        userDocTypeHeader.addClassName("form-header");
+        Grid.Column userDocType = grid.addColumn(transactionLog -> transactionLog.getUserDocType() != null ? transactionLog.getUserDocType() : "NA")
+                .setAutoWidth(true)
+                .setHeader(userDocTypeHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        userDocTypeHeader.setText(getTranslation("TransactionLog.userDocType"));
+        userDocType.setKey("userDocType");
+        userDocType.setSortProperty("userDocType");
+        userDocType.setSortable(true).setResizable(true);
+
+// ERROR_DESC
+        Header errorDescHeader = new Header();
+        errorDescHeader.addClassName("form-header");
+        Grid.Column errorDesc = grid.addColumn(transactionLog -> transactionLog.getErrorDesc() != null ? transactionLog.getErrorDesc() : "NA")
+                .setAutoWidth(true)
+                .setHeader(errorDescHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        errorDescHeader.setText(getTranslation("TransactionLog.errorDesc"));
+        errorDesc.setKey("errorDesc");
+        errorDesc.setSortProperty("errorDesc");
+        errorDesc.setSortable(true).setResizable(true);
+
+// ERROR_CODE
+        Header errorCodeHeader = new Header();
+        errorCodeHeader.addClassName("form-header");
+        Grid.Column errorCode = grid.addColumn(transactionLog -> transactionLog.getErrorCode() != null ? transactionLog.getErrorCode() : "NA")
+                .setAutoWidth(true)
+                .setHeader(errorCodeHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        errorCodeHeader.setText(getTranslation("TransactionLog.errorCode"));
+        errorCode.setKey("errorCode");
+        errorCode.setSortProperty("errorCode");
+        errorCode.setSortable(true).setResizable(true);
+
+// ALIAS_RECORD_ID
+        Header aliasRecordIdHeader = new Header();
+        aliasRecordIdHeader.addClassName("form-header");
+        Grid.Column aliasRecordId = grid.addColumn(transactionLog -> transactionLog.getAliasRecordId() != null ? transactionLog.getAliasRecordId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(aliasRecordIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        aliasRecordIdHeader.setText(getTranslation("TransactionLog.aliasRecordId"));
+        aliasRecordId.setKey("aliasRecordId");
+        aliasRecordId.setSortProperty("aliasRecordId");
+        aliasRecordId.setSortable(true).setResizable(true);
+
+// ACCOUNT_RECORD_ID
+        Header accountRecordIdHeader = new Header();
+        accountRecordIdHeader.addClassName("form-header");
+        Grid.Column accountRecordId = grid.addColumn(transactionLog -> transactionLog.getAccountRecordId() != null ? transactionLog.getAccountRecordId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(accountRecordIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        accountRecordIdHeader.setText(getTranslation("TransactionLog.accountRecordId"));
+        accountRecordId.setKey("accountRecordId");
+        accountRecordId.setSortProperty("accountRecordId");
+        accountRecordId.setSortable(true).setResizable(true);
+
+// SETTLEMENT_DELAY_WALLET
+        Header settlementDelayWalletHeader = new Header();
+        settlementDelayWalletHeader.addClassName("form-header");
+        Grid.Column settlementDelayWallet = grid.addColumn(transactionLog -> transactionLog.getSettlementDelayWallet() != null ? transactionLog.getSettlementDelayWallet() : "NA")
+                .setAutoWidth(true)
+                .setHeader(settlementDelayWalletHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        settlementDelayWalletHeader.setText(getTranslation("TransactionLog.settlementDelayWallet"));
+        settlementDelayWallet.setKey("settlementDelayWallet");
+        settlementDelayWallet.setSortProperty("settlementDelayWallet");
+        settlementDelayWallet.setSortable(true).setResizable(true);
+
+// SRC_CHARGE_TYPE
+        Header srcChargeTypeHeader = new Header();
+        srcChargeTypeHeader.addClassName("form-header");
+        Grid.Column srcChargeType = grid.addColumn(transactionLog -> transactionLog.getSrcChargeType() != null ? transactionLog.getSrcChargeType() : "NA")
+                .setAutoWidth(true)
+                .setHeader(srcChargeTypeHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        srcChargeTypeHeader.setText(getTranslation("TransactionLog.srcChargeType"));
+        srcChargeType.setKey("srcChargeType");
+        srcChargeType.setSortProperty("srcChargeType");
+        srcChargeType.setSortable(true).setResizable(true);
+
+// SETTLEMENT_DELAY_BANK
+        Header settlementDelayBankHeader = new Header();
+        settlementDelayBankHeader.addClassName("form-header");
+        Grid.Column settlementDelayBank = grid.addColumn(transactionLog -> transactionLog.getSettlementDelayBank() != null ? transactionLog.getSettlementDelayBank() : "NA")
+                .setAutoWidth(true)
+                .setHeader(settlementDelayBankHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        settlementDelayBankHeader.setText(getTranslation("TransactionLog.settlementDelayBank"));
+        settlementDelayBank.setKey("settlementDelayBank");
+        settlementDelayBank.setSortProperty("settlementDelayBank");
+        settlementDelayBank.setSortable(true).setResizable(true);
+
+// MERCHANT_PREFIX
+        Header merchantPrefixHeader = new Header();
+        merchantPrefixHeader.addClassName("form-header");
+        Grid.Column merchantPrefix = grid.addColumn(transactionLog -> transactionLog.getMerchantPrefix() != null ? transactionLog.getMerchantPrefix() : "NA")
+                .setAutoWidth(true)
+                .setHeader(merchantPrefixHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        merchantPrefixHeader.setText(getTranslation("TransactionLog.merchantPrefix"));
+        merchantPrefix.setKey("merchantPrefix");
+        merchantPrefix.setSortProperty("merchantPrefix");
+        merchantPrefix.setSortable(true).setResizable(true);
+
+// IS_REGISTERED
+        Header isRegisteredHeader = new Header();
+        isRegisteredHeader.addClassName("form-header");
+        Grid.Column isRegistered = grid.addColumn(transactionLog -> transactionLog.getIsRegistered() != null ? transactionLog.getIsRegistered() : "NA")
+                .setAutoWidth(true)
+                .setHeader(isRegisteredHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        isRegisteredHeader.setText(getTranslation("TransactionLog.isRegistered"));
+        isRegistered.setKey("isRegistered");
+        isRegistered.setSortProperty("isRegistered");
+        isRegistered.setSortable(true).setResizable(true);
+
+// DEST_CHARGE_WLLT
+        Header destChargeWlltHeader = new Header();
+        destChargeWlltHeader.addClassName("form-header");
+        Grid.Column destChargeWllt = grid.addColumn(transactionLog -> transactionLog.getDestChargeWllt() != null ? transactionLog.getDestChargeWllt() : "NA")
+                .setAutoWidth(true)
+                .setHeader(destChargeWlltHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        destChargeWlltHeader.setText(getTranslation("TransactionLog.destChargeWllt"));
+        destChargeWllt.setKey("destChargeWllt");
+        destChargeWllt.setSortProperty("destChargeWllt");
+        destChargeWllt.setSortable(true).setResizable(true);
+
+// DEST_CHARGE_TYPE_WLLT
+        Header destChargeTypeWlltHeader = new Header();
+        destChargeTypeWlltHeader.addClassName("form-header");
+        Grid.Column destChargeTypeWllt = grid.addColumn(transactionLog -> transactionLog.getDestChargeTypeWllt() != null ? transactionLog.getDestChargeTypeWllt() : "NA")
+                .setAutoWidth(true)
+                .setHeader(destChargeTypeWlltHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        destChargeTypeWlltHeader.setText(getTranslation("TransactionLog.destChargeTypeWllt"));
+        destChargeTypeWllt.setKey("destChargeTypeWllt");
+        destChargeTypeWllt.setSortProperty("destChargeTypeWllt");
+        destChargeTypeWllt.setSortable(true).setResizable(true);
+
+// DEST_CHARGE_BANK
+        Header destChargeBankHeader = new Header();
+        destChargeBankHeader.addClassName("form-header");
+        Grid.Column destChargeBank = grid.addColumn(transactionLog -> transactionLog.getDestChargeBank() != null ? transactionLog.getDestChargeBank() : "NA")
+                .setAutoWidth(true)
+                .setHeader(destChargeBankHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        destChargeBankHeader.setText(getTranslation("TransactionLog.destChargeBank"));
+        destChargeBank.setKey("destChargeBank");
+        destChargeBank.setSortProperty("destChargeBank");
+        destChargeBank.setSortable(true).setResizable(true);
+
+// DEST_CHARGE_TYPE_BANK
+        Header destChargeTypeBankHeader = new Header();
+        destChargeTypeBankHeader.addClassName("form-header");
+        Grid.Column destChargeTypeBank = grid.addColumn(transactionLog -> transactionLog.getDestChargeTypeBank() != null ? transactionLog.getDestChargeTypeBank() : "NA")
+                .setAutoWidth(true)
+                .setHeader(destChargeTypeBankHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        destChargeTypeBankHeader.setText(getTranslation("TransactionLog.destChargeTypeBank"));
+        destChargeTypeBank.setKey("destChargeTypeBank");
+        destChargeTypeBank.setSortProperty("destChargeTypeBank");
+        destChargeTypeBank.setSortable(true).setResizable(true);
+
+// CLOSURE_REASON
+        Header closureReasonHeader = new Header();
+        closureReasonHeader.addClassName("form-header");
+        Grid.Column closureReason = grid.addColumn(transactionLog -> transactionLog.getClosureReason() != null ? transactionLog.getClosureReason() : "NA")
+                .setAutoWidth(true)
+                .setHeader(closureReasonHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        closureReasonHeader.setText(getTranslation("TransactionLog.closureReason"));
+        closureReason.setKey("closureReason");
+        closureReason.setSortProperty("closureReason");
+        closureReason.setSortable(true).setResizable(true);
+
+// CLOSING_AUTHORIZER
+        Header closingAuthorizerHeader = new Header();
+        closingAuthorizerHeader.addClassName("form-header");
+        Grid.Column closingAuthorizer = grid.addColumn(transactionLog -> transactionLog.getClosingAuthorizer() != null ? transactionLog.getClosingAuthorizer() : "NA")
+                .setAutoWidth(true)
+                .setHeader(closingAuthorizerHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        closingAuthorizerHeader.setText(getTranslation("TransactionLog.closingAuthorizer"));
+        closingAuthorizer.setKey("closingAuthorizer");
+        closingAuthorizer.setSortProperty("closingAuthorizer");
+        closingAuthorizer.setSortable(true).setResizable(true);
+
+// CLOSURE_DATETIME
+        Header closureDatetimeHeader = new Header();
+        closureDatetimeHeader.addClassName("form-header");
+        Grid.Column closureDatetime = grid.addColumn(transactionLog -> transactionLog.getClosureDatetime() != null ? transactionLog.getClosureDatetime() : "NA")
+                .setAutoWidth(true)
+                .setHeader(closureDatetimeHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        closureDatetimeHeader.setText(getTranslation("TransactionLog.closureDatetime"));
+        closureDatetime.setKey("closureDatetime");
+        closureDatetime.setSortProperty("closureDatetime");
+        closureDatetime.setSortable(true).setResizable(true);
+
+// BUSINESS_NAME
+        Header businessNameHeader = new Header();
+        businessNameHeader.addClassName("form-header");
+        Grid.Column businessName = grid.addColumn(transactionLog -> transactionLog.getBusinessName() != null ? transactionLog.getBusinessName() : "NA")
+                .setAutoWidth(true)
+                .setHeader(businessNameHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        businessNameHeader.setText(getTranslation("TransactionLog.businessName"));
+        businessName.setKey("businessName");
+        businessName.setSortProperty("businessName");
+        businessName.setSortable(true).setResizable(true);
+
+// BATCH_STATUS_FILTER
+        Header batchStatusFilterHeader = new Header();
+        batchStatusFilterHeader.addClassName("form-header");
+        Grid.Column batchStatusFilter = grid.addColumn(transactionLog -> transactionLog.getBatchStatusFilter() != null ? transactionLog.getBatchStatusFilter() : "NA")
+                .setAutoWidth(true)
+                .setHeader(batchStatusFilterHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        batchStatusFilterHeader.setText(getTranslation("TransactionLog.batchStatusFilter"));
+        batchStatusFilter.setKey("batchStatusFilter");
+        batchStatusFilter.setSortProperty("batchStatusFilter");
+        batchStatusFilter.setSortable(true).setResizable(true);
+
+// BANK_ID
+        Header bankIdHeader = new Header();
+        bankIdHeader.addClassName("form-header");
+        Grid.Column bankId = grid.addColumn(transactionLog -> transactionLog.getBankId() != null ? transactionLog.getBankId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(bankIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        bankIdHeader.setText(getTranslation("TransactionLog.bankId"));
+        bankId.setKey("bankId");
+        bankId.setSortProperty("bankId");
+        bankId.setSortable(true).setResizable(true);
+
+// RAAST_TRACE_REF_NO
+        Header raastTraceRefNoHeader = new Header();
+        raastTraceRefNoHeader.addClassName("form-header");
+        Grid.Column raastTraceRefNo = grid.addColumn(transactionLog -> transactionLog.getRaastTraceRefNo() != null ? transactionLog.getRaastTraceRefNo() : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastTraceRefNoHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastTraceRefNoHeader.setText(getTranslation("TransactionLog.raastTraceRefNo"));
+        raastTraceRefNo.setKey("raastTraceRefNo");
+        raastTraceRefNo.setSortProperty("raastTraceRefNo");
+        raastTraceRefNo.setSortable(true).setResizable(true);
+
+// RAAST_END_TO_END_ID
+        Header raastEndToEndIdHeader = new Header();
+        raastEndToEndIdHeader.addClassName("form-header");
+        Grid.Column raastEndToEndId = grid.addColumn(transactionLog -> transactionLog.getRaastEndToEndId() != null ? transactionLog.getRaastEndToEndId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastEndToEndIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastEndToEndIdHeader.setText(getTranslation("TransactionLog.raastEndToEndId"));
+        raastEndToEndId.setKey("raastEndToEndId");
+        raastEndToEndId.setSortProperty("raastEndToEndId");
+        raastEndToEndId.setSortable(true).setResizable(true);
+
+// RAAST_RECON_MSG_ID
+        Header raastReconMsgIdHeader = new Header();
+        raastReconMsgIdHeader.addClassName("form-header");
+        Grid.Column raastReconMsgId = grid.addColumn(transactionLog -> transactionLog.getRaastReconMsgId() != null ? transactionLog.getRaastReconMsgId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastReconMsgIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastReconMsgIdHeader.setText(getTranslation("TransactionLog.raastReconMsgId"));
+        raastReconMsgId.setKey("raastReconMsgId");
+        raastReconMsgId.setSortProperty("raastReconMsgId");
+        raastReconMsgId.setSortable(true).setResizable(true);
+
+// RAAST_RECON_REPORT_ID
+        Header raastReconReportIdHeader = new Header();
+        raastReconReportIdHeader.addClassName("form-header");
+        Grid.Column raastReconReportId = grid.addColumn(transactionLog -> transactionLog.getRaastReconReportId() != null ? transactionLog.getRaastReconReportId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastReconReportIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastReconReportIdHeader.setText(getTranslation("TransactionLog.raastReconReportId"));
+        raastReconReportId.setKey("raastReconReportId");
+        raastReconReportId.setSortProperty("raastReconReportId");
+        raastReconReportId.setSortable(true).setResizable(true);
+
+// RAAST_RECON_DEBIT_AMOUNT
+        Header raastReconDebitAmountHeader = new Header();
+        raastReconDebitAmountHeader.addClassName("form-header");
+        raastReconDebitAmountHeader.setText(getTranslation("TransactionLog.raastReconDebitAmount"));
+        Grid.Column raastReconDebitAmount = grid.addColumn(transactionLog -> transactionLog.getRaastReconDebitAmount() != null ? UIUtils.formatAmount(transactionLog.getRaastReconDebitAmount()) : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastReconDebitAmountHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastReconDebitAmount.setKey("raastReconDebitAmount");
+        raastReconDebitAmount.setSortProperty("raastReconDebitAmount");
+        raastReconDebitAmount.setSortable(true).setResizable(true);
+
+// RAAST_RECON_CREDIT_AMOUNT
+        Header raastReconCreditAmountHeader = new Header();
+        raastReconCreditAmountHeader.addClassName("form-header");
+        raastReconCreditAmountHeader.setText(getTranslation("TransactionLog.raastReconCreditAmount"));
+        Grid.Column raastReconCreditAmount = grid.addColumn(transactionLog -> transactionLog.getRaastReconCreditAmount() != null ? UIUtils.formatAmount(transactionLog.getRaastReconCreditAmount()) : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastReconCreditAmountHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastReconCreditAmount.setKey("raastReconCreditAmount");
+        raastReconCreditAmount.setSortProperty("raastReconCreditAmount");
+        raastReconCreditAmount.setSortable(true).setResizable(true);
+
+// RAAST_RECON_TOTAL_NET_ENTRIES
+        Header raastReconTotalNetEntriesHeader = new Header();
+        raastReconTotalNetEntriesHeader.addClassName("form-header");
+        Grid.Column raastReconTotalNetEntries = grid.addColumn(transactionLog -> transactionLog.getRaastReconTotalNetEntries() != null ? transactionLog.getRaastReconTotalNetEntries() : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastReconTotalNetEntriesHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastReconTotalNetEntriesHeader.setText(getTranslation("TransactionLog.raastReconTotalNetEntries"));
+        raastReconTotalNetEntries.setKey("raastReconTotalNetEntries");
+        raastReconTotalNetEntries.setSortProperty("raastReconTotalNetEntries");
+        raastReconTotalNetEntries.setSortable(true).setResizable(true);
+
+// RAAST_RECON_TOTAL_NET_AMOUNT
+        Header raastReconTotalNetAmountHeader = new Header();
+        raastReconTotalNetAmountHeader.addClassName("form-header");
+        raastReconTotalNetAmountHeader.setText(getTranslation("TransactionLog.raastReconTotalNetAmount"));
+        Grid.Column raastReconTotalNetAmount = grid.addColumn(transactionLog -> transactionLog.getRaastReconTotalNetAmount() != null ? UIUtils.formatAmount(transactionLog.getRaastReconTotalNetAmount()) : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastReconTotalNetAmountHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastReconTotalNetAmount.setKey("raastReconTotalNetAmount");
+        raastReconTotalNetAmount.setSortProperty("raastReconTotalNetAmount");
+        raastReconTotalNetAmount.setSortable(true).setResizable(true);
+
+// RAAST_RECON_TOTAL_NET_INDICATOR
+        Header raastReconTotalNetIndicatorHeader = new Header();
+        raastReconTotalNetIndicatorHeader.addClassName("form-header");
+        Grid.Column raastReconTotalNetIndicator = grid.addColumn(transactionLog -> transactionLog.getRaastReconTotalNetIndicator() != null ? transactionLog.getRaastReconTotalNetIndicator() : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastReconTotalNetIndicatorHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastReconTotalNetIndicatorHeader.setText(getTranslation("TransactionLog.raastReconTotalNetIndicator"));
+        raastReconTotalNetIndicator.setKey("raastReconTotalNetIndicator");
+        raastReconTotalNetIndicator.setSortProperty("raastReconTotalNetIndicator");
+        raastReconTotalNetIndicator.setSortable(true).setResizable(true);
+
+// RAAST_RECON_TOTAL_CREDIT_NET_ENTRIES
+        Header raastReconTotalCreditNetEntriesHeader = new Header();
+        raastReconTotalCreditNetEntriesHeader.addClassName("form-header");
+        Grid.Column raastReconTotalCreditNetEntries = grid.addColumn(transactionLog -> transactionLog.getRaastReconTotalCreditNetEntries() != null ? transactionLog.getRaastReconTotalCreditNetEntries() : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastReconTotalCreditNetEntriesHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastReconTotalCreditNetEntriesHeader.setText(getTranslation("TransactionLog.raastReconTotalCreditNetEntries"));
+        raastReconTotalCreditNetEntries.setKey("raastReconTotalCreditNetEntries");
+        raastReconTotalCreditNetEntries.setSortProperty("raastReconTotalCreditNetEntries");
+        raastReconTotalCreditNetEntries.setSortable(true).setResizable(true);
+
+// RAAST_RECON_TOTAL_CREDIT_NET_AMOUNT
+        Header raastReconTotalCreditNetAmountHeader = new Header();
+        raastReconTotalCreditNetAmountHeader.addClassName("form-header");
+        raastReconTotalCreditNetAmountHeader.setText(getTranslation("TransactionLog.raastReconTotalCreditNetAmount"));
+        Grid.Column raastReconTotalCreditNetAmount = grid.addColumn(transactionLog -> transactionLog.getRaastReconTotalCreditNetAmount() != null ? UIUtils.formatAmount(transactionLog.getRaastReconTotalCreditNetAmount()) : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastReconTotalCreditNetAmountHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastReconTotalCreditNetAmount.setKey("raastReconTotalCreditNetAmount");
+        raastReconTotalCreditNetAmount.setSortProperty("raastReconTotalCreditNetAmount");
+        raastReconTotalCreditNetAmount.setSortable(true).setResizable(true);
+
+// RAAST_RECON_TOTAL_DEBIT_NET_ENTRIES
+        Header raastReconTotalDebitNetEntriesHeader = new Header();
+        raastReconTotalDebitNetEntriesHeader.addClassName("form-header");
+        Grid.Column raastReconTotalDebitNetEntries = grid.addColumn(transactionLog -> transactionLog.getRaastReconTotalDebitNetEntries() != null ? transactionLog.getRaastReconTotalDebitNetEntries() : "NA")
+                .setAutoWidth(true)
+                .setHeader(raastReconTotalDebitNetEntriesHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        raastReconTotalDebitNetEntriesHeader.setText(getTranslation("TransactionLog.raastReconTotalDebitNetEntries"));
+        raastReconTotalDebitNetEntries.setKey("raastReconTotalDebitNetEntries");
+
+        // ------------------- End of Added New Columns -------------------
+
         return grid;
     }
 
@@ -560,7 +1263,64 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
                     getTranslation("TransactionLog.externalRespCode"),
                     getTranslation("TransactionLog.externalRespCodeDesc"),
                     getTranslation("WebServiceSecurityParameters.GPSLatitude"),
-                    getTranslation("WebServiceSecurityParameters.GPSLongtitude")
+                    getTranslation("WebServiceSecurityParameters.GPSLongtitude"),
+
+                    // --- New Columns Added by Samreen Koondhar on 7/10/2025  Start ---
+                    getTranslation("TransactionLog.srcAmt"),
+                    getTranslation("TransactionLog.srcCurrency"),
+                    getTranslation("TransactionLog.raastRequestId"),
+                    getTranslation("TransactionLog.raastRecordId"),
+                    getTranslation("TransactionLog.raastMsgId"),
+                    getTranslation("TransactionLog.raastId"),
+                    getTranslation("TransactionLog.isPaymentPosted"),
+                    getTranslation("TransactionLog.isPaymentStatusReceived"),
+                    getTranslation("TransactionLog.isPaymentAccepted"),
+                    getTranslation("TransactionLog.isPaymentReceived"),
+                    getTranslation("TransactionLog.isPaymentStatusSent"),
+                    getTranslation("TransactionLog.paymentCreditDateTime"),
+                    getTranslation("TransactionLog.srcAccountTitle"),
+                    getTranslation("TransactionLog.srcBankCode"),
+                    getTranslation("TransactionLog.servicer"),
+                    getTranslation("TransactionLog.aliasStatus"),
+                    getTranslation("TransactionLog.aliasExpiry"),
+                    getTranslation("TransactionLog.aliasStartDate"),
+                    getTranslation("TransactionLog.aliasValue"),
+                    getTranslation("TransactionLog.aliasType"),
+                    getTranslation("TransactionLog.userDocValue"),
+                    getTranslation("TransactionLog.userDocType"),
+                    getTranslation("TransactionLog.errorDesc"),
+                    getTranslation("TransactionLog.errorCode"),
+                    getTranslation("TransactionLog.aliasRecordId"),
+                    getTranslation("TransactionLog.accountRecordId"),
+                    getTranslation("TransactionLog.settlementDelayWallet"),
+                    getTranslation("TransactionLog.srcChargeType"),
+                    getTranslation("TransactionLog.settlementDelayBank"),
+                    getTranslation("TransactionLog.merchantPrefix"),
+                    getTranslation("TransactionLog.isRegistered"),
+                    getTranslation("TransactionLog.destChargeWllt"),
+                    getTranslation("TransactionLog.destChargeTypeWllt"),
+                    getTranslation("TransactionLog.destChargeBank"),
+                    getTranslation("TransactionLog.destChargeTypeBank"),
+                    getTranslation("TransactionLog.closureReason"),
+                    getTranslation("TransactionLog.closingAuthorizer"),
+                    getTranslation("TransactionLog.closureDatetime"),
+                    getTranslation("TransactionLog.businessName"),
+                    getTranslation("TransactionLog.batchStatusFilter"),
+                    getTranslation("TransactionLog.bankId"),
+                    getTranslation("TransactionLog.raastTraceRefNo"),
+                    getTranslation("TransactionLog.raastEndToEndId"),
+                    getTranslation("TransactionLog.raastReconMsgId"),
+                    getTranslation("TransactionLog.raastReconReportId"),
+                    getTranslation("TransactionLog.raastReconDebitAmount"),
+                    getTranslation("TransactionLog.raastReconCreditAmount"),
+                    getTranslation("TransactionLog.raastReconTotalNetEntries"),
+                    getTranslation("TransactionLog.raastReconTotalNetAmount"),
+                    getTranslation("TransactionLog.raastReconTotalNetIndicator"),
+                    getTranslation("TransactionLog.raastReconTotalCreditNetEntries"),
+                    getTranslation("TransactionLog.raastReconTotalCreditNetAmount"),
+                    getTranslation("TransactionLog.raastReconTotalDebitNetEntries"),
+                    getTranslation("TransactionLog.raastReconTotalDebitNetAmount")
+                    //end
             };
             int rowNum = 0;
             Font headerFont = workbook.createFont();
@@ -602,6 +1362,68 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
                 row.createCell(index++).setCellValue(data.getBillerRespCodeDesc() != null ? data.getBillerRespCodeDesc() : "NA");
                 row.createCell(index++).setCellValue(data.getWebServiceSecurityParameters() != null ? data.getWebServiceSecurityParameters().getGPSLatitude() : "NA");
                 row.createCell(index++).setCellValue(data.getWebServiceSecurityParameters() != null ? data.getWebServiceSecurityParameters().getGPSLongtitude() : "NA");
+
+                // New Columns Data Insertion
+                row.createCell(index++).setCellValue(data.getSrcAmt() != null ? data.getSrcAmt() : "NA");
+                row.createCell(index++).setCellValue(data.getSrcCurrency() != null ? data.getSrcCurrency() : "NA");
+                row.createCell(index++).setCellValue(data.getRaastRequestId() != null ? data.getRaastRequestId() : "NA");
+                row.createCell(index++).setCellValue(data.getRaastRecordId() != null ? data.getRaastRecordId() : "NA");
+                row.createCell(index++).setCellValue(data.getRaastMsgId() != null ? data.getRaastMsgId() : "NA");
+                row.createCell(index++).setCellValue(data.getRaastId() != null ? data.getRaastId() : "NA");
+
+                // NUMBER(1) fields ko Yes/No mein convert kiya gaya hai
+                row.createCell(index++).setCellValue(data.getIsPaymentPosted() != null && data.getIsPaymentPosted() == 1 ? "Yes" : "No");
+                row.createCell(index++).setCellValue(data.getIsPaymentStatusReceived() != null && data.getIsPaymentStatusReceived() == 1 ? "Yes" : "No");
+                row.createCell(index++).setCellValue(data.getIsPaymentAccepted() != null && data.getIsPaymentAccepted() == 1 ? "Yes" : "No");
+                row.createCell(index++).setCellValue(data.getIsPaymentReceived() != null && data.getIsPaymentReceived() == 1 ? "Yes" : "No");
+                row.createCell(index++).setCellValue(data.getIsPaymentStatusSent() != null && data.getIsPaymentStatusSent() == 1 ? "Yes" : "No");
+
+//                // PAYMENT_CREDIT_DATE_TIME
+//                row.createCell(index++).setCellValue(data.getPaymentCreditDateTime() != null ? UIUtils.getLocalDateTimeString(data.getPaymentCreditDateTime()) : "NA");
+
+                row.createCell(index++).setCellValue(data.getSrcAccountTitle() != null ? data.getSrcAccountTitle() : "NA");
+                row.createCell(index++).setCellValue(data.getSrcBankCode() != null ? data.getSrcBankCode() : "NA");
+                row.createCell(index++).setCellValue(data.getServicer() != null ? data.getServicer() : "NA");
+                row.createCell(index++).setCellValue(data.getAliasStatus() != null ? data.getAliasStatus() : "NA");
+                row.createCell(index++).setCellValue(data.getAliasExpiry() != null ? data.getAliasExpiry() : "NA");
+                row.createCell(index++).setCellValue(data.getAliasStartDate() != null ? data.getAliasStartDate() : "NA");
+                row.createCell(index++).setCellValue(data.getAliasValue() != null ? data.getAliasValue() : "NA");
+                row.createCell(index++).setCellValue(data.getAliasType() != null ? data.getAliasType() : "NA");
+                row.createCell(index++).setCellValue(data.getUserDocValue() != null ? data.getUserDocValue() : "NA");
+                row.createCell(index++).setCellValue(data.getUserDocType() != null ? data.getUserDocType() : "NA");
+                row.createCell(index++).setCellValue(data.getErrorDesc() != null ? data.getErrorDesc() : "NA");
+                row.createCell(index++).setCellValue(data.getErrorCode() != null ? data.getErrorCode() : "NA");
+                row.createCell(index++).setCellValue(data.getAliasRecordId() != null ? data.getAliasRecordId() : "NA");
+                row.createCell(index++).setCellValue(data.getAccountRecordId() != null ? data.getAccountRecordId() : "NA");
+                row.createCell(index++).setCellValue(data.getSettlementDelayWallet() != null ? data.getSettlementDelayWallet() : "NA");
+                row.createCell(index++).setCellValue(data.getSrcChargeType() != null ? data.getSrcChargeType() : "NA");
+                row.createCell(index++).setCellValue(data.getSettlementDelayBank() != null ? data.getSettlementDelayBank() : "NA");
+                row.createCell(index++).setCellValue(data.getMerchantPrefix() != null ? data.getMerchantPrefix() : "NA");
+                row.createCell(index++).setCellValue(data.getIsRegistered() != null ? data.getIsRegistered() : "NA");
+                row.createCell(index++).setCellValue(data.getDestChargeWllt() != null ? data.getDestChargeWllt() : "NA");
+                row.createCell(index++).setCellValue(data.getDestChargeTypeWllt() != null ? data.getDestChargeTypeWllt() : "NA");
+                row.createCell(index++).setCellValue(data.getDestChargeBank() != null ? data.getDestChargeBank() : "NA");
+                row.createCell(index++).setCellValue(data.getDestChargeTypeBank() != null ? data.getDestChargeTypeBank() : "NA");
+                row.createCell(index++).setCellValue(data.getClosureReason() != null ? data.getClosureReason() : "NA");
+                row.createCell(index++).setCellValue(data.getClosingAuthorizer() != null ? data.getClosingAuthorizer() : "NA");
+                row.createCell(index++).setCellValue(data.getClosureDatetime() != null ? data.getClosureDatetime() : "NA");
+                row.createCell(index++).setCellValue(data.getBusinessName() != null ? data.getBusinessName() : "NA");
+                row.createCell(index++).setCellValue(data.getBatchStatusFilter() != null ? data.getBatchStatusFilter() : "NA");
+                row.createCell(index++).setCellValue(data.getBankId() != null ? data.getBankId() : "NA");
+                row.createCell(index++).setCellValue(data.getRaastTraceRefNo() != null ? data.getRaastTraceRefNo() : "NA");
+                row.createCell(index++).setCellValue(data.getRaastEndToEndId() != null ? data.getRaastEndToEndId() : "NA");
+                row.createCell(index++).setCellValue(data.getRaastReconMsgId() != null ? data.getRaastReconMsgId() : "NA");
+                row.createCell(index++).setCellValue(data.getRaastReconReportId() != null ? data.getRaastReconReportId() : "NA");
+                row.createCell(index++).setCellValue(data.getRaastReconDebitAmount() != null ? UIUtils.formatAmount(data.getRaastReconDebitAmount()) : "NA");
+                row.createCell(index++).setCellValue(data.getRaastReconCreditAmount() != null ? UIUtils.formatAmount(data.getRaastReconCreditAmount()) : "NA");
+                row.createCell(index++).setCellValue(data.getRaastReconTotalNetEntries() != null ? data.getRaastReconTotalNetEntries() : "NA");
+                row.createCell(index++).setCellValue(data.getRaastReconTotalNetAmount() != null ? UIUtils.formatAmount(data.getRaastReconTotalNetAmount()) : "NA");
+                row.createCell(index++).setCellValue(data.getRaastReconTotalNetIndicator() != null ? data.getRaastReconTotalNetIndicator() : "NA");
+                row.createCell(index++).setCellValue(data.getRaastReconTotalCreditNetEntries() != null ? data.getRaastReconTotalCreditNetEntries() : "NA");
+                row.createCell(index++).setCellValue(data.getRaastReconTotalCreditNetAmount() != null ? UIUtils.formatAmount(data.getRaastReconTotalCreditNetAmount()) : "NA");
+                row.createCell(index++).setCellValue(data.getRaastReconTotalDebitNetEntries() != null ? data.getRaastReconTotalDebitNetEntries() : "NA");
+                row.createCell(index++).setCellValue(data.getRaastReconTotalDebitNetAmount() != null ? UIUtils.formatAmount(data.getRaastReconTotalDebitNetAmount()) : "NA");
+
             }
 
             for (int initializer = 0; initializer < columns.length; initializer++) {
@@ -669,6 +1491,8 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
         item.setSpacing(Right.M);
         return item;
     }
+
+
 
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());

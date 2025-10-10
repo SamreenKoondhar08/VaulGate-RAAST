@@ -19,11 +19,9 @@ public class PACSConfigurationSliderDetails extends Div {
 
     protected MyLogger Logger = MyLogger.getLogger(PACSConfigurationSliderDetails.class);
     private PACSConfiguration pacsConfig;
-    // private SwitchMessageFieldsImplementation switchMessageFieldsImplementation; // REMOVED
-
-    public PACSConfigurationSliderDetails(PACSConfiguration pacsConfig) { // Constructor updated
+    public PACSConfigurationSliderDetails(PACSConfiguration pacsConfig) {
         this.pacsConfig = pacsConfig;
-        // this.switchMessageFieldsImplementation = switchMessageFieldsImplementation; // REMOVED
+
         try {
             add(createDivSection(pacsConfig));
         } catch (Exception e) {
@@ -94,12 +92,6 @@ public class PACSConfigurationSliderDetails extends Div {
 
         return div;
     }
-
-    // setMessageBody method ki ab zaroorat nahi hai
-    // private String setMessageBody(String body, String fieldCodes) {
-    //    ...
-    // }
-
 
     public String textGenerator(String text){
         return (text != null && !text.equals("") )? text : "NA";

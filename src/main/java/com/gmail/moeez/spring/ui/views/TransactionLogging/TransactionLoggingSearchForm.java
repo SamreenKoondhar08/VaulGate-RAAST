@@ -155,7 +155,7 @@ public class TransactionLoggingSearchForm extends FormLayout {
 
         transactionTypeComboBox.setPageSize(this.PageSize);
         transactionTypeComboBox.setDataProvider(getTransactionTypeDataProvider());
-        transactionTypeComboBox.setItemLabelGenerator(transactionCode -> transactionCode.getApiName());
+        transactionTypeComboBox.setItemLabelGenerator(transactionCode -> transactionCode.getServiceName());
         transactionTypeComboBox.setClearButtonVisible(true);
         transactionTypeComboBox.setPlaceholder(getTranslation("TransactionLog.transactionType"));
         transactionTypeComboBox.addValueChangeListener(event ->{
@@ -527,7 +527,7 @@ public class TransactionLoggingSearchForm extends FormLayout {
                 Thread.sleep(3000);
 //
             }catch(Exception ex){
-                this.Logger.error("Error search: \n" + ExceptionUtils.getStackTrace(ex));
+//                this.Logger.error("Error search: \n" + ExceptionUtils.getStackTrace(ex));
             }
             // Added by hiba for disabling multiple clicks
             finally{

@@ -36,7 +36,6 @@ public class PACSConfigurationImplementation {
             @Param("offset") Integer offset,
             @Param("limit")Integer limit,
             @Param("sortOrders") List<GridSortFields>sortFields,
-            // Filter fields jo image mein the
             @Param("reqType") String reqType,
             @Param("origMsgType") String origMsgType,
             @Param("tranStatus") String tranStatus,
@@ -70,8 +69,6 @@ public class PACSConfigurationImplementation {
                 isEnabled,
                 actionRevert);
     }
-
-    // Save/Update method
     public PACSConfiguration save(PACSConfiguration pacsConfiguration){
         return this.pacsConfigurationRepository.save(pacsConfiguration);
     }

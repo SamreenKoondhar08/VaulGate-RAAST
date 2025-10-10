@@ -287,12 +287,12 @@ public enum Access {
 
 
     //    System Configuration
-    ////// added by Sareen koondhar 29/09/25 //////
+    ////// added by Samreen koondhar 29/09/25 //////
     VDN_SYSTEM_CONFIG_SESSION(274, PARENT_NODE, "System Configuration"),
     VDN_SYSTEM_CONFIG_VIEW(275, VDN_SYSTEM_CONFIG_SESSION, "System Configuration List"),
 
 //    PACS Configuration
-    ////// added by Gemini - AI 29/09/25 //////
+    ////// added by Samreen koondhar 29/09/25 //////
     VDN_PACS_CONFIG_SESSION(276, PARENT_NODE, "PACS Configuration"),
     VDN_PACS_CONFIG_LIST(277, VDN_PACS_CONFIG_SESSION, "PACS Configuration List"),
     VDN_PACS_CONFIG_VIEW(278, VDN_PACS_CONFIG_LIST, "PACS Configuration View"),
@@ -300,10 +300,54 @@ public enum Access {
     VDN_PACS_CONFIG_EDIT(280, VDN_PACS_CONFIG_LIST, "PACS Configuration Edit"),
 
     // --- RaastFtOutSafListView Access Permissions ---
-    VDN_RAAST_SAF_OUT_SESSION(281, PARENT_NODE, "Raast SAF Outbound Log"), // New Parent Node
+    VDN_RAAST_SAF_OUT_SESSION(281, PARENT_NODE, "Raast SAF Outbound Log"),
     VDN_RAAST_SAF_OUT_VIEW(282, VDN_RAAST_SAF_OUT_SESSION, "Raast Outbound Log View"),
 
-//    Edited: Max Value -> 282
+    // --- RaastFTInTrackerListView Access Permissions ---
+    VDN_RAAST_FT_IN_SESSION(283, PARENT_NODE, "Raast Inbound Tracker Log"),
+    VDN_RAAST_FT_IN_VIEW(284, VDN_RAAST_FT_IN_SESSION, "Raast Inbound Tracker View"),
+
+    // --- RaastFTOutTrackerListView Access Permissions ---
+    VDN_RAAST_FT_OUT_SESSION(285, PARENT_NODE, "Raast Outbound Tracker Log"),
+    VDN_RAAST_FT_OUT_VIEW(286, VDN_RAAST_FT_OUT_SESSION, "Raast Outbound Tracker View"),
+
+
+    // *** RaastAccessTokenListView Access Permissions (NEW) ***
+    VDN_RAAST_ACCESS_TOKEN_SESSION(287, PARENT_NODE, "Raast Access Token Management"),
+    VDN_RAAST_ACCESS_TOKEN_VIEW(288, VDN_RAAST_ACCESS_TOKEN_SESSION, "Raast Access Token View"),
+
+
+    // Compliance Log Access Permissions
+    ////// added by Samreen koondhar 08/10/25 //////
+    VDN_COMPLIANCE_LOG_SESSION(289, PARENT_NODE, "Compliance Log Monitoring"),
+    VDN_COMPLIANCE_LOG_LIST(290, VDN_COMPLIANCE_LOG_SESSION, "Compliance Log List"),
+    VDN_COMPLIANCE_LOG_VIEW(291, VDN_COMPLIANCE_LOG_LIST, "Compliance Log View"),
+    VDN_COMPLIANCE_LOG_CREATE(292, VDN_COMPLIANCE_LOG_LIST, "Compliance Log Create"),
+    VDN_COMPLIANCE_LOG_EDIT(293, VDN_COMPLIANCE_LOG_LIST, "Compliance Log Edit"),
+    VDN_COMPLIANCE_LOG_TRANSACTIONCODE_DROPDOWN(294, VDN_COMPLIANCE_LOG_LIST, "Compliance Log Transaction Code Dropdown"), // <-- Naya item yahan add hua
+
+
+///  ///////// ////// added by Samreen koondhar 10/10/25 //////
+
+FRAUD_MANAGEMENT_SYSTEM(295, PARENT_NODE, "Fraud Management System"),
+    FRM_CONFIGURATION(296, FRAUD_MANAGEMENT_SYSTEM, "Configuration"),
+    FRM_RULES(297, FRM_CONFIGURATION, "Rules"),
+
+    FRM_TRANSACTION_TYPE_RULE_KEY_CONFIG(298, FRM_RULES, "Transaction Type Rules List"),
+    FRM_TRANSACTION_TYPE_RULE_KEY_CONFIG_LIST(299, FRM_TRANSACTION_TYPE_RULE_KEY_CONFIG, "Transaction Type Rules List"),
+    FRM_TRANSACTION_TYPE_RULE_KEY_CONFIG_VIEW(300, FRM_TRANSACTION_TYPE_RULE_KEY_CONFIG, "Transaction Type Rules View"),
+    FRM_TRANSACTION_TYPE_RULE_KEY_CONFIG_ENABLE_DISABLE(303, FRM_TRANSACTION_TYPE_RULE_KEY_CONFIG, "Transaction Type Rules Enable/Disable"),
+    FRM_TRANSACTION_TYPE_RULE_KEY_CONFIG_EDIT(304, FRM_TRANSACTION_TYPE_RULE_KEY_CONFIG, "Transaction Type Rules Edit"),
+    FRM_TRANSACTION_TYPE_RULE_KEY_CONFIG_CREATE(305, FRM_TRANSACTION_TYPE_RULE_KEY_CONFIG, "Transaction Type Rules Create"),
+
+    FRM_TRANSACTION_TYPE_RULE_DETAIL_CONFIG(306, FRM_TRANSACTION_TYPE_RULE_KEY_CONFIG, "Transaction Type Rules Details"),
+    FRM_TRANSACTION_TYPE_RULE_DETAIL_CONFIG_LIST(307, FRM_TRANSACTION_TYPE_RULE_DETAIL_CONFIG, "Transaction Type Rules Details List"),
+    FRM_TRANSACTION_TYPE_RULE_DETAIL_CONFIG_VIEW(308, FRM_TRANSACTION_TYPE_RULE_DETAIL_CONFIG, "Transaction Type Rules Details View"),
+    FRM_TRANSACTION_TYPE_RULE_DETAIL_CONFIG_ENABLE_DISABLE(309, FRM_TRANSACTION_TYPE_RULE_DETAIL_CONFIG, "Transaction Type Rules Details Enable Disable"),
+    FRM_TRANSACTION_TYPE_RULE_DETAIL_CONFIG_EDIT(310, FRM_TRANSACTION_TYPE_RULE_DETAIL_CONFIG, "Transaction Type Rules Details Edit"),
+    FRM_TRANSACTION_TYPE_RULE_DETAIL_CONFIG_CREATE(311, FRM_TRANSACTION_TYPE_RULE_DETAIL_CONFIG, "Transaction Type Rules Details Create");
+
+//    Edited: Max Value -> 311
 
     ;
 

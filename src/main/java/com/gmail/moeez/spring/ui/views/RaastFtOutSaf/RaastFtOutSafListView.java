@@ -49,18 +49,16 @@ import com.vaadin.flow.data.renderer.TextRenderer;
 public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnterObserver, KeyNotifier {
 
     protected MyLogger Logger = MyLogger.getLogger(RaastFtOutSafListView.class);
-    private Notification notification = new Notification();
-    // RaastFtOutSafSearchForm ab ek alag class hai
+    private final Notification notification = new Notification();
     private RaastFtOutSafSearchForm raastFtOutSafSearchForm;
-    // RaastFtOutSafFilter ab ek alag class hai
     private ConfigurableFilterDataProvider<RaastFtOutSaf, Void, RaastFtOutSafFilter> dp;
     @Autowired
-    private RaastFtOutSafImplementation raastFtOutSafImplementation;
+    private final RaastFtOutSafImplementation raastFtOutSafImplementation;
 
     private MZGrid mzGrid;
     private PaginatedGrid<RaastFtOutSaf> grid;
     private FlexBoxLayout flexBoxLayout;
-    private Integer PageSize = 10;
+    private final Integer PageSize = 10;
     private String naValue;
 
     public RaastFtOutSafListView(RaastFtOutSafImplementation raastFtOutSafImplementation){
@@ -108,7 +106,6 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
 
     private Component createContent(){
         flexBoxLayout = new FlexBoxLayout(createSearchForm(), createMZGrid());
-        // SearchForm se Grid ko connect kiya gaya hai
         this.raastFtOutSafSearchForm.setMzGrid(this.mzGrid);
         flexBoxLayout.setFlexDirection(FlexDirection.COLUMN);
         flexBoxLayout.setPadding(Horizontal.RESPONSIVE_X, Vertical.RESPONSIVE_X);
@@ -124,7 +121,6 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
 
     private Component createMZGrid(){
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
-        // Is line ko false kiya gaya hai jaisa aapke reference code mein tha
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
@@ -138,34 +134,16 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
         this.grid = new PaginatedGrid<>();
         this.grid.setSelectionMode(Grid.SelectionMode.NONE);
 
-//        // --- ID Column ---
-//        Header idHeader = new Header();
-//        idHeader.addClassName("form-header");
-//        idHeader.setText(getTranslation("RaastFtOutSaf.ID"));
-//        Grid.Column idColumn = this.grid.addColumn(RaastFtOutSaf::getId)
-//                .setAutoWidth(true)
-//                .setHeader(idHeader)
-//                .setFlexGrow(0)
-//                .setTextAlign(ColumnTextAlign.END);
-//        idColumn.setKey("id").setSortProperty("id").setSortable(true).setResizable(true);
-
-        // --- Transaction Column ---
-        // --- Transaction Column ---
         Header txnHeader = new Header();
         txnHeader.addClassName("form-header");
         txnHeader.setText(getTranslation("RaastFtOutSaf.Transaction"));
-
-        // Modification: Null check aur N/A display, Number(Long/BigInteger) type ko handle karna
         Grid.Column txnColumn = this.grid.addColumn(raast -> {
-                    // Assuming RaastFtOutSaf::getTransaction() returns a Long/Number
+
                     Object value = raast.getTransaction();
 
-                    // Agar value null ho, to N/A return karein
                     if (value == null) {
                         return naValue;
                     }
-
-                    // Agar value Number type ka hai aur null nahi hai, to usko String mein convert karein.
                     return value.toString();
                 })
                 .setAutoWidth(true)
@@ -269,7 +247,7 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
                                     return "No";
                                 }
                             }
-                            // Agar value null ho ya 0 aur 1 ke ilawa ho, to wohi dikhayen
+
                             return signal;
                         }))
                 .setAutoWidth(true)
@@ -300,7 +278,6 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
                 .setTextAlign(ColumnTextAlign.START);
         serviceNameColumn.setKey("serviceName").setSortProperty("serviceName").setSortable(true).setResizable(true);
 
-        // --- Is First Attempt Column (TextRenderer Logic Applied for 'Yes'/'No') ---
         Header isFirstAttemptHeader = new Header();
         isFirstAttemptHeader.addClassName("form-header");
         isFirstAttemptHeader.setText(getTranslation("RaastFtOutSaf.IsFirstAttempt"));
@@ -315,8 +292,6 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
                 .setFlexGrow(0)
                 .setTextAlign(ColumnTextAlign.START);
         isFirstAttemptColumn.setKey("isFirstAttempt").setSortProperty("isFirstAttempt").setSortable(true).setResizable(true);
-
-        // --- Is Only Reversal Column (TextRenderer Logic Applied for 'Yes'/'No') ---
         Header isOnlyReversalHeader = new Header();
         isOnlyReversalHeader.addClassName("form-header");
         isOnlyReversalHeader.setText(getTranslation("RaastFtOutSaf.IsOnlyReversal"));
@@ -335,7 +310,6 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
         return grid;
     }
 
-    // --- POPUP METHODS (Fixed for Full Width) ---
 
     private Dialog createDocumentPopup(String documentContent, Long id) {
         Dialog dialog = new Dialog();
@@ -359,7 +333,6 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
 
         VerticalLayout dialogLayout = new VerticalLayout(header, textArea);
         dialogLayout.setSpacing(true);
-        // setPadding(false) se inner padding bhi remove ho jayegi
         dialogLayout.setPadding(false);
         dialogLayout.setHeightFull();
         dialogLayout.setWidthFull();
@@ -411,7 +384,6 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
             return naValue;
         }
 
-        // --- Enhanced Key Mapping ---
         java.util.function.Function<String, String> mapKey = (key) -> {
             switch (key) {
                 case "MmbId":
@@ -446,11 +418,11 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
                 case "ChrgBr":
                     return "Charges Bearer";
                 case "Nm":
-                    return "Name"; // Full Form: Name
+                    return "Name";
                 case "MobNb":
                     return "Mobile Number";
                 case "EmailAdr":
-                    return "Email Address"; // Aapki Requirement
+                    return "Email Address";
                 case "ChanlTp":
                     return "Channel Type";
                 case "Id":
@@ -482,18 +454,18 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
                 case "OrgnlEndToEndId":
                     return "Original End-to-End ID";
                 default:
-                    // Default: Agar koi mapping na ho, to key ko hi thoda format kar dein.
+
                     if (!key.isEmpty()) {
                         return key.substring(0, 1).toUpperCase() + key.substring(1);
                     }
                     return key;
             }
         };
-        // --- End of Key Mapping ---
+
 
         try {
             String cleanXml = xmlContent.replaceAll("[\t\n\r]", "").trim();
-            // Simple line break logic to separate tags
+
             String indentedXml = cleanXml.replaceAll("(?<=>)\\s*<([^/]+)>", "\n<$1>");
             StringBuilder plainText = new StringBuilder();
 
@@ -504,7 +476,7 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
                 String shortKey = matcher1.group(1);
                 String value = matcher1.group(2).trim();
 
-                String fullKey = mapKey.apply(shortKey); // Mapping applied here
+                String fullKey = mapKey.apply(shortKey);
 
                 if (!value.isEmpty()) {
                     plainText.append(fullKey).append(": ").append(value).append("\n");
@@ -512,7 +484,7 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
             }
 
             if (plainText.length() == 0) {
-                // Agar koi data extract na ho to original XML wapas kar dein
+
                 return xmlContent;
             }
 

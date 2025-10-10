@@ -54,6 +54,11 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.gmail.moeez.spring.ui.views.SystemConfiguration.SystemConfigurationListView;
 import com.gmail.moeez.spring.ui.views.RaastFtOutSaf.RaastFtOutSafListView;
 import com.gmail.moeez.spring.ui.views.PACSConfiguration.PACSConfigurationListView;
+import  com.gmail.moeez.spring.ui.views.RaastFtOutSaf.RaastFTInTracker.RaastFTInTrackerListView;
+import  com.gmail.moeez.spring.ui.views.RaastFtOutSaf.RaastFTOutTracker.RaastFTOutTrackerListView;
+import com.gmail.moeez.spring.ui.views.RaastAccessToken.RaastAccessTokenListView;
+import com.gmail.moeez.spring.ui.views.ComplianceLog.ComplianceLogListView;
+import com.gmail.moeez.spring.ui.views.TransactionFieldRule.TransactionFieldRuleKeyListView;
 import java.util.*;
 
 public class EnumCaptions {
@@ -73,9 +78,11 @@ public class EnumCaptions {
         SystemConfigurationListView(VaadinIcon.COGS, SystemConfigurationListView.class, "main.SystemConfiguration", Access.VDN_SYSTEM_CONFIG_VIEW, "System Configuration List View"),
         PACSConfigurationListView(VaadinIcon.FILE_TEXT_O, PACSConfigurationListView.class, "main.PACSConfig", Access.VDN_PACS_CONFIG_LIST, "PACS Configuration List View"),
         RaastFtOutSafListView(VaadinIcon.LIST_UL, RaastFtOutSafListView.class, "main.RaastOutboundLog", Access.VDN_RAAST_SAF_OUT_VIEW, "Raast Fund Transfer Outbound SAF Records"),
+        RaastFTInTrackerListView(VaadinIcon.SEARCH, RaastFTInTrackerListView.class, "main.RaastInboundTracker", Access.VDN_RAAST_FT_IN_VIEW, "Raast Fund Transfer Inbound Tracker"),
+        RaastFTOutTrackerListView(VaadinIcon.SEARCH, RaastFTOutTrackerListView.class, "main.RaastOutboundTracker", Access.VDN_RAAST_FT_OUT_VIEW, "Raast Fund Transfer Outbound Tracker"),
+        RaastAccessTokenListView(VaadinIcon.KEY_O, RaastAccessTokenListView.class, "main.RaastAccessToken", Access.VDN_RAAST_ACCESS_TOKEN_VIEW, "Raast Access Token List View"),
+        TransactionFieldRuleListView(VaadinIcon.SAFE, TransactionFieldRuleKeyListView.class, "main.Fraud.RealTimeFraudConfiguration.TransactionFieldRule", Access.VDN_USER_LIST, "TransactionFieldRuleListView"),
         ///////////////////////// Samreen Koondhar Added on 00/00/2025 - End  //////////////////////////////
-
-
 
         //        Moeez Updated, Dated: August 27th 2021, Subject: VT-RAW-202108261
         Customers(VaadinIcon.USER_CHECK,  MWCustomerListView.class ,"main.MWCustomer", Access.VDN_MW_CUSTOMER_LIST,"MWCustomer"),
@@ -185,8 +192,9 @@ public class EnumCaptions {
 
         TransactionLogListView(VaadinIcon.BOOK,  com.gmail.moeez.spring.ui.views.TransactionLogging.TransactionLogListView.class ,"main.TransactionLog", Access.VDN_TRANSACTION_LOG_LIST,"TransactionLog"),
         ActiveTransactionLogListView(VaadinIcon.INSTITUTION,  ActiveTransactionMonitoringListView.class ,"main.ActiveTransactions", Access.VDN_ACTIVETRANSACTION_LOG_LIST,"ActiveTransactionLog"),
+        /// ///////////////// Compliance Log Added by Samreen Koondhar on 8/10/2025//////////////////////////////
+        ComplianceLogListView(VaadinIcon.CLIPBOARD_TEXT, com.gmail.moeez.spring.ui.views.ComplianceLog.ComplianceLogListView.class, "main.ComplianceLog", Access.VDN_COMPLIANCE_LOG_LIST, "ComplianceLog"), // <-- Yeh naya item add ho gaya hai
         GoogleMapsCustomersView(VaadinIcon.BOOK,  GooglemapsCustomersView.class ,"main.CustomersMaps", Access.VDN_APPUSERS_GOOGLEMAPS_LIST,"GooglemapsCustomers"),
-
 
         ///////////////////////// Babar Added on 26/9/2022 - Start  //////////////////////////////
 
@@ -4392,4 +4400,161 @@ public class EnumCaptions {
 
     //////////// Fatima on 18/6/25 ///////////////
 
+
+
+
+
+///////////Added by Samreen Koondhar on 10/10/2025///////////
+    public enum OperatorConditions {
+        LESS_THAN(VaadinIcon.CLIPBOARD_CROSS,  "<" ,"OperatorConditions.LESS_THAN","LESS_THAN", BadgeColor.SUCCESS_PRIMARY),
+        GREATER_THAN(VaadinIcon.CLIPBOARD_CROSS,  ">" ,"OperatorConditions.GREATER_THAN","GREATER_THAN", BadgeColor.SUCCESS_PRIMARY),
+        LESS_THAN_EQUAL_TO(VaadinIcon.CLIPBOARD_CROSS,  "<=" ,"OperatorConditions.LESS_THAN_EQUAL_TO","LESS_THAN_EQUAL_TO", BadgeColor.SUCCESS_PRIMARY),
+        GREATER_THAN_EQUAL_TO(VaadinIcon.CLIPBOARD_CROSS,  ">=" ,"OperatorConditions.GREATER_THAN_EQUAL_TO","GREATER_THAN_EQUAL_TO", BadgeColor.SUCCESS_PRIMARY),
+        NOT_EQUAL_TO(VaadinIcon.CLIPBOARD_CROSS,  "!=" ,"OperatorConditions.NOT_EQUAL_TO","NOT_EQUAL_TO", BadgeColor.SUCCESS_PRIMARY),
+        EQUAL_TO(VaadinIcon.CLIPBOARD_CROSS,  "=" ,"OperatorConditions.EQUAL_TO","EQUAL_TO", BadgeColor.ERROR_PRIMARY),
+        IN(VaadinIcon.CLIPBOARD_CROSS,  "in" ,"OperatorConditions.IN","IN", BadgeColor.ERROR_PRIMARY),
+        NOT_IN(VaadinIcon.CLIPBOARD_CROSS,  "not in" ,"OperatorConditions.NOT_IN","NOT_IN", BadgeColor.ERROR_PRIMARY),
+        RANGE(VaadinIcon.CLIPBOARD_CROSS,  "range" ,"OperatorConditions.RANGE","RANGE", BadgeColor.ERROR_PRIMARY),
+        DEFAULT(VaadinIcon.CLIPBOARD_CROSS,  "" ,"OperatorConditions.NA","NA", BadgeColor.ERROR_PRIMARY),
+
+        ;
+
+        private static final Map<String, OperatorConditions> BY_KEY = new HashMap<>();
+        private static final List<OperatorConditions> OPERATOR_CONDITIONS ;
+
+        static {
+            for (OperatorConditions trueFalseEnum: values()) {
+                BY_KEY.put(trueFalseEnum.key, trueFalseEnum);
+            }
+            OPERATOR_CONDITIONS = new ArrayList<OperatorConditions>(EnumSet.allOf(OperatorConditions.class));
+        }
+
+        private VaadinIcon icon;
+        private String key;
+        private String name;
+        private String desc;
+        private BadgeColor theme;
+
+        OperatorConditions(VaadinIcon icon, String key, String name, String desc, BadgeColor theme) {
+            this.icon = icon;
+            this.key = key;
+            this.name = name;
+            this.desc = desc;
+            this.theme = theme;
+        }
+
+        public Icon getIcon() {
+            Icon icon;
+            switch (this) {
+                case EQUAL_TO:
+                    icon = UIUtils.createSuccessIcon(this.icon);
+                    break;
+
+                default:
+                    icon = UIUtils.createErrorIcon(this.icon);
+                    break;
+            }
+            return icon;
+        }
+
+        public String getKey() {
+            return key;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public String getDesc() {
+            return desc;
+        }
+
+        public BadgeColor getTheme() {
+            return theme;
+        }
+
+        public static OperatorConditions valueOfKey(String key) {
+//            return BY_KEY.get(key);
+            return BY_KEY.getOrDefault(key, OperatorConditions.DEFAULT);
+        }
+
+        public static List<OperatorConditions> listOfValues() {
+            return OPERATOR_CONDITIONS;
+        }
+    }
+
+
+    public enum EnableDisableEnum {
+        ENABLED(VaadinIcon.CLIPBOARD_CROSS,  "1" ,"main.enabled","Yes", BadgeColor.SUCCESS_PRIMARY),
+        DISABLED(VaadinIcon.CLIPBOARD_CROSS,  "0" ,"main.disabled","No", BadgeColor.ERROR_PRIMARY),
+        DEFAULT(VaadinIcon.QUESTION_CIRCLE,null, "main.Unmapped", "The value is unmapped",BadgeColor.ERROR)
+        ;
+
+        private static final Map<String, EnableDisableEnum> BY_KEY = new HashMap<>();
+        private static final List<EnableDisableEnum> ENABLE_DISABLE_ENUMS ;
+
+        static {
+            for (EnableDisableEnum trueFalseEnum: values()) {
+                BY_KEY.put(trueFalseEnum.key, trueFalseEnum);
+            }
+            ENABLE_DISABLE_ENUMS = new ArrayList<EnableDisableEnum>(EnumSet.allOf(EnableDisableEnum.class));
+
+        }
+
+
+        private VaadinIcon icon;
+        private String key;
+        private String name;
+        private String desc;
+        private BadgeColor theme;
+
+        EnableDisableEnum(VaadinIcon icon, String key, String name, String desc, BadgeColor theme) {
+            this.icon = icon;
+            this.key = key;
+            this.name = name;
+            this.desc = desc;
+            this.theme = theme;
+        }
+
+        public Icon getIcon() {
+            Icon icon;
+            switch (this) {
+                case ENABLED:
+                    icon = UIUtils.createSuccessIcon(this.icon);
+                    break;
+                case DISABLED:
+                    icon = UIUtils.createErrorIcon(this.icon);
+                    break;
+
+                default:
+                    icon = UIUtils.createErrorIcon(this.icon);
+                    break;
+            }
+            return icon;
+        }
+
+        public String getKey() {
+            return key;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public String getDesc() {
+            return desc;
+        }
+
+        public BadgeColor getTheme() {
+            return theme;
+        }
+
+        public static EnableDisableEnum valueOfKey(String key) {
+            return BY_KEY.getOrDefault(key, EnableDisableEnum.DEFAULT);
+        }
+
+        public static List<EnableDisableEnum> listOfValues() {
+            return ENABLE_DISABLE_ENUMS;
+        }
+    }
 }

@@ -11,8 +11,8 @@ public class PACSConfigurationFilter {
     private String origMsgTypeFilter = null;
     private String tranStatusFilter = null;
     private String reasonCodeFilter = null;
-    private Integer isEnabledFilter = null; // Integer for 1 (Enable) or 0 (Disable)
-    private Integer actionRevertFilter = null; // Integer for 1 (Yes) or 0 (No)
+    private Integer isEnabledFilter = null;
+    private Integer actionRevertFilter = null;
 
     public Binder<PACSConfigurationFilter> binder = null;
 

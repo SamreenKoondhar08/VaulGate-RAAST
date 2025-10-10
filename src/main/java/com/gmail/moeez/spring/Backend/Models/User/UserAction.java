@@ -34,6 +34,14 @@ public class UserAction implements IEnum {
 	public static final UserAction BACKOFFICE_UPDATE_PASS = new UserAction((byte) 22);
 	public static final UserAction SEND = new UserAction((byte) 23);
 
+	/// ///// Added by Samreen Koondhar on 10/10/2025
+	public static final UserAction CREATE_FORM = new UserAction((byte) 24);
+	public static final UserAction EDIT_FORM = new UserAction((byte) 25);
+	public static final UserAction DELETE_FORM = new UserAction((byte) 26);
+	public static final UserAction ENABLE_DISABLE_FORM = new UserAction((byte) 27);
+	public static final UserAction ENABLE_DISABLE = new UserAction((byte) 28);
+	public static final UserAction PAGE_OPEN = new UserAction((byte) 29);
+	public static final UserAction EXPAND_DETAILS = new UserAction((byte) 30);
 
 	private byte action;
     public static List<UserAction> userActionList = new ArrayList<>();
@@ -65,6 +73,14 @@ public class UserAction implements IEnum {
 		userActionList.add(20, UPLOAD);
 		userActionList.add(21, UPLOAD);
 		userActionList.add(22, SEND);
+/// ///// Added by Samreen Koondhar on 10/10/2025
+		userActionList.add(24, CREATE_FORM);
+		userActionList.add(25, EDIT_FORM);
+		userActionList.add(26, DELETE_FORM);
+		userActionList.add(27, ENABLE_DISABLE_FORM);
+		userActionList.add(28, ENABLE_DISABLE);
+		userActionList.add(29, PAGE_OPEN);
+		userActionList.add(30, EXPAND_DETAILS);
 
         return userActionList;
     }

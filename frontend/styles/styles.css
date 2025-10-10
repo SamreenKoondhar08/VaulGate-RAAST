@@ -386,3 +386,18 @@ vaadin-text-field {
 }::-webkit-scrollbar{width: 0.25rem;}
 ::-webkit-scrollbar-track{background: var(--lumo-primary-color);}
 ::-webkit-scrollbar-thumb{background: var(--lumo-default-contrast-color);}
+
+
+/*Added by Samreen Koondhar on 7/10/2025*/
+
+.document-view-button {
+
+    color: var(--lumo-success-color);
+    --lumo-icon-color: var(--lumo-success-color);
+}
+
+.document-view-button[disabled] {
+
+    color: var(--lumo-contrast-30pct);
+    --lumo-icon-color: var(--lumo-contrast-30pct);
+}

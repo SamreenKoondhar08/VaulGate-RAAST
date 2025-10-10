@@ -16,7 +16,7 @@ import java.util.List;
 public interface RaastFtOutSafRepo extends JpaRepository<RaastFtOutSaf, Long> {
 
     @Query("SELECT r FROM RaastFtOutSaf r " +
-            // logDateEnd hata diya gaya hai. Ab sirf logDateStart ka filter lagayega.
+
             "WHERE (CAST(:logDateStart AS date) IS NULL OR r.logDate >= :logDateStart) " +
             "AND (:isDeleted IS NULL OR r.isDeleted = :isDeleted) " +
             "AND (:respcode IS NULL OR r.respcode LIKE CONCAT('%', :respcode, '%')) " +
@@ -29,7 +29,6 @@ public interface RaastFtOutSafRepo extends JpaRepository<RaastFtOutSaf, Long> {
     )
     List<RaastFtOutSaf> findRaastOutboundRecordsByFilters(
             @Param("logDateStart") Date logDateStart,
-            // @Param("logDateEnd") Date logDateEnd, <-- Hata Diya Gaya
             @Param("isDeleted") String isDeleted,
             @Param("respcode") String respcode,
             @Param("retransmitSignal") String retransmitSignal,
@@ -40,7 +39,6 @@ public interface RaastFtOutSafRepo extends JpaRepository<RaastFtOutSaf, Long> {
             Pageable pageable);
 
     @Query("SELECT COUNT(r) FROM RaastFtOutSaf r " +
-            // logDateEnd hata diya gaya hai. Ab sirf logDateStart ka filter lagayega.
             "WHERE (CAST(:logDateStart AS date) IS NULL OR r.logDate >= :logDateStart) " +
             "AND (:isDeleted IS NULL OR r.isDeleted = :isDeleted) " +
             "AND (:respcode IS NULL OR r.respcode LIKE CONCAT('%', :respcode, '%')) " +
@@ -52,7 +50,6 @@ public interface RaastFtOutSafRepo extends JpaRepository<RaastFtOutSaf, Long> {
     )
     Integer countRaastOutboundRecordsByFilters(
             @Param("logDateStart") Date logDateStart,
-            // @Param("logDateEnd") Date logDateEnd, <-- Hata Diya Gaya
             @Param("isDeleted") String isDeleted,
             @Param("respcode") String respcode,
             @Param("retransmitSignal") String retransmitSignal,

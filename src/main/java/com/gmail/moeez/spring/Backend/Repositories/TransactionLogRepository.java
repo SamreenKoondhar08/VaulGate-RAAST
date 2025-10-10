@@ -1,9 +1,7 @@
 package com.gmail.moeez.spring.Backend.Repositories;
 
 import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
-import com.gmail.moeez.spring.Backend.Models.IllicoRequestTransactionCodes;
 import com.gmail.moeez.spring.Backend.Models.SwitchRespCodes;
-import com.gmail.moeez.spring.Backend.Models.TransactionCode;
 import com.gmail.moeez.spring.Backend.Models.TransactionLog;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -45,28 +43,29 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
             + "transactionLog.tranDateTime between :transactionDateFrom and :transactionDateTo)" +
             "order by transactionLog.id desc "
 
-    )List<TransactionLog> findByFilterCriteria(@Param("rrn") String rrn,
-                                               @Param("origDataElement") String origDataElement,
-                                               @Param("respCode") SwitchRespCodes respCode,
-                                               @Param("stan") String stan,
-                                               @Param("cnic") String cnic,
-                                               @Param("transactionType") String transactionType,
-                                               @Param("cardNumber") String cardNumber,
-                                               @Param("accountNumber") String accountNumber,
-                                               @Param("mobileNumber") String mobileNumber,
-                                               @Param("fileRefNumber") String fileRefNumber,
-                                               @Param("apiName") String apiName,
-                                               @Param("serviceName") String serviceName,
-                                               @Param("destinationMobile") String destinationMobile,
-                                               @Param("illicoTransactionCodes") String illicoTransactionCodes,
-                                               @Param("isFinancial") Boolean isFinancialFlag,
-                                               @Param("tranCurrency") String tranCurrency,
-                                               @Param("channel") ChannelUI channel,
-                                               @Param("biller")  String biller,
-                                               @Param("consumerNumber")  String consumerNumber,
-                                               @Param("transactionDateFrom") String transactionDateFrom,
-                                               @Param("transactionDateTo") String transactionDateTo,
-                                               Pageable sort
+    )
+    List<TransactionLog> findByFilterCriteria(@Param("rrn") String rrn,
+                                              @Param("origDataElement") String origDataElement,
+                                              @Param("respCode") SwitchRespCodes respCode,
+                                              @Param("stan") String stan,
+                                              @Param("cnic") String cnic,
+                                              @Param("transactionType") String transactionType,
+                                              @Param("cardNumber") String cardNumber,
+                                              @Param("accountNumber") String accountNumber,
+                                              @Param("mobileNumber") String mobileNumber,
+                                              @Param("fileRefNumber") String fileRefNumber,
+                                              @Param("apiName") String apiName,
+                                              @Param("serviceName") String serviceName,
+                                              @Param("destinationMobile") String destinationMobile,
+                                              @Param("illicoTransactionCodes") String illicoTransactionCodes,
+                                              @Param("isFinancial") Boolean isFinancialFlag,
+                                              @Param("tranCurrency") String tranCurrency,
+                                              @Param("channel") ChannelUI channel,
+                                              @Param("biller") String biller,
+                                              @Param("consumerNumber") String consumerNumber,
+                                              @Param("transactionDateFrom") String transactionDateFrom,
+                                              @Param("transactionDateTo") String transactionDateTo,
+                                              Pageable sort
     );
 
     @Query("select count(transactionLog) from TransactionLog transactionLog "
@@ -95,27 +94,28 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
             + "transactionLog.tranDateTime between :transactionDateFrom and :transactionDateTo)" +
             "order by transactionLog.id desc "
 
-    )Integer countFindByFilterCriteria(@Param("rrn") String rrn,
-                                       @Param("origDataElement") String origDataElement,
-                                       @Param("respCode") SwitchRespCodes respCode,
-                                       @Param("stan") String stan,
-                                       @Param("cnic") String cnic,
-                                       @Param("transactionType") String transactionType,
-                                       @Param("cardNumber") String cardNumber,
-                                       @Param("accountNumber") String accountNumber,
-                                       @Param("mobileNumber") String mobileNumber,
-                                       @Param("fileRefNumber") String fileRefNumber,
-                                       @Param("apiName") String apiName,
-                                       @Param("serviceName") String serviceName,
-                                       @Param("destinationMobile") String destinationMobile,
-                                       @Param("illicoTransactionCodes") String illicoTransactionCodes,
-                                       @Param("isFinancial") Boolean isFinancial,
-                                       @Param("tranCurrency") String tranCurrency,
-                                       @Param("channel")   ChannelUI channel,
-                                       @Param("biller")  String biller,
-                                       @Param("consumerNumber")  String consumerNumber,
-                                       @Param("transactionDateFrom") String transactionDateFrom,
-                                       @Param("transactionDateTo") String transactionDateTo
+    )
+    Integer countFindByFilterCriteria(@Param("rrn") String rrn,
+                                      @Param("origDataElement") String origDataElement,
+                                      @Param("respCode") SwitchRespCodes respCode,
+                                      @Param("stan") String stan,
+                                      @Param("cnic") String cnic,
+                                      @Param("transactionType") String transactionType,
+                                      @Param("cardNumber") String cardNumber,
+                                      @Param("accountNumber") String accountNumber,
+                                      @Param("mobileNumber") String mobileNumber,
+                                      @Param("fileRefNumber") String fileRefNumber,
+                                      @Param("apiName") String apiName,
+                                      @Param("serviceName") String serviceName,
+                                      @Param("destinationMobile") String destinationMobile,
+                                      @Param("illicoTransactionCodes") String illicoTransactionCodes,
+                                      @Param("isFinancial") Boolean isFinancial,
+                                      @Param("tranCurrency") String tranCurrency,
+                                      @Param("channel") ChannelUI channel,
+                                      @Param("biller") String biller,
+                                      @Param("consumerNumber") String consumerNumber,
+                                      @Param("transactionDateFrom") String transactionDateFrom,
+                                      @Param("transactionDateTo") String transactionDateTo
 
     );
 
@@ -130,7 +130,7 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
     Integer countAllBy(@Param("rrn") String rrn);
 
 
-    ////////////////////////////// Google Maps ////////////////////////
+    /// /////////////////////////// Google Maps ////////////////////////
 
     @Query("select max(tlog.tranDateTime),tlog.mobileNumber from TransactionLog tlog where " +
             "( :mobileNumber is null or tlog.mobileNumber = :mobileNumber) and  " +
@@ -184,9 +184,9 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
             " and (:mobileNumber is null or  t.mobileNumber = :mobileNumber ) and t.mobileNumber is not null"
     )
     List<TransactionLog> findAllInActiveUsersCoordinates(
-                                                       @Param("customermobileNumber") String customermobileNumber,
-                                                       @Param("mobileNumber") String mobileNumber,
-                                                       @Param("kycStatus") Long kycStatus
+            @Param("customermobileNumber") String customermobileNumber,
+            @Param("mobileNumber") String mobileNumber,
+            @Param("kycStatus") Long kycStatus
     );
 
 
@@ -198,15 +198,16 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
     //      Huzaifa Elahi Customer Device Session History 20/06/25
     @Query("SELECT w " +
             "FROM TransactionLog w " +
-            "INNER JOIN WebServiceSecurityParameters s ON s.id = w.webServiceSecurityParameters.id " +
+            // **JPQL Association JOIN: ON clause hata diya gaya hai**
+            "INNER JOIN w.webServiceSecurityParameters s " +
+            " WHERE w.serviceName IN ('LogIn', 'LogOut')" + // WHERE clause ko uper move kiya gaya hai
             " and (:rrn is null or  w.rrn = :rrn )" +
 //            " and (:customermobileNumber is null or  w.custName = :rrn )" +
             " and (:mobileNumber is null or  w.mobileNumber = :mobileNumber )" +
-            " and (:deviceid is null or  w.webServiceSecurityParameters.deviceId = :deviceid )" +
-             "and ((:transactionDateFrom is null or :transactionDateTo is null) or "
+            " and (:deviceid is null or  s.deviceId = :deviceid )" + // s.deviceId use ho raha hai
+            "and ((:transactionDateFrom is null or :transactionDateTo is null) or "
             + "w.tranDateTime between :transactionDateFrom and :transactionDateTo)" +
 //            " and ( w.respCode.code in ('00','1000'))" +
-            "WHERE w.serviceName IN ('LogIn', 'LogOut')" +
             "order by w.tranDateTime desc"
     )
     List<TransactionLog> findLogInAndLogOutEntries(
@@ -219,17 +220,17 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
 
     @Query("SELECT count(w) " +
             "FROM TransactionLog w " +
-            "INNER JOIN WebServiceSecurityParameters s ON s.id = w.webServiceSecurityParameters.id " +
+            // **JPQL Association JOIN: ON clause hata diya gaya hai**
+            "INNER JOIN w.webServiceSecurityParameters s " +
+            " WHERE w.serviceName IN ('LogIn', 'LogOut')" + // WHERE clause ko uper move kiya gaya hai
             " and (:rrn is null or  w.rrn = :rrn )" +
 //            " and (:customermobileNumber is null or  w.custName = :rrn )" +
             " and (:mobileNumber is null or  w.mobileNumber = :mobileNumber )" +
-            " and (:deviceid is null or  w.webServiceSecurityParameters.deviceId = :deviceid )" +
+            " and (:deviceid is null or  s.deviceId = :deviceid )" + // s.deviceId use ho raha hai
             "and ((:transactionDateFrom is null or :transactionDateTo is null) or "
-            + "w.tranDateTime between :transactionDateFrom and :transactionDateTo)" +
+            + "w.tranDateTime between :transactionDateFrom and :transactionDateTo)"
+            // COUNT query mein ORDER BY ki zaroorat nahi hoti, is liye hata diya gaya hai
 
-//            " and ( w.respCode.code in ('00','1000'))" +
-            "WHERE w.serviceName IN ('LogIn', 'LogOut')" +
-            "order by w.tranDateTime desc"
     )
     Integer countLogInAndLogOutEntries(
             @Param("rrn") String rrn,
@@ -238,8 +239,7 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
             @Param("transactionDateFrom") String transactionDateFrom,
             @Param("transactionDateTo") String transactionDateTo
     );
-    //      Huzaifa Elahi Customer Device Session History 20/06/25
+//      Huzaifa Elahi Customer Device Session History 20/06/25
 
-    ///////////////////////////////////////////////////////////////////
-
+///////////////////////////////////////////////////////////////////
 }

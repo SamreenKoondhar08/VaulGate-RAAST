@@ -134,10 +134,6 @@ public class PACSConfigurationSearchForm extends FormLayout {
         this.pacsConfigurationFilter.getBinder().forField(reasonCode)
                 .bind(PACSConfigurationFilter::getReasonCodeFilter, PACSConfigurationFilter::setReasonCodeFilter);
 
-        // Binding for ComboBoxes (requires custom converter if entity field is Integer/Boolean)
-        // Since we are setting the filter value directly in ValueChangeListener, we don't need a complex binding here
-        // or a separate binder field for the String ComboBox value. We just need to ensure the entity filter can hold the Integer/null value.
-
     }
 
     private void initiateForm() {
@@ -228,7 +224,6 @@ public class PACSConfigurationSearchForm extends FormLayout {
 
             this.pacsConfigurationFilter.binder.readBean(null);
 
-            // Manual reset for ComboBoxes (since we didn't use binder)
             isEnabled.clear();
             actionRevert.clear();
 

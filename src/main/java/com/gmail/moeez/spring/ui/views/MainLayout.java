@@ -1396,6 +1396,9 @@ public class MainLayout extends FlexBoxLayout
         makeSystemConfigMenuThroughEnum(menu);
         makePACSConfigMenuThroughEnum(menu);
         makeRaastFtOutSafMenuThroughEnum(menu);
+        makeRaastAccessTokenMenuThroughEnum(menu);
+        makeFraudMenu(menu);
+
 
         makeCustomerThroughEnum(menu);
         // Removed Device Bind from UI - Samreen Koondhar, 26-09-2025
@@ -1984,30 +1987,91 @@ public class MainLayout extends FlexBoxLayout
         PACSConfigNaviItem.setVisible(setParentNaviItemVisibility(menu, PACSConfigNaviItem));
     }
 
-
-    // Raast Fund Transfer Outbound SAF Log
+    // Raast Fund Transfer Outbound SAF Log menu configuration
     private void makeRaastFtOutSafMenuThroughEnum(NaviMenu menu){
 
+        // 1. Raast FT OUT SAF Added by Samreen Koondhar on 30/9/2025
         EnumCaptions.ViewsEnum raastFtOutSafListViewEnum = EnumCaptions.ViewsEnum.RaastFtOutSafListView;
         NaviItem raastFtOutSafListViewNaviItem = new NaviItem(raastFtOutSafListViewEnum.getIcon(), getTranslation(raastFtOutSafListViewEnum.getTitle()), raastFtOutSafListViewEnum.getKey());
         raastFtOutSafListViewNaviItem.setVisible(false);
 
-        ///// Making Parent NaviItem  /////
+        // 2. Raast FT IN Tracker Added by Samreen Koondhar on 1/10/2025
+        EnumCaptions.ViewsEnum raastFtInTrackerListViewEnum = EnumCaptions.ViewsEnum.RaastFTInTrackerListView;
+        NaviItem raastFtInTrackerListViewNaviItem = new NaviItem(raastFtInTrackerListViewEnum.getIcon(), getTranslation(raastFtInTrackerListViewEnum.getTitle()), raastFtInTrackerListViewEnum.getKey());
+        raastFtInTrackerListViewNaviItem.setVisible(false);
+
+        // 3. Raast FT OUT Tracker Added by Samreen Koondhar on 1/10/2025
+        EnumCaptions.ViewsEnum raastFtOutTrackerListViewEnum = EnumCaptions.ViewsEnum.RaastFTOutTrackerListView;
+        NaviItem raastFtOutTrackerListViewNaviItem = new NaviItem(raastFtOutTrackerListViewEnum.getIcon(), getTranslation(raastFtOutTrackerListViewEnum.getTitle()), raastFtOutTrackerListViewEnum.getKey());
+        raastFtOutTrackerListViewNaviItem.setVisible(false);
 
 
+        // Making Parent NaviItem
         Icon icon = UIUtils.createTertiaryIcon(VaadinIcon.LIST_UL);
         icon.setColor("var(--default-secondary-color)");
         NaviItem RaastFtOutSafNaviItem = new NaviItem(icon, getTranslation("main.RaastOutboundLog"), null);
 
+
         RaastFtOutSafNaviItem.addSubItem(raastFtOutSafListViewNaviItem);
+        RaastFtOutSafNaviItem.addSubItem(raastFtInTrackerListViewNaviItem);
+        RaastFtOutSafNaviItem.addSubItem(raastFtOutTrackerListViewNaviItem);
+
 
         menu.add(RaastFtOutSafNaviItem);
 
+
         addNaviItemInMenuIfUserHavePrivilege(menu, raastFtOutSafListViewNaviItem, UserSessionUtility.checkUserHasPermission(raastFtOutSafListViewEnum.getAccess()));
+        addNaviItemInMenuIfUserHavePrivilege(menu, raastFtInTrackerListViewNaviItem, UserSessionUtility.checkUserHasPermission(raastFtInTrackerListViewEnum.getAccess()));
+        addNaviItemInMenuIfUserHavePrivilege(menu, raastFtOutTrackerListViewNaviItem, UserSessionUtility.checkUserHasPermission(raastFtOutTrackerListViewEnum.getAccess()));
+
 
         RaastFtOutSafNaviItem.setVisible(setParentNaviItemVisibility(menu, RaastFtOutSafNaviItem));
     }
 
+
+//   Raast Access Token Added by Samreen Koondhar on 2/10/2025
+private void makeRaastAccessTokenMenuThroughEnum(NaviMenu menu){
+
+    EnumCaptions.ViewsEnum RaastAccessTokenListViewEnum = EnumCaptions.ViewsEnum.RaastAccessTokenListView;
+    NaviItem RaastAccessTokenListViewNaviItem = new NaviItem(RaastAccessTokenListViewEnum.getIcon(), getTranslation(RaastAccessTokenListViewEnum.getTitle()), RaastAccessTokenListViewEnum.getKey());
+    RaastAccessTokenListViewNaviItem.setVisible(false);
+
+    ///// Making Parent NaviItem /////
+
+    Icon icon = UIUtils.createTertiaryIcon(VaadinIcon.KEY_O);
+    icon.setColor("var(--default-secondary-color)");
+
+    NaviItem RaastAccessTokenNaviItem = new NaviItem(icon, getTranslation("main.RaastAccessToken"), null);
+
+    RaastAccessTokenNaviItem.addSubItem(RaastAccessTokenListViewNaviItem);
+
+    menu.add(RaastAccessTokenNaviItem);
+
+    addNaviItemInMenuIfUserHavePrivilege(menu, RaastAccessTokenListViewNaviItem, UserSessionUtility.checkUserHasPermission(RaastAccessTokenListViewEnum.getAccess()));
+
+    RaastAccessTokenNaviItem.setVisible(setParentNaviItemVisibility(menu, RaastAccessTokenNaviItem));
+}
+
+    public void makeFraudMenu(NaviMenu menu) {
+
+        NaviItem FraudNaviItems = menu.addNaviItem(VaadinIcon.RANDOM, getTranslation("main.Fraud"), null);
+
+        EnumCaptions.ViewsEnum TransactionFieldRuleViewEnum = EnumCaptions.ViewsEnum.TransactionFieldRuleListView;
+        NaviItem TransactionFieldRuleViewNaviItem = new NaviItem(
+                TransactionFieldRuleViewEnum.getIcon(),
+                getTranslation(TransactionFieldRuleViewEnum.getTitle()),
+                TransactionFieldRuleViewEnum.getKey()
+        );
+        TransactionFieldRuleViewNaviItem.setVisible(false);
+
+        FraudNaviItems.addSubItem(TransactionFieldRuleViewNaviItem);
+        addNaviItemInMenuIfUserHavePrivilege(
+                menu,
+                TransactionFieldRuleViewNaviItem,
+                UserSessionUtility.checkUserHasPermission(TransactionFieldRuleViewEnum.getAccess())
+        );
+        FraudNaviItems.setVisible(setParentNaviItemVisibility(menu, FraudNaviItems));
+    }
 
 
     private void makeCustomerThroughEnum(NaviMenu menu){
@@ -2132,17 +2196,31 @@ public class MainLayout extends FlexBoxLayout
         NaviItem ActiveTransactionLogListViewEnumNaviItem = new NaviItem(ActiveTransactionLogListViewEnum.getIcon(), getTranslation(ActiveTransactionLogListViewEnum.getTitle()), ActiveTransactionLogListViewEnum.getKey());
         ActiveTransactionLogListViewEnumNaviItem.setVisible(false);
 
+        // ********* ComplianceLog item added here *********
+        EnumCaptions.ViewsEnum ComplianceLogListViewEnum = EnumCaptions.ViewsEnum.ComplianceLogListView;
+        NaviItem ComplianceLogListViewNaviItem = new NaviItem(ComplianceLogListViewEnum.getIcon(), getTranslation(ComplianceLogListViewEnum.getTitle()), ComplianceLogListViewEnum.getKey());
+        ComplianceLogListViewNaviItem.setVisible(false);
+        // **************************************************
+
         //Making Parent NaviItem
         Icon icon = UIUtils.createTertiaryIcon(VaadinIcon.CLIPBOARD_TEXT);
         icon.setColor("var(--default-secondary-color)");
         NaviItem CMSNaviItem = new NaviItem(icon, getTranslation("main.Monitoring"), null);
+
+        // Sub-items have been added
         CMSNaviItem.addSubItem(TransactionLogListViewNaviItem);
         CMSNaviItem.addSubItem(ActiveTransactionLogListViewEnumNaviItem);
+        CMSNaviItem.addSubItem(ComplianceLogListViewNaviItem); // <-- New item added here
 
         //Not using visibility method because NaviMenus internal operations are also done using that method
         menu.add(CMSNaviItem);
         addNaviItemInMenuIfUserHavePrivilege(menu, TransactionLogListViewNaviItem, UserSessionUtility.checkUserHasPermission(TransactionLogListViewEnum.getAccess()));
         addNaviItemInMenuIfUserHavePrivilege(menu, ActiveTransactionLogListViewEnumNaviItem, UserSessionUtility.checkUserHasPermission(ActiveTransactionLogListViewEnum.getAccess()) );
+
+        // ********* Visibility check for ComplianceLog item added here *********
+        addNaviItemInMenuIfUserHavePrivilege(menu, ComplianceLogListViewNaviItem, UserSessionUtility.checkUserHasPermission(ComplianceLogListViewEnum.getAccess()));
+        // ************************************************************************
+
         CMSNaviItem.setVisible(setParentNaviItemVisibility(menu, CMSNaviItem));
     }
 

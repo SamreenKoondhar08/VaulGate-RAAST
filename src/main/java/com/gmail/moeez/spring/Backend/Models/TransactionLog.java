@@ -533,6 +533,171 @@ public class TransactionLog extends BaseEntity<Long> {
     @Transient
     private String maskMobileNumber;
 
+    // Added by Samreen Koondhar on 7/10/2025 Start
+
+    @Column(name = "SRC_AMT")
+    private String srcAmt;
+
+    @Column(name = "SRC_CURRENCY")
+    private String srcCurrency;
+
+    @Column(name = "RAAST_REQUEST_ID")
+    private String raastRequestId;
+
+    @Column(name = "RAAST_RECORD_ID")
+    private String raastRecordId;
+
+    @Column(name = "RAAST_MSG_ID")
+    private String raastMsgId;
+
+    @Column(name = "RAAST_ID")
+    private String raastId;
+
+    @Column(name = "IS_PAYMENT_POSTED")
+    private Integer isPaymentPosted;
+
+    @Column(name = "IS_PAYMENT_STATUS_RECEIVED")
+    private Integer isPaymentStatusReceived;
+
+    @Column(name = "IS_PAYMENT_ACCEPTED")
+    private Integer isPaymentAccepted;
+
+    @Column(name = "IS_PAYMENT_RECEIVED")
+    private Integer isPaymentReceived;
+
+    @Column(name = "IS_PAYMENT_STATUS_SENT")
+    private Integer isPaymentStatusSent;
+
+    @Column(name = "PAYMENT_CREDIT_DATE_TIME")
+    private java.util.Date paymentCreditDateTime;
+
+    @Column(name = "SRC_ACCOUNT_TITLE")
+    private String srcAccountTitle;
+
+    @Column(name = "SRC_BANK_CODE")
+    private String srcBankCode;
+
+    @Column(name = "SERVICER")
+    private String servicer;
+
+    @Column(name = "ALIAS_STATUS")
+    private String aliasStatus;
+
+    @Column(name = "ALIAS_EXPIRY")
+    private String aliasExpiry;
+
+    @Column(name = "ALIAS_START_DATE")
+    private String aliasStartDate;
+
+    @Column(name = "ALIAS_VALUE")
+    private String aliasValue;
+
+    @Column(name = "ALIAS_TYPE")
+    private String aliasType;
+
+    @Column(name = "USER_DOC_VALUE")
+    private String userDocValue;
+
+    @Column(name = "USER_DOC_TYPE")
+    private String userDocType;
+
+    @Column(name = "ERROR_DESC")
+    private String errorDesc;
+
+    @Column(name = "ERROR_CODE")
+    private String errorCode;
+
+    @Column(name = "ALIAS_RECORD_ID")
+    private String aliasRecordId;
+
+    @Column(name = "ACCOUNT_RECORD_ID")
+    private String accountRecordId;
+
+    @Column(name = "SETTLEMENT_DELAY_WALLET")
+    private String settlementDelayWallet;
+
+    @Column(name = "SRC_CHARGE_TYPE")
+    private String SrcChargeType;
+
+    @Column(name = "SETTLEMENT_DELAY_BANK")
+    private String settlementDelayBank;
+
+    @Column(name = "MERCHANT_PREFIX")
+    private String merchantPrefix;
+
+    @Column(name = "IS_REGISTERED")
+    private String isRegistered;
+
+    @Column(name = "DEST_CHARGE_WLLT")
+    private String destChargeWllt;
+
+    @Column(name = "DEST_CHARGE_TYPE_WLLT")
+    private String destChargeTypeWllt;
+
+    @Column(name = "DEST_CHARGE_BANK")
+    private String destChargeBank;
+
+    @Column(name = "DEST_CHARGE_TYPE_BANK")
+    private String destChargeTypeBank;
+
+    @Column(name = "CLOSURE_REASON")
+    private String closureReason;
+
+    @Column(name = "CLOSING_AUTHORIZER")
+    private String closingAuthorizer;
+
+    @Column(name = "CLOSURE_DATETIME")
+    private String closureDatetime;
+
+    @Column(name = "BUSINESS_NAME")
+    private String businessName;
+
+    @Column(name = "BATCH_STATUS_FILTER")
+    private String batchStatusFilter;
+
+    @Column(name = "BANK_ID")
+    private String bankId;
+
+    @Column(name = "RAAST_TRACE_REF_NO")
+    private String raastTraceRefNo;
+
+    @Column(name = "RAAST_END_TO_END_ID")
+    private String raastEndToEndId;
+
+    @Column(name = "RAAST_RECON_MSG_ID")
+    private String raastReconMsgId;
+
+    @Column(name = "RAAST_RECON_REPORT_ID")
+    private String raastReconReportId;
+
+    @Column(name = "RAAST_RECON_DEBIT_AMOUNT")
+    private String raastReconDebitAmount;
+
+    @Column(name = "RAAST_RECON_CREDIT_AMOUNT")
+    private String raastReconCreditAmount;
+
+    @Column(name = "RAAST_RECON_TOTAL_NET_ENTRIES")
+    private String raastReconTotalNetEntries;
+
+    @Column(name = "RAAST_RECON_TOTAL_NET_AMOUNT")
+    private String raastReconTotalNetAmount;
+
+    @Column(name = "RAAST_RECON_TOTAL_NET_INDICATOR")
+    private String raastReconTotalNetIndicator;
+
+    @Column(name = "RAAST_RECON_TOTAL_CREDIT_NET_ENTRIES")
+    private String raastReconTotalCreditNetEntries;
+
+    @Column(name = "RAAST_RECON_TOTAL_CREDIT_NET_AMOUNT")
+    private String raastReconTotalCreditNetAmount;
+
+    @Column(name = "RAAST_RECON_TOTAL_DEBIT_NET_ENTRIES")
+    private String raastReconTotalDebitNetEntries;
+
+    @Column(name = "RAAST_RECON_TOTAL_DEBIT_NET_AMOUNT")
+    private String raastReconTotalDebitNetAmount;
+
+    //end //Samreen
 
 //    public DateTime getDateTimeObject(String stringDate) {
 //        if(stringDate == null){return null;}
@@ -1810,6 +1975,493 @@ public class TransactionLog extends BaseEntity<Long> {
         this.mwCustomerDeviceSessionLog = mwCustomerDeviceSessionLog;
     }
 
+//Added By Samreen start
+    // SRC_AMT
+    public String getSrcAmt() {
+        return srcAmt;
+    }
+
+    public void setSrcAmt(String srcAmt) {
+        this.srcAmt = srcAmt;
+    }
+
+    // SRC_CURRENCY
+    public String getSrcCurrency() {
+        return srcCurrency;
+    }
+
+    public void setSrcCurrency(String srcCurrency) {
+        this.srcCurrency = srcCurrency;
+    }
+
+    // RAAST_REQUEST_ID
+    public String getRaastRequestId() {
+        return raastRequestId;
+    }
+
+    public void setRaastRequestId(String raastRequestId) {
+        this.raastRequestId = raastRequestId;
+    }
+
+    // RAAST_RECORD_ID
+    public String getRaastRecordId() {
+        return raastRecordId;
+    }
+
+    public void setRaastRecordId(String raastRecordId) {
+        this.raastRecordId = raastRecordId;
+    }
+
+    // RAAST_MSG_ID
+    public String getRaastMsgId() {
+        return raastMsgId;
+    }
+
+    public void setRaastMsgId(String raastMsgId) {
+        this.raastMsgId = raastMsgId;
+    }
+
+    // RAAST_ID
+    public String getRaastId() {
+        return raastId;
+    }
+
+    public void setRaastId(String raastId) {
+        this.raastId = raastId;
+    }
+
+    // IS_PAYMENT_POSTED
+    public Integer getIsPaymentPosted() {
+        return isPaymentPosted;
+    }
+
+    public void setIsPaymentPosted(Integer isPaymentPosted) {
+        this.isPaymentPosted = isPaymentPosted;
+    }
+
+    // IS_PAYMENT_STATUS_RECEIVED
+    public Integer getIsPaymentStatusReceived() {
+        return isPaymentStatusReceived;
+    }
+
+    public void setIsPaymentStatusReceived(Integer isPaymentStatusReceived) {
+        this.isPaymentStatusReceived = isPaymentStatusReceived;
+    }
+
+    // IS_PAYMENT_ACCEPTED
+    public Integer getIsPaymentAccepted() {
+        return isPaymentAccepted;
+    }
+
+    public void setIsPaymentAccepted(Integer isPaymentAccepted) {
+        this.isPaymentAccepted = isPaymentAccepted;
+    }
+
+    // IS_PAYMENT_RECEIVED
+    public Integer getIsPaymentReceived() {
+        return isPaymentReceived;
+    }
+
+    public void setIsPaymentReceived(Integer isPaymentReceived) {
+        this.isPaymentReceived = isPaymentReceived;
+    }
+
+    // IS_PAYMENT_STATUS_SENT
+    public Integer getIsPaymentStatusSent() {
+        return isPaymentStatusSent;
+    }
+
+    public void setIsPaymentStatusSent(Integer isPaymentStatusSent) {
+        this.isPaymentStatusSent = isPaymentStatusSent;
+    }
+
+    // PAYMENT_CREDIT_DATE_TIME
+    public java.util.Date getPaymentCreditDateTime() {
+        return paymentCreditDateTime;
+    }
+
+    public void setPaymentCreditDateTime(java.util.Date paymentCreditDateTime) {
+        this.paymentCreditDateTime = paymentCreditDateTime;
+    }
+
+    // SRC_ACCOUNT_TITLE
+    public String getSrcAccountTitle() {
+        return srcAccountTitle;
+    }
+
+    public void setSrcAccountTitle(String srcAccountTitle) {
+        this.srcAccountTitle = srcAccountTitle;
+    }
+
+    // SRC_BANK_CODE
+    public String getSrcBankCode() {
+        return srcBankCode;
+    }
+
+    public void setSrcBankCode(String srcBankCode) {
+        this.srcBankCode = srcBankCode;
+    }
+
+    // SERVICER
+    public String getServicer() {
+        return servicer;
+    }
+
+    public void setServicer(String servicer) {
+        this.servicer = servicer;
+    }
+
+    // ALIAS_STATUS
+    public String getAliasStatus() {
+        return aliasStatus;
+    }
+
+    public void setAliasStatus(String aliasStatus) {
+        this.aliasStatus = aliasStatus;
+    }
+
+    // ALIAS_EXPIRY
+    public String getAliasExpiry() {
+        return aliasExpiry;
+    }
+
+    public void setAliasExpiry(String aliasExpiry) {
+        this.aliasExpiry = aliasExpiry;
+    }
+
+    // ALIAS_START_DATE
+    public String getAliasStartDate() {
+        return aliasStartDate;
+    }
+
+    public void setAliasStartDate(String aliasStartDate) {
+        this.aliasStartDate = aliasStartDate;
+    }
+
+    // ALIAS_VALUE
+    public String getAliasValue() {
+        return aliasValue;
+    }
+
+    public void setAliasValue(String aliasValue) {
+        this.aliasValue = aliasValue;
+    }
+
+    // ALIAS_TYPE
+    public String getAliasType() {
+        return aliasType;
+    }
+
+    public void setAliasType(String aliasType) {
+        this.aliasType = aliasType;
+    }
+
+    // USER_DOC_VALUE
+    public String getUserDocValue() {
+        return userDocValue;
+    }
+
+    public void setUserDocValue(String userDocValue) {
+        this.userDocValue = userDocValue;
+    }
+
+    // USER_DOC_TYPE
+    public String getUserDocType() {
+        return userDocType;
+    }
+
+    public void setUserDocType(String userDocType) {
+        this.userDocType = userDocType;
+    }
+
+    // ERROR_DESC
+    public String getErrorDesc() {
+        return errorDesc;
+    }
+
+    public void setErrorDesc(String errorDesc) {
+        this.errorDesc = errorDesc;
+    }
+
+    // ERROR_CODE
+    public String getErrorCode() {
+        return errorCode;
+    }
+
+    public void setErrorCode(String errorCode) {
+        this.errorCode = errorCode;
+    }
+
+    // ALIAS_RECORD_ID
+    public String getAliasRecordId() {
+        return aliasRecordId;
+    }
+
+    public void setAliasRecordId(String aliasRecordId) {
+        this.aliasRecordId = aliasRecordId;
+    }
+
+    // ACCOUNT_RECORD_ID
+    public String getAccountRecordId() {
+        return accountRecordId;
+    }
+
+    public void setAccountRecordId(String accountRecordId) {
+        this.accountRecordId = accountRecordId;
+    }
+
+    // SETTLEMENT_DELAY_WALLET
+    public String getSettlementDelayWallet() {
+        return settlementDelayWallet;
+    }
+
+    public void setSettlementDelayWallet(String settlementDelayWallet) {
+        this.settlementDelayWallet = settlementDelayWallet;
+    }
+
+    // SRC_CHARGE_TYPE
+    public String getsrcChargeType() {
+        return SrcChargeType;
+    }
+
+    public void setsrcChargeType(String SrcChargeType) {
+        this.SrcChargeType = SrcChargeType;
+    }
+
+    // SETTLEMENT_DELAY_BANK
+    public String getSettlementDelayBank() {
+        return settlementDelayBank;
+    }
+
+    public void setSettlementDelayBank(String settlementDelayBank) {
+        this.settlementDelayBank = settlementDelayBank;
+    }
+
+    // MERCHANT_PREFIX
+    public String getMerchantPrefix() {
+        return merchantPrefix;
+    }
+
+    public void setMerchantPrefix(String merchantPrefix) {
+        this.merchantPrefix = merchantPrefix;
+    }
+
+    // IS_REGISTERED
+    public String getIsRegistered() {
+        return isRegistered;
+    }
+
+    public void setIsRegistered(String isRegistered) {
+        this.isRegistered = isRegistered;
+    }
+
+    // DEST_CHARGE_WLLT
+    public String getDestChargeWllt() {
+        return destChargeWllt;
+    }
+
+    public void setDestChargeWllt(String destChargeWllt) {
+        this.destChargeWllt = destChargeWllt;
+    }
+
+    // DEST_CHARGE_TYPE_WLLT
+    public String getDestChargeTypeWllt() {
+        return destChargeTypeWllt;
+    }
+
+    public void setDestChargeTypeWllt(String destChargeTypeWllt) {
+        this.destChargeTypeWllt = destChargeTypeWllt;
+    }
+
+    // DEST_CHARGE_BANK
+    public String getDestChargeBank() {
+        return destChargeBank;
+    }
+
+    public void setDestChargeBank(String destChargeBank) {
+        this.destChargeBank = destChargeBank;
+    }
+
+    // DEST_CHARGE_TYPE_BANK
+    public String getDestChargeTypeBank() {
+        return destChargeTypeBank;
+    }
+
+    public void setDestChargeTypeBank(String destChargeTypeBank) {
+        this.destChargeTypeBank = destChargeTypeBank;
+    }
+
+    // CLOSURE_REASON
+    public String getClosureReason() {
+        return closureReason;
+    }
+
+    public void setClosureReason(String closureReason) {
+        this.closureReason = closureReason;
+    }
+
+    // CLOSING_AUTHORIZER
+    public String getClosingAuthorizer() {
+        return closingAuthorizer;
+    }
+
+    public void setClosingAuthorizer(String closingAuthorizer) {
+        this.closingAuthorizer = closingAuthorizer;
+    }
+
+    // CLOSURE_DATETIME
+    public String getClosureDatetime() {
+        return closureDatetime;
+    }
+
+    public void setClosureDatetime(String closureDatetime) {
+        this.closureDatetime = closureDatetime;
+    }
+
+    // BUSINESS_NAME
+    public String getBusinessName() {
+        return businessName;
+    }
+
+    public void setBusinessName(String businessName) {
+        this.businessName = businessName;
+    }
+
+    // BATCH_STATUS_FILTER
+    public String getBatchStatusFilter() {
+        return batchStatusFilter;
+    }
+
+    public void setBatchStatusFilter(String batchStatusFilter) {
+        this.batchStatusFilter = batchStatusFilter;
+    }
+
+    // BANK_ID
+    public String getBankId() {
+        return bankId;
+    }
+
+    public void setBankId(String bankId) {
+        this.bankId = bankId;
+    }
+
+    // RAAST_TRACE_REF_NO
+    public String getRaastTraceRefNo() {
+        return raastTraceRefNo;
+    }
+
+    public void setRaastTraceRefNo(String raastTraceRefNo) {
+        this.raastTraceRefNo = raastTraceRefNo;
+    }
+
+    // RAAST_END_TO_END_ID
+    public String getRaastEndToEndId() {
+        return raastEndToEndId;
+    }
+
+    public void setRaastEndToEndId(String raastEndToEndId) {
+        this.raastEndToEndId = raastEndToEndId;
+    }
+
+    // RAAST_RECON_MSG_ID
+    public String getRaastReconMsgId() {
+        return raastReconMsgId;
+    }
+
+    public void setRaastReconMsgId(String raastReconMsgId) {
+        this.raastReconMsgId = raastReconMsgId;
+    }
+
+    // RAAST_RECON_REPORT_ID
+    public String getRaastReconReportId() {
+        return raastReconReportId;
+    }
+
+    public void setRaastReconReportId(String raastReconReportId) {
+        this.raastReconReportId = raastReconReportId;
+    }
+
+    // RAAST_RECON_DEBIT_AMOUNT
+    public String getRaastReconDebitAmount() {
+        return raastReconDebitAmount;
+    }
+
+    public void setRaastReconDebitAmount(String raastReconDebitAmount) {
+        this.raastReconDebitAmount = raastReconDebitAmount;
+    }
+
+    // RAAST_RECON_CREDIT_AMOUNT
+    public String getRaastReconCreditAmount() {
+        return raastReconCreditAmount;
+    }
+
+    public void setRaastReconCreditAmount(String raastReconCreditAmount) {
+        this.raastReconCreditAmount = raastReconCreditAmount;
+    }
+
+    // RAAST_RECON_TOTAL_NET_ENTRIES
+    public String getRaastReconTotalNetEntries() {
+        return raastReconTotalNetEntries;
+    }
+
+    public void setRaastReconTotalNetEntries(String raastReconTotalNetEntries) {
+        this.raastReconTotalNetEntries = raastReconTotalNetEntries;
+    }
+
+    // RAAST_RECON_TOTAL_NET_AMOUNT
+    public String getRaastReconTotalNetAmount() {
+        return raastReconTotalNetAmount;
+    }
+
+    public void setRaastReconTotalNetAmount(String raastReconTotalNetAmount) {
+        this.raastReconTotalNetAmount = raastReconTotalNetAmount;
+    }
+
+    // RAAST_RECON_TOTAL_NET_INDICATOR
+    public String getRaastReconTotalNetIndicator() {
+        return raastReconTotalNetIndicator;
+    }
+
+    public void setRaastReconTotalNetIndicator(String raastReconTotalNetIndicator) {
+        this.raastReconTotalNetIndicator = raastReconTotalNetIndicator;
+    }
+
+    // RAAST_RECON_TOTAL_CREDIT_NET_ENTRIES
+    public String getRaastReconTotalCreditNetEntries() {
+        return raastReconTotalCreditNetEntries;
+    }
+
+    public void setRaastReconTotalCreditNetEntries(String raastReconTotalCreditNetEntries) {
+        this.raastReconTotalCreditNetEntries = raastReconTotalCreditNetEntries;
+    }
+
+    // RAAST_RECON_TOTAL_CREDIT_NET_AMOUNT
+    public String getRaastReconTotalCreditNetAmount() {
+        return raastReconTotalCreditNetAmount;
+    }
+
+    public void setRaastReconTotalCreditNetAmount(String raastReconTotalCreditNetAmount) {
+        this.raastReconTotalCreditNetAmount = raastReconTotalCreditNetAmount;
+    }
+
+    // RAAST_RECON_TOTAL_DEBIT_NET_ENTRIES
+    public String getRaastReconTotalDebitNetEntries() {
+        return raastReconTotalDebitNetEntries;
+    }
+
+    public void setRaastReconTotalDebitNetEntries(String raastReconTotalDebitNetEntries) {
+        this.raastReconTotalDebitNetEntries = raastReconTotalDebitNetEntries;
+    }
+
+    // RAAST_RECON_TOTAL_DEBIT_NET_AMOUNT
+    public String getRaastReconTotalDebitNetAmount() {
+        return raastReconTotalDebitNetAmount;
+    }
+
+    public void setRaastReconTotalDebitNetAmount(String raastReconTotalDebitNetAmount) {
+        this.raastReconTotalDebitNetAmount = raastReconTotalDebitNetAmount;
+    }
+//end//Samreen
 
     @Override
     public String toString() {

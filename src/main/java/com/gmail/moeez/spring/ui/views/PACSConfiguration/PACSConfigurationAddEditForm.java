@@ -38,8 +38,6 @@ public class PACSConfigurationAddEditForm extends FormLayout {
 
     private Notification notification;
     private PACSConfigurationImplementation pacsConfigurationImplementation;
-    // SwitchMessageFieldsImplementation ki ab zaroorat nahi hai
-    // private SwitchMessageFieldsImplementation switchMessageFieldsImplementation;
     private PACSConfiguration pacsConfig;
 
     private Binder<PACSConfiguration> binder = new Binder<>(PACSConfiguration.class);
@@ -49,22 +47,19 @@ public class PACSConfigurationAddEditForm extends FormLayout {
     private Button save;
     private Button cancel;
 
-    // Form Elements for PACSConfiguration (Aapke diye gaye table fields)
     private TextField reqType = new TextField();
     private TextField origMsgType = new TextField();
     private TextField tranStatus = new TextField();
     private TextField reasonCode = new TextField();
-    private TextArea reasonDesc = new TextArea(); // REASONDESC - VARCHAR2(1000)
-    private ComboBox<String> isEnabled = new ComboBox<>(); // ISENABLED - NUMBER (1/0 ke liye)
-    private ComboBox<String> actionRevert = new ComboBox<>(); // ACTIONREVERT - NUMBER (1/0 ke liye)
+    private TextArea reasonDesc = new TextArea();
+    private ComboBox<String> isEnabled = new ComboBox<>();
+    private ComboBox<String> actionRevert = new ComboBox<>();
 
-    // Fields aur DestFields se mutalliq saara code nikal diya gaya hai
+
 
     public PACSConfigurationAddEditForm(PACSConfiguration pacsConfig, PACSConfigurationImplementation pacsConfigurationImplementation) {
         this.pacsConfig = pacsConfig;
         this.pacsConfigurationImplementation = pacsConfigurationImplementation;
-        // SwitchMessageFieldsImplementation ki zaroorat nahi
-        // this.switchMessageFieldsImplementation = switchMessageFieldsImplementation;
         this.hasId = this.pacsConfig.getId() != null;
         this.notification = new Notification();
 
@@ -114,12 +109,12 @@ public class PACSConfigurationAddEditForm extends FormLayout {
         actionRevert.setPlaceholder(getTranslation("PACSConfig.ActionRevert"));
         actionRevert.setRequiredIndicatorVisible(true);
         if (this.pacsConfig.getId() == null) {
-            actionRevert.setValue("No"); // Default to No for new records
+            actionRevert.setValue("No");
         } else {
             actionRevert.setValue(this.pacsConfig.getActionRevert() != null && this.pacsConfig.getActionRevert() == 1 ? "Yes" : "No");
         }
 
-        // Fields se mutalliq code nikal diya gaya hai
+
     }
 
     private void initiateBinder(){
@@ -175,9 +170,8 @@ public class PACSConfigurationAddEditForm extends FormLayout {
         this.add(reasonCode, 1);
         this.add(isEnabled, 1);
         this.add(actionRevert, 1);
-        this.add(reasonDesc, 2); // REASONDESC ko 2 columns ki jagah di gayi
+        this.add(reasonDesc, 2);
 
-        // Fields/DestFields se mutalliq code nikal diya gaya hai
 
         save = UIUtils.createPrimaryButton(getTranslation("main.Save"));
         save.addClassName("custom-primary-button");
@@ -191,7 +185,6 @@ public class PACSConfigurationAddEditForm extends FormLayout {
             try {
                 Logger.info("The save button is pressed \n");
                 if (this.binder.isValid()) {
-                    // Fields/DestFields ko set karne wala code nikal diya gaya hai
                     this.binder.writeBean(this.pacsConfig);
                     excludeNewLineCharacters(reasonDesc.getValue());
                     if(hasId) {
@@ -229,7 +222,6 @@ public class PACSConfigurationAddEditForm extends FormLayout {
         cancel.addClickListener(e -> {
             Logger.info("The resert button is pressed \n");
             this.binder.readBean(this.pacsConfig);
-            // ComboBox clear karne wala code bhi nikal diya gaya hai
         });
 
         // Button bar
@@ -237,11 +229,10 @@ public class PACSConfigurationAddEditForm extends FormLayout {
         actions.add(save, cancel);
 
         actions.setJustifyContentMode(FlexComponent.JustifyContentMode.START);
-        this.add(actions,4); // Buttons ko 4 columns ki jagah di gayi
+        this.add(actions,4);
 
     }
 
-    // makeFieldFromFieldsCode method nikal diya gaya hai
 
     private void updateObject(PACSConfiguration pacsConfig){
         this.pacsConfigurationImplementation.save(pacsConfig);
@@ -272,8 +263,7 @@ public class PACSConfigurationAddEditForm extends FormLayout {
     }
 
 
-    // getSwitchMessageFieldsDataProvider aur findMessageFieldsByfieldCode methods nikal diye gaye hain
-    // TCodeListItem class nikal di gayi hai
+
 
     private void excludeNewLineCharacters(String reasonDesc){
         if(reasonDesc.contains("\n")){
