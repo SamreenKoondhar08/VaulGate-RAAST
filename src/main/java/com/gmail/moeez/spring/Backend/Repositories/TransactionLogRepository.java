@@ -242,4 +242,60 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
 //      Huzaifa Elahi Customer Device Session History 20/06/25
 
 ///////////////////////////////////////////////////////////////////
+
+
+
+
+
+    // -- BULK DOWNLOAD METHOD Added by samreen koondhar 04/11/2025   ---
+    @Query("select transactionLog from TransactionLog transactionLog "
+            + " WHERE" +
+            " (:rrn is null or transactionLog.rrn = :rrn)" +
+            " and (:origDataElement is null or transactionLog.origDataElement = :origDataElement)"
+            + "and (:respCode is null or transactionLog.respCode = :respCode)"
+            + "and (:stan is null or transactionLog.stan = :stan)"
+            + "and (:cnic is null or transactionLog.cnic = :cnic)"
+            + "and (:transactionType is null or lower(transactionLog.apiName) like concat('%',lower(:transactionType),'%'))"
+            + "and (:cardNumber is null or transactionLog.cardNumber = :cardNumber)"
+            + "and (:accountNumber is null or transactionLog.accountNumber = :accountNumber)"
+            + "and (:mobileNumber is null or transactionLog.mobileNumber = :mobileNumber)"
+            + "and (:apiName is null or lower(transactionLog.apiName) like lower(:apiName))"
+            + "and (:serviceName is null or lower(transactionLog.serviceName) like lower(:serviceName))"
+            + "and (:destinationMobile is null or transactionLog.destMobileNumber = :destinationMobile)"
+            + "and (:fileRefNumber is null or transactionLog.refNum = :fileRefNumber)"
+            + "and (:illicoTransactionCodes is null or lower(transactionLog.apiName) like concat('%',lower(:illicoTransactionCodes),'%'))"
+
+            + " and (:isFinancial is null or transactionLog.serviceName in (select transactionCode.serviceName from TransactionCode transactionCode where transactionCode.isFinancial = :isFinancial))"
+            + "and (:tranCurrency is null or transactionLog.tranCurrency = :tranCurrency)"
+            + "and (:channel is null or transactionLog.channel = :channel)"
+            + "and (:biller is null or lower(transactionLog.billerName) like lower(:biller))"
+            + "and (:consumerNumber is null or transactionLog.consumerNum = :consumerNumber)"
+            + "and ((:transactionDateFrom is null or :transactionDateTo is null) or "
+            + "transactionLog.tranDateTime between :transactionDateFrom and :transactionDateTo)" +
+            "order by transactionLog.id desc "
+    )
+    List<TransactionLog> findAllForDownload(@Param("rrn") String rrn,
+                                            @Param("origDataElement") String origDataElement,
+                                            @Param("respCode") SwitchRespCodes respCode,
+                                            @Param("stan") String stan,
+                                            @Param("cnic") String cnic,
+                                            @Param("transactionType") String transactionType,
+                                            @Param("cardNumber") String cardNumber,
+                                            @Param("accountNumber") String accountNumber,
+                                            @Param("mobileNumber") String mobileNumber,
+                                            @Param("fileRefNumber") String fileRefNumber,
+                                            @Param("apiName") String apiName,
+                                            @Param("serviceName") String serviceName,
+                                            @Param("destinationMobile") String destinationMobile,
+                                            @Param("illicoTransactionCodes") String illicoTransactionCodes,
+                                            @Param("isFinancial") Boolean isFinancialFlag,
+                                            @Param("tranCurrency") String tranCurrency,
+                                            @Param("channel") ChannelUI channel,
+                                            @Param("biller") String biller,
+                                            @Param("consumerNumber") String consumerNumber,
+                                            @Param("transactionDateFrom") String transactionDateFrom,
+                                            @Param("transactionDateTo") String transactionDateTo
+
+    );
+// end ------------------------------------------------------------------
 }

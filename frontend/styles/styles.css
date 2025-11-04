@@ -401,3 +401,47 @@ vaadin-text-field {
     color: var(--lumo-contrast-30pct);
     --lumo-icon-color: var(--lumo-contrast-30pct);
 }
+
+
+.full-width-drawer {
+
+    width: 100vw !important;
+
+    height: 100vh !important;
+
+    left: 0 !important;
+}
+
+
+
+
+/////////////
+/*
+ * Bluk Exle File
+ */
+
+.custom-download-button {
+    /* Background White */
+    background-color: white !important;
+
+    /* Green Border and Text */
+    border: 1px solid #19A075 !important; /* Boundary Green */
+    color: #19A075 !important; /* Text Color Green */
+
+    /* Font size adjust kar sakte hain */
+    font-size: var(--lumo-font-size-s);
+
+    /* Hover effect */
+    transition: background-color 0.1s;
+}
+
+/* Jab mouse button par ho */
+.custom-download-button:hover {
+    background-color: #f0fdf7 !important; /* Halka green background on hover */
+    border-color: #157958 !important;
+}
+
+/* Button ke andar icon ka color (Agar upar .getIcon().setColor() kaam na kare) */
+.custom-download-button vaadin-icon {
+    color: #19A075 !important;
+}

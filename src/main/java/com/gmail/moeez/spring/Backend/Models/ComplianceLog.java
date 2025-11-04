@@ -664,6 +664,56 @@ public class ComplianceLog extends BaseEntity<Long> {
     @Column(name = "RAAST_RECON_TOTAL_DEBIT_NET_AMOUNT")
     private String raastReconTotalDebitNetAmount;
 
+    // Added by Samreen Koondhar on 03/11/2025
+    @Column(name = "IS_ALIAS_REGISTERED", length = 1)
+    private String isAliasRegistered;
+
+    @Column(name = "IS_ALIAS_DEFAULT", length = 1)
+    private String isAliasDefault;
+
+    @Column(name = "BENEFICIARY_ID", length = 100)
+    private String beneficiaryId;
+
+    @Column(name = "BENE_BANK_CODE", length = 20)
+    private String beneBankCode;
+
+    @Column(name = "BENE_ACCT_TITLE", length = 200)
+    private String beneAcctTitle;
+
+    @Column(name = "IS_BENEFICIARY_ALIAS", length = 1)
+    private String isBeneficiaryAlias;
+
+    @Column(name = "PAYMENT_PURPOSE", length = 200)
+    private String paymentPurpose;
+
+    @Column(name = "CHANNEL_ID", length = 50)
+    private String channelId;
+
+    @Column(name = "IS_REVERSAL_INITIATED", length = 1)
+    private String isReversalInitiated;
+
+    @Column(name = "IS_REVERSAL_SUCCESS", length = 1)
+    private String isReversalSuccess;
+
+    @Column(name = "REVERSAL_REASON", length = 255)
+    private String reversalReason;
+
+    @Column(name = "IS_MERCHANT_TXN", length = 1)
+    private String isMerchantTxn;
+
+    @Column(name = "RULE_ID")
+    private Long ruleId;
+
+    @Column(name = "BENE_BANK_ACCT_NO", length = 30)
+    private String beneBankAcctNo;
+
+    @Column(name = "PURPOSE_OF_TXN", length = 255)
+    private String purposeOfTxn;
+
+    @Column(name = "MAP_ID", length = 50)
+    private String mapId;
+
+    //end //Samreen Koondhar
 
 
     public String getServiceName() {
@@ -2406,6 +2456,137 @@ public class ComplianceLog extends BaseEntity<Long> {
         this.raastReconTotalDebitNetAmount = raastReconTotalDebitNetAmount;
     }
 
+
+    // Added by Samreen Koondhar on 03/11/2025
+    public String getIsAliasRegistered() {
+        return isAliasRegistered;
+    }
+
+    public void setIsAliasRegistered(String isAliasRegistered) {
+        this.isAliasRegistered = isAliasRegistered;
+    }
+
+    public String getIsAliasDefault() {
+        return isAliasDefault;
+    }
+
+    public void setIsAliasDefault(String isAliasDefault) {
+        this.isAliasDefault = isAliasDefault;
+    }
+
+    public String getBeneficiaryId() {
+        return beneficiaryId;
+    }
+
+    public void setBeneficiaryId(String beneficiaryId) {
+        this.beneficiaryId = beneficiaryId;
+    }
+
+    public String getBeneBankCode() {
+        return beneBankCode;
+    }
+
+    public void setBeneBankCode(String beneBankCode) {
+        this.beneBankCode = beneBankCode;
+    }
+
+    public String getBeneAcctTitle() {
+        return beneAcctTitle;
+    }
+
+    public void setBeneAcctTitle(String beneAcctTitle) {
+        this.beneAcctTitle = beneAcctTitle;
+    }
+
+    public String getIsBeneficiaryAlias() {
+        return isBeneficiaryAlias;
+    }
+
+    public void setIsBeneficiaryAlias(String isBeneficiaryAlias) {
+        this.isBeneficiaryAlias = isBeneficiaryAlias;
+    }
+
+    public String getPaymentPurpose() {
+        return paymentPurpose;
+    }
+
+    public void setPaymentPurpose(String paymentPurpose) {
+        this.paymentPurpose = paymentPurpose;
+    }
+
+    public String getChannelId() {
+        return channelId;
+    }
+
+    public void setChannelId(String channelId) {
+        this.channelId = channelId;
+    }
+
+    public String getIsReversalInitiated() {
+        return isReversalInitiated;
+    }
+
+    public void setIsReversalInitiated(String isReversalInitiated) {
+        this.isReversalInitiated = isReversalInitiated;
+    }
+
+    public String getIsReversalSuccess() {
+        return isReversalSuccess;
+    }
+
+    public void setIsReversalSuccess(String isReversalSuccess) {
+        this.isReversalSuccess = isReversalSuccess;
+    }
+
+    public String getReversalReason() {
+        return reversalReason;
+    }
+
+    public void setReversalReason(String reversalReason) {
+        this.reversalReason = reversalReason;
+    }
+
+    public String getIsMerchantTxn() {
+        return isMerchantTxn;
+    }
+
+    public void setIsMerchantTxn(String isMerchantTxn) {
+        this.isMerchantTxn = isMerchantTxn;
+    }
+
+    public Long getRuleId() {
+        return ruleId;
+    }
+
+    public void setRuleId(Long ruleId) {
+        this.ruleId = ruleId;
+    }
+
+    public String getBeneBankAcctNo() {
+        return beneBankAcctNo;
+    }
+
+    public void setBeneBankAcctNo(String beneBankAcctNo) {
+        this.beneBankAcctNo = beneBankAcctNo;
+    }
+
+    public String getPurposeOfTxn() {
+        return purposeOfTxn;
+    }
+
+    public void setPurposeOfTxn(String purposeOfTxn) {
+        this.purposeOfTxn = purposeOfTxn;
+    }
+
+    public String getMapId() {
+        return mapId;
+    }
+
+    public void setMapId(String mapId) {
+        this.mapId = mapId;
+    }
+
+    //end// Samreen Koondhar
 
     @Override
     public String toString() {

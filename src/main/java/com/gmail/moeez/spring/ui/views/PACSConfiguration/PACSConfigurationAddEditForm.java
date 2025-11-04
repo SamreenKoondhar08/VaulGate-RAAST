@@ -56,7 +56,6 @@ public class PACSConfigurationAddEditForm extends FormLayout {
     private ComboBox<String> actionRevert = new ComboBox<>();
 
 
-
     public PACSConfigurationAddEditForm(PACSConfiguration pacsConfig, PACSConfigurationImplementation pacsConfigurationImplementation) {
         this.pacsConfig = pacsConfig;
         this.pacsConfigurationImplementation = pacsConfigurationImplementation;
@@ -93,27 +92,21 @@ public class PACSConfigurationAddEditForm extends FormLayout {
 
         // ISENABLED (1 = Enable, 0 = Disable)
         isEnabled.setItems(Stream.of("Enable", "Disable"));
-        isEnabled.setClearButtonVisible(false);
+        isEnabled.setClearButtonVisible(true);
         isEnabled.setPlaceholder(getTranslation("PACSConfig.IsEnabled"));
         isEnabled.setRequiredIndicatorVisible(true);
-        if (this.pacsConfig.getId() == null) {
-            isEnabled.setValue("Enable"); // Default to Enable for new records
-        } else {
+        if (this.pacsConfig.getId() != null) {
             isEnabled.setValue(this.pacsConfig.getIsEnabled() != null && this.pacsConfig.getIsEnabled() == 1 ? "Enable" : "Disable");
         }
 
-
         // ACTIONREVERT (1 = Yes, 0 = No)
         actionRevert.setItems(Stream.of("Yes", "No"));
-        actionRevert.setClearButtonVisible(false);
+        actionRevert.setClearButtonVisible(true);
         actionRevert.setPlaceholder(getTranslation("PACSConfig.ActionRevert"));
         actionRevert.setRequiredIndicatorVisible(true);
-        if (this.pacsConfig.getId() == null) {
-            actionRevert.setValue("No");
-        } else {
+        if (this.pacsConfig.getId() != null) {
             actionRevert.setValue(this.pacsConfig.getActionRevert() != null && this.pacsConfig.getActionRevert() == 1 ? "Yes" : "No");
         }
-
 
     }
 
@@ -141,13 +134,27 @@ public class PACSConfigurationAddEditForm extends FormLayout {
 
         this.binder.forField(isEnabled)
                 .withValidator(value -> value != null ,"Kindly select Is Enabled")
-                .bind(pacsConfig -> pacsConfig.getIsEnabled() != null && pacsConfig.getIsEnabled() == 1 ? "Enable" : "Disable" ,
-                        (pacsConfig, value) -> pacsConfig.setIsEnabled(value.equals("Enable") ? 1 : 0));
+                .bind(pacsConfig -> pacsConfig.getIsEnabled() != null && pacsConfig.getIsEnabled() == 1 ? "Enable" : (pacsConfig.getIsEnabled() != null && pacsConfig.getIsEnabled() == 0 ? "Disable" : null) ,
+                        (pacsConfig, value) -> {
+                            if (value == null) {
+                                pacsConfig.setIsEnabled(null);
+                            } else {
+                                pacsConfig.setIsEnabled(value.equals("Enable") ? 1 : 0);
+                            }
+                        });
+
 
         this.binder.forField(actionRevert)
                 .withValidator(value -> value != null ,"Kindly select Action Revert")
-                .bind(pacsConfig -> pacsConfig.getActionRevert() != null && pacsConfig.getActionRevert() == 1 ? "Yes" : "No" ,
-                        (pacsConfig, value) -> pacsConfig.setActionRevert(value.equals("Yes") ? 1 : 0));
+                .bind(pacsConfig -> pacsConfig.getActionRevert() != null && pacsConfig.getActionRevert() == 1 ? "Yes" : (pacsConfig.getActionRevert() != null && pacsConfig.getActionRevert() == 0 ? "No" : null) ,
+                        (pacsConfig, value) -> {
+                            if (value == null) {
+                                pacsConfig.setActionRevert(null);
+                            } else {
+                                pacsConfig.setActionRevert(value.equals("Yes") ? 1 : 0);
+                            }
+                        });
+
 
         this.binder.readBean(this.pacsConfig);
     }
@@ -163,7 +170,7 @@ public class PACSConfigurationAddEditForm extends FormLayout {
                 new FormLayout.ResponsiveStep("1024px", 4,
                         FormLayout.ResponsiveStep.LabelsPosition.TOP));
 
-        // Form fields ko 4 columns mein distribute kiya gaya
+
         this.add(reqType, 1);
         this.add(origMsgType, 1);
         this.add(tranStatus, 1);
@@ -194,8 +201,13 @@ public class PACSConfigurationAddEditForm extends FormLayout {
                     }
                     Logger.info("Save/Update Successful with id: " + this.pacsConfig.getId() +"\n");
                     presentSuccessfulNotification("The Record has been saved successfully");
-                    detailsDrawer.hide();
-                    this.dp.refreshAll();
+
+                    if (detailsDrawer != null) {
+                        detailsDrawer.hide();
+                    }
+                    if (this.dp != null) {
+                        this.dp.refreshAll();
+                    }
                 }
                 else {
                     BinderValidationStatus<PACSConfiguration> validate = this.binder.validate();
@@ -253,16 +265,26 @@ public class PACSConfigurationAddEditForm extends FormLayout {
         this.notification.setOpened(true);
     }
 
-    private void presentUnsucessfulNotification(Exception message){
+
+    private void presentUnsucessfulNotification(Exception ex){
         this.notification.removeAll();
         this.notification.setPosition(Notification.Position.BOTTOM_END);
         this.notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
-        this.notification.setDuration(10000);
-        this.notification.setText("Error: " + message.getCause().getMessage());
+
+        String errorMessage = "An unknown error occurred. Please check server logs.";
+
+        if (ex.getCause() != null && ex.getCause().getMessage() != null) {
+            errorMessage = "Database Error: " + ex.getCause().getMessage();
+        }
+
+        else if (ex.getMessage() != null) {
+            errorMessage = "Processing Error: " + ex.getMessage();
+        }
+
+
+        this.notification.setText("Error: " + errorMessage);
         this.notification.setOpened(true);
     }
-
-
 
 
     private void excludeNewLineCharacters(String reasonDesc){
@@ -287,8 +309,20 @@ public class PACSConfigurationAddEditForm extends FormLayout {
         this.detailsDrawer = detailsDrawer;
     }
 
+
     private void secLog(UserAction action, Object object){
-        ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
+
+        try {
+            Object logObject = SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation");
+            if (logObject instanceof SecurityLogImplementation) {
+                ((SecurityLogImplementation) logObject).secLog(action, object, getClass().getSimpleName());
+            } else {
+                Logger.error("SecurityLogImplementation object not found in session or is of wrong type. Cannot log user action.");
+            }
+        } catch (Exception e) {
+
+            Logger.error("Error during security logging: \n" + ExceptionUtils.getStackTrace(e));
+        }
     }
 
 }

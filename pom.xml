@@ -270,11 +270,11 @@
         <!--        </dependency>-->
 
 
-<!--        <dependency>-->
-<!--            <groupId>com.oracle</groupId>-->
-<!--            <artifactId>ojdbc8</artifactId>-->
-<!--            <version>19.3</version>-->
-<!--        </dependency>-->
+        <!--        <dependency>-->
+        <!--            <groupId>com.oracle</groupId>-->
+        <!--            <artifactId>ojdbc8</artifactId>-->
+        <!--            <version>19.3</version>-->
+        <!--        </dependency>-->
         <dependency>
             <groupId>com.vaadin</groupId>
             <artifactId>vaadin-server</artifactId>
@@ -358,38 +358,38 @@
                     <!--                Thin Jar Implementation for smaller application jars and separate repository folder-->
                     <!--                Start-->
 
-<!--                    <plugin>-->
-<!--                        <groupId>org.springframework.boot</groupId>-->
-<!--                        <artifactId>spring-boot-maven-plugin</artifactId>-->
-<!--                        <configuration>-->
-<!--                            <executable>true</executable>-->
-<!--                        </configuration>-->
-<!--                        <dependencies>-->
-<!--                            <dependency>-->
-<!--                                <groupId>org.springframework.boot.experimental</groupId>-->
-<!--                                <artifactId>spring-boot-thin-layout</artifactId>-->
-<!--                                <version>1.0.20.RELEASE</version>-->
-<!--                            </dependency>-->
-<!--                        </dependencies>-->
-<!--                    </plugin>-->
+                    <!--                    <plugin>-->
+                    <!--                        <groupId>org.springframework.boot</groupId>-->
+                    <!--                        <artifactId>spring-boot-maven-plugin</artifactId>-->
+                    <!--                        <configuration>-->
+                    <!--                            <executable>true</executable>-->
+                    <!--                        </configuration>-->
+                    <!--                        <dependencies>-->
+                    <!--                            <dependency>-->
+                    <!--                                <groupId>org.springframework.boot.experimental</groupId>-->
+                    <!--                                <artifactId>spring-boot-thin-layout</artifactId>-->
+                    <!--                                <version>1.0.20.RELEASE</version>-->
+                    <!--                            </dependency>-->
+                    <!--                        </dependencies>-->
+                    <!--                    </plugin>-->
 
-<!--                    <plugin>-->
-<!--                        <groupId>org.springframework.boot.experimental</groupId>-->
-<!--                        <artifactId>spring-boot-thin-maven-plugin</artifactId>-->
-<!--                        &lt;!&ndash;                        huzaifa changes&ndash;&gt;-->
-<!--&lt;!&ndash;                        <version>1.0.20.RELEASE</version>&ndash;&gt;-->
-<!--                        <version>1.0.20.RELEASE</version>-->
-<!--                        &lt;!&ndash;                        huzaifa changes&ndash;&gt;-->
-<!--                        <executions>-->
-<!--                            <execution>-->
-<!--                                <id>resolve</id>-->
-<!--                                <goals>-->
-<!--                                    <goal>resolve</goal>-->
-<!--                                </goals>-->
-<!--                                <inherited>false</inherited>-->
-<!--                            </execution>-->
-<!--                        </executions>-->
-<!--                    </plugin>-->
+                    <!--                    <plugin>-->
+                    <!--                        <groupId>org.springframework.boot.experimental</groupId>-->
+                    <!--                        <artifactId>spring-boot-thin-maven-plugin</artifactId>-->
+                    <!--                        &lt;!&ndash;                        huzaifa changes&ndash;&gt;-->
+                    <!--&lt;!&ndash;                        <version>1.0.20.RELEASE</version>&ndash;&gt;-->
+                    <!--                        <version>1.0.20.RELEASE</version>-->
+                    <!--                        &lt;!&ndash;                        huzaifa changes&ndash;&gt;-->
+                    <!--                        <executions>-->
+                    <!--                            <execution>-->
+                    <!--                                <id>resolve</id>-->
+                    <!--                                <goals>-->
+                    <!--                                    <goal>resolve</goal>-->
+                    <!--                                </goals>-->
+                    <!--                                <inherited>false</inherited>-->
+                    <!--                            </execution>-->
+                    <!--                        </executions>-->
+                    <!--                    </plugin>-->
 
                     <!--                End-->
                     <!--                Thin Jar Implementation for smaller application jars and separate repository folder-->

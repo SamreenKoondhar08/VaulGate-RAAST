@@ -76,11 +76,13 @@ public class TransactionFieldRuleKeyEditForm extends FormLayout {
         channelUIComboBox.setPlaceholder(getTranslation("FRM.TransactionType.Key.channelUI"));
         channelUIComboBox.setRequiredIndicatorVisible(true);
         channelUIComboBox.setDataProvider(getChannelUIList());
+        channelUIComboBox.setItemLabelGenerator(ChannelUI::getChannelName);
         channelUIComboBox.setClearButtonVisible(true);
 
         transactionCodeComboBox.setPlaceholder(getTranslation("FRM.TransactionType.Key.respCodes"));
         transactionCodeComboBox.setRequiredIndicatorVisible(true);
         transactionCodeComboBox.setDataProvider(getTransactionCodeList());
+        transactionCodeComboBox.setItemLabelGenerator(TransactionCode::getTransactionName);
         transactionCodeComboBox.setClearButtonVisible(true);
 
         description.getStyle().set("minHeight", "200px");

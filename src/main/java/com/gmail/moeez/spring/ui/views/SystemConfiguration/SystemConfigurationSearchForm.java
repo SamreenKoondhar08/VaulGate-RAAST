@@ -42,6 +42,7 @@ public class SystemConfigurationSearchForm extends FormLayout {
 
     private Button save;
     private Button cancel;
+    private TextField identifierField;
 
     public SystemConfigurationSearchForm(SystemConfigImplementation systemConfigImplementation,
                                          ConfigurableFilterDataProvider<SystemConfig,Void, SystemConfigurationFilter> dp) {
@@ -140,7 +141,15 @@ public class SystemConfigurationSearchForm extends FormLayout {
         cancel.addClickListener(e -> {
             Logger.info("The reset button is pressed \n");
 
+            // Identifier field ko reset karta hai
             this.systemConfigurationFilter.binder.readBean(null);
+
+            // FIX: Data Provider ka filter clear karein aur grid ko refresh karein
+            if(this.dp != null){
+                this.dp.setFilter(null); // Filter ko null set kiya
+                this.mzGrid.getGrid().getDataProvider().refreshAll(); // Grid aur 'No. of Records' ko update kiya
+            }
+
             if(this.mzGrid != null) {
                 this.mzGrid.getMZGridWithHeader().setVisible(false);
                 cancel.setEnabled(false);
@@ -212,4 +221,28 @@ public class SystemConfigurationSearchForm extends FormLayout {
         return (text != null && !text.equals("") )? text : "null";
     }
 
+
+    public String getIdentifierValue() {
+
+        // Farz karein 'identifierField' woh TextField hai jo search ke liye use ho raha hai
+        if (identifierField != null) {
+
+            // 1. Value nikal kar trim karein
+            String value = identifierField.getValue();
+
+            if (value != null) {
+                value = value.trim();
+            }
+
+            // 2. Check karein agar trim karne ke baad bhi khaali hai
+            if (value == null || value.isEmpty()) {
+                return null; // Null return karein taake backend "no filter" samjhe
+            }
+
+            return value; // Sahi filter value return karein
+        }
+
+        // Agar field hi initialize nahi hua
+        return null;
+    }
 }

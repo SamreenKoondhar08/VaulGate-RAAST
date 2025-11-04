@@ -59,6 +59,8 @@ import  com.gmail.moeez.spring.ui.views.RaastFtOutSaf.RaastFTOutTracker.RaastFTO
 import com.gmail.moeez.spring.ui.views.RaastAccessToken.RaastAccessTokenListView;
 import com.gmail.moeez.spring.ui.views.ComplianceLog.ComplianceLogListView;
 import com.gmail.moeez.spring.ui.views.TransactionFieldRule.TransactionFieldRuleKeyListView;
+import com.gmail.moeez.spring.ui.views.RaastRejectCode.RaastRejectCodeListView;
+import com.gmail.moeez.spring.ui.views.RaastMessageLog.RaastMessageLogListView;
 import java.util.*;
 
 public class EnumCaptions {
@@ -82,6 +84,8 @@ public class EnumCaptions {
         RaastFTOutTrackerListView(VaadinIcon.SEARCH, RaastFTOutTrackerListView.class, "main.RaastOutboundTracker", Access.VDN_RAAST_FT_OUT_VIEW, "Raast Fund Transfer Outbound Tracker"),
         RaastAccessTokenListView(VaadinIcon.KEY_O, RaastAccessTokenListView.class, "main.RaastAccessToken", Access.VDN_RAAST_ACCESS_TOKEN_VIEW, "Raast Access Token List View"),
         TransactionFieldRuleListView(VaadinIcon.SAFE, TransactionFieldRuleKeyListView.class, "main.Fraud.RealTimeFraudConfiguration.TransactionFieldRule", Access.VDN_USER_LIST, "TransactionFieldRuleListView"),
+        RaastRejectCodeListView(VaadinIcon.LIST_UL, RaastRejectCodeListView.class, "main.RaastRejectCode", Access.VDN_SYSTEM_CONFIG_VIEW, "Raast Reject Code List View"),
+        RaastMessageLogListView(VaadinIcon.LIST_UL, RaastMessageLogListView.class, "main.raastmessagelog", Access.VDN_RAAST_MESSAGE_LOG_VIEW,"Raast Reject Code List View"),
         ///////////////////////// Samreen Koondhar Added on 00/00/2025 - End  //////////////////////////////
 
         //        Moeez Updated, Dated: August 27th 2021, Subject: VT-RAW-202108261

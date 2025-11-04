@@ -782,76 +782,85 @@ public class TransactionLogSliderDetails extends Div {
 //		div.add(bankmnemonic);
 
 
-		// -------------- New Columns Added by Samreen Koondhar on 7/10/2025  Start ---------------
-
+		// -------------- New Columns Added by Samreen Koondhar on 7/10/2025  Start -------------
 // SRC_AMT
 		CustomListItem srcAmt = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.DOLLAR),
 				textGenerator(transactionLog.getSrcAmt() != null ? UIUtils.formatAmount(transactionLog.getSrcAmt()) : "NA"), getTranslation("TransactionLog.srcAmt"));
 		srcAmt.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		srcAmt.getContent().setSpacing(Bottom.XS);
+		div.add(srcAmt);
 
 // SRC_CURRENCY
 		CustomListItem srcCurrency = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.MONEY),
 				textGenerator(transactionLog.getSrcCurrency() != null ? transactionLog.getSrcCurrency() : "NA"), getTranslation("TransactionLog.srcCurrency"));
 		srcCurrency.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		srcCurrency.getContent().setSpacing(Bottom.XS);
+		div.add(srcCurrency);
 
 // RAAST_REQUEST_ID
 		CustomListItem raastRequestId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.INFO_CIRCLE),
 				textGenerator(transactionLog.getRaastRequestId() != null ? transactionLog.getRaastRequestId() : "NA"), getTranslation("TransactionLog.raastRequestId"));
 		raastRequestId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastRequestId.getContent().setSpacing(Bottom.XS);
+		div.add(raastRequestId);
 
 // RAAST_RECORD_ID
 		CustomListItem raastRecordId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.INFO_CIRCLE),
 				textGenerator(transactionLog.getRaastRecordId() != null ? transactionLog.getRaastRecordId() : "NA"), getTranslation("TransactionLog.raastRecordId"));
 		raastRecordId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastRecordId.getContent().setSpacing(Bottom.XS);
+		div.add(raastRecordId);
 
 // RAAST_MSG_ID
 		CustomListItem raastMsgId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.INFO_CIRCLE),
 				textGenerator(transactionLog.getRaastMsgId() != null ? transactionLog.getRaastMsgId() : "NA"), getTranslation("TransactionLog.raastMsgId"));
 		raastMsgId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastMsgId.getContent().setSpacing(Bottom.XS);
+		div.add(raastMsgId);
 
 // RAAST_ID
 		CustomListItem raastId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.INFO_CIRCLE),
 				textGenerator(transactionLog.getRaastId() != null ? transactionLog.getRaastId() : "NA"), getTranslation("TransactionLog.raastId"));
 		raastId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastId.getContent().setSpacing(Bottom.XS);
+		div.add(raastId);
 
 // IS_PAYMENT_POSTED
 		CustomListItem isPaymentPosted = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CHECK),
 				textGenerator(transactionLog.getIsPaymentPosted() != null && transactionLog.getIsPaymentPosted() == 1 ? "Yes" : "No"), getTranslation("TransactionLog.isPaymentPosted"));
 		isPaymentPosted.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		isPaymentPosted.getContent().setSpacing(Bottom.XS);
+		div.add(isPaymentPosted);
 
 // IS_PAYMENT_STATUS_RECEIVED
 		CustomListItem isPaymentStatusReceived = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CHECK_SQUARE_O),
 				textGenerator(transactionLog.getIsPaymentStatusReceived() != null && transactionLog.getIsPaymentStatusReceived() == 1 ? "Yes" : "No"), getTranslation("TransactionLog.isPaymentStatusReceived"));
 		isPaymentStatusReceived.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		isPaymentStatusReceived.getContent().setSpacing(Bottom.XS);
+		div.add(isPaymentStatusReceived);
 
 // IS_PAYMENT_ACCEPTED
 		CustomListItem isPaymentAccepted = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CHECK_CIRCLE),
 				textGenerator(transactionLog.getIsPaymentAccepted() != null && transactionLog.getIsPaymentAccepted() == 1 ? "Yes" : "No"), getTranslation("TransactionLog.isPaymentAccepted"));
 		isPaymentAccepted.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		isPaymentAccepted.getContent().setSpacing(Bottom.XS);
+		div.add(isPaymentAccepted);
 
 // IS_PAYMENT_RECEIVED
 		CustomListItem isPaymentReceived = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CHECK_SQUARE),
 				textGenerator(transactionLog.getIsPaymentReceived() != null && transactionLog.getIsPaymentReceived() == 1 ? "Yes" : "No"), getTranslation("TransactionLog.isPaymentReceived"));
 		isPaymentReceived.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		isPaymentReceived.getContent().setSpacing(Bottom.XS);
+		div.add(isPaymentReceived);
 
 // IS_PAYMENT_STATUS_SENT
 		CustomListItem isPaymentStatusSent = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.PAPERPLANE),
 				textGenerator(transactionLog.getIsPaymentStatusSent() != null && transactionLog.getIsPaymentStatusSent() == 1 ? "Yes" : "No"), getTranslation("TransactionLog.isPaymentStatusSent"));
 		isPaymentStatusSent.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		isPaymentStatusSent.getContent().setSpacing(Bottom.XS);
+		div.add(isPaymentStatusSent);
 
 // PAYMENT_CREDIT_DATE_TIME
-// DateTime ko format karne ke liye helper function (ya direct formatting) use karein
 		String paymentCreditDateTimeValue = "NA";
 		if (transactionLog.getPaymentCreditDateTime() != null) {
 			paymentCreditDateTimeValue = java.time.format.DateTimeFormatter.ofPattern("MMM dd, YYYY HH:mm:ss")
@@ -862,257 +871,413 @@ public class TransactionLogSliderDetails extends Div {
 				textGenerator(paymentCreditDateTimeValue), getTranslation("TransactionLog.paymentCreditDateTime"));
 		paymentCreditDateTime.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		paymentCreditDateTime.getContent().setSpacing(Bottom.XS);
+		div.add(paymentCreditDateTime);
 
 // SRC_ACCOUNT_TITLE
 		CustomListItem srcAccountTitle = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.USER),
 				textGenerator(transactionLog.getSrcAccountTitle() != null ? transactionLog.getSrcAccountTitle() : "NA"), getTranslation("TransactionLog.srcAccountTitle"));
 		srcAccountTitle.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		srcAccountTitle.getContent().setSpacing(Bottom.XS);
+		div.add(srcAccountTitle);
 
 // SRC_BANK_CODE
 		CustomListItem srcBankCode = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.MONEY),
 				textGenerator(transactionLog.getSrcBankCode() != null ? transactionLog.getSrcBankCode() : "NA"), getTranslation("TransactionLog.srcBankCode"));
 		srcBankCode.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		srcBankCode.getContent().setSpacing(Bottom.XS);
+		div.add(srcBankCode);
 
 // SERVICER
 		CustomListItem servicer = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TOOLS),
 				textGenerator(transactionLog.getServicer() != null ? transactionLog.getServicer() : "NA"), getTranslation("TransactionLog.servicer"));
 		servicer.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		servicer.getContent().setSpacing(Bottom.XS);
+		div.add(servicer);
 
 // ALIAS_STATUS
 		CustomListItem aliasStatus = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TAG),
 				textGenerator(transactionLog.getAliasStatus() != null ? transactionLog.getAliasStatus() : "NA"), getTranslation("TransactionLog.aliasStatus"));
 		aliasStatus.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		aliasStatus.getContent().setSpacing(Bottom.XS);
+		div.add(aliasStatus);
 
 // ALIAS_EXPIRY
 		CustomListItem aliasExpiry = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CALENDAR_O),
 				textGenerator(transactionLog.getAliasExpiry() != null ? transactionLog.getAliasExpiry() : "NA"), getTranslation("TransactionLog.aliasExpiry"));
 		aliasExpiry.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		aliasExpiry.getContent().setSpacing(Bottom.XS);
+		div.add(aliasExpiry);
 
 // ALIAS_START_DATE
 		CustomListItem aliasStartDate = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CALENDAR_USER),
 				textGenerator(transactionLog.getAliasStartDate() != null ? transactionLog.getAliasStartDate() : "NA"), getTranslation("TransactionLog.aliasStartDate"));
 		aliasStartDate.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		aliasStartDate.getContent().setSpacing(Bottom.XS);
+		div.add(aliasStartDate);
 
 // ALIAS_VALUE
 		CustomListItem aliasValue = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.HASH),
 				textGenerator(transactionLog.getAliasValue() != null ? transactionLog.getAliasValue() : "NA"), getTranslation("TransactionLog.aliasValue"));
 		aliasValue.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		aliasValue.getContent().setSpacing(Bottom.XS);
+		div.add(aliasValue);
 
 // ALIAS_TYPE
 		CustomListItem aliasType = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.ALIGN_LEFT),
 				textGenerator(transactionLog.getAliasType() != null ? transactionLog.getAliasType() : "NA"), getTranslation("TransactionLog.aliasType"));
 		aliasType.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		aliasType.getContent().setSpacing(Bottom.XS);
+		div.add(aliasType);
 
 // USER_DOC_VALUE
 		CustomListItem userDocValue = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.FILE_TEXT_O),
 				textGenerator(transactionLog.getUserDocValue() != null ? transactionLog.getUserDocValue() : "NA"), getTranslation("TransactionLog.userDocValue"));
 		userDocValue.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		userDocValue.getContent().setSpacing(Bottom.XS);
+		div.add(userDocValue);
 
 // USER_DOC_TYPE
 		CustomListItem userDocType = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.FILE_O),
 				textGenerator(transactionLog.getUserDocType() != null ? transactionLog.getUserDocType() : "NA"), getTranslation("TransactionLog.userDocType"));
 		userDocType.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		userDocType.getContent().setSpacing(Bottom.XS);
+		div.add(userDocType);
 
 // ERROR_DESC
 		CustomListItem errorDesc = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.WARNING),
 				textGenerator(transactionLog.getErrorDesc() != null ? transactionLog.getErrorDesc() : "NA"), getTranslation("TransactionLog.errorDesc"));
 		errorDesc.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		errorDesc.getContent().setSpacing(Bottom.XS);
+		div.add(errorDesc);
 
 // ERROR_CODE
 		CustomListItem errorCode = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.BUG),
 				textGenerator(transactionLog.getErrorCode() != null ? transactionLog.getErrorCode() : "NA"), getTranslation("TransactionLog.errorCode"));
 		errorCode.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		errorCode.getContent().setSpacing(Bottom.XS);
+		div.add(errorCode);
 
 // ALIAS_RECORD_ID
 		CustomListItem aliasRecordId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.DATABASE),
 				textGenerator(transactionLog.getAliasRecordId() != null ? transactionLog.getAliasRecordId() : "NA"), getTranslation("TransactionLog.aliasRecordId"));
 		aliasRecordId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		aliasRecordId.getContent().setSpacing(Bottom.XS);
+		div.add(aliasRecordId);
 
 // ACCOUNT_RECORD_ID
 		CustomListItem accountRecordId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.DATABASE),
 				textGenerator(transactionLog.getAccountRecordId() != null ? transactionLog.getAccountRecordId() : "NA"), getTranslation("TransactionLog.accountRecordId"));
 		accountRecordId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		accountRecordId.getContent().setSpacing(Bottom.XS);
+		div.add(accountRecordId);
 
 // SETTLEMENT_DELAY_WALLET
 		CustomListItem settlementDelayWallet = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CLOCK),
 				textGenerator(transactionLog.getSettlementDelayWallet() != null ? transactionLog.getSettlementDelayWallet() : "NA"), getTranslation("TransactionLog.settlementDelayWallet"));
 		settlementDelayWallet.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		settlementDelayWallet.getContent().setSpacing(Bottom.XS);
+		div.add(settlementDelayWallet);
 
 // SRC_CHARGE_TYPE
 		CustomListItem SrcChargeType = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CREDIT_CARD),
 				textGenerator(transactionLog.getSrcChargeType() != null ? transactionLog.getSrcChargeType() : "NA"), getTranslation("TransactionLog.srcChargeType"));
 		SrcChargeType.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		SrcChargeType.getContent().setSpacing(Bottom.XS);
+		div.add(SrcChargeType);
 
 // SETTLEMENT_DELAY_BANK
 		CustomListItem settlementDelayBank = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CLOCK),
 				textGenerator(transactionLog.getSettlementDelayBank() != null ? transactionLog.getSettlementDelayBank() : "NA"), getTranslation("TransactionLog.settlementDelayBank"));
 		settlementDelayBank.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		settlementDelayBank.getContent().setSpacing(Bottom.XS);
+		div.add(settlementDelayBank);
 
 // MERCHANT_PREFIX
 		CustomListItem merchantPrefix = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.SHOP),
 				textGenerator(transactionLog.getMerchantPrefix() != null ? transactionLog.getMerchantPrefix() : "NA"), getTranslation("TransactionLog.merchantPrefix"));
 		merchantPrefix.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		merchantPrefix.getContent().setSpacing(Bottom.XS);
+		div.add(merchantPrefix);
 
 // IS_REGISTERED
 		CustomListItem isRegistered = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.USER_CHECK),
 				textGenerator(transactionLog.getIsRegistered() != null ? transactionLog.getIsRegistered() : "NA"), getTranslation("TransactionLog.isRegistered"));
 		isRegistered.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		isRegistered.getContent().setSpacing(Bottom.XS);
+		div.add(isRegistered);
 
 // DEST_CHARGE_WLLT
 		CustomListItem destChargeWllt = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.WALLET),
 				textGenerator(transactionLog.getDestChargeWllt() != null ? transactionLog.getDestChargeWllt() : "NA"), getTranslation("TransactionLog.destChargeWllt"));
 		destChargeWllt.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		destChargeWllt.getContent().setSpacing(Bottom.XS);
+		div.add(destChargeWllt);
 
 // DEST_CHARGE_TYPE_WLLT
 		CustomListItem destChargeTypeWllt = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CREDIT_CARD),
 				textGenerator(transactionLog.getDestChargeTypeWllt() != null ? transactionLog.getDestChargeTypeWllt() : "NA"), getTranslation("TransactionLog.destChargeTypeWllt"));
 		destChargeTypeWllt.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		destChargeTypeWllt.getContent().setSpacing(Bottom.XS);
+		div.add(destChargeTypeWllt);
 
 // DEST_CHARGE_BANK
 		CustomListItem destChargeBank = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.MONEY),
 				textGenerator(transactionLog.getDestChargeBank() != null ? transactionLog.getDestChargeBank() : "NA"), getTranslation("TransactionLog.destChargeBank"));
 		destChargeBank.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		destChargeBank.getContent().setSpacing(Bottom.XS);
+		div.add(destChargeBank);
 
 // DEST_CHARGE_TYPE_BANK
 		CustomListItem destChargeTypeBank = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.COG_O),
 				textGenerator(transactionLog.getDestChargeTypeBank() != null ? transactionLog.getDestChargeTypeBank() : "NA"), getTranslation("TransactionLog.destChargeTypeBank"));
 		destChargeTypeBank.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		destChargeTypeBank.getContent().setSpacing(Bottom.XS);
+		div.add(destChargeTypeBank);
 
 // CLOSURE_REASON
 		CustomListItem closureReason = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CLOSE),
 				textGenerator(transactionLog.getClosureReason() != null ? transactionLog.getClosureReason() : "NA"), getTranslation("TransactionLog.closureReason"));
 		closureReason.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		closureReason.getContent().setSpacing(Bottom.XS);
+		div.add(closureReason);
 
 // CLOSING_AUTHORIZER
 		CustomListItem closingAuthorizer = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.USER_CLOCK),
 				textGenerator(transactionLog.getClosingAuthorizer() != null ? transactionLog.getClosingAuthorizer() : "NA"), getTranslation("TransactionLog.closingAuthorizer"));
 		closingAuthorizer.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		closingAuthorizer.getContent().setSpacing(Bottom.XS);
+		div.add(closingAuthorizer);
 
 // CLOSURE_DATETIME
 		CustomListItem closureDatetime = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CALENDAR),
 				textGenerator(transactionLog.getClosureDatetime() != null ? transactionLog.getClosureDatetime() : "NA"), getTranslation("TransactionLog.closureDatetime"));
 		closureDatetime.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		closureDatetime.getContent().setSpacing(Bottom.XS);
+		div.add(closureDatetime);
 
 // BUSINESS_NAME
 		CustomListItem businessName = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.BUILDING),
 				textGenerator(transactionLog.getBusinessName() != null ? transactionLog.getBusinessName() : "NA"), getTranslation("TransactionLog.businessName"));
 		businessName.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		businessName.getContent().setSpacing(Bottom.XS);
+		div.add(businessName);
 
 // BATCH_STATUS_FILTER
 		CustomListItem batchStatusFilter = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.FILTER),
 				textGenerator(transactionLog.getBatchStatusFilter() != null ? transactionLog.getBatchStatusFilter() : "NA"), getTranslation("TransactionLog.batchStatusFilter"));
 		batchStatusFilter.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		batchStatusFilter.getContent().setSpacing(Bottom.XS);
+		div.add(batchStatusFilter);
 
 // BANK_ID
 		CustomListItem bankId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.HOME_O),
 				textGenerator(transactionLog.getBankId() != null ? transactionLog.getBankId() : "NA"), getTranslation("TransactionLog.bankId"));
 		bankId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		bankId.getContent().setSpacing(Bottom.XS);
+		div.add(bankId);
 
 // RAAST_TRACE_REF_NO
 		CustomListItem raastTraceRefNo = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.BARCODE),
 				textGenerator(transactionLog.getRaastTraceRefNo() != null ? transactionLog.getRaastTraceRefNo() : "NA"), getTranslation("TransactionLog.raastTraceRefNo"));
 		raastTraceRefNo.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastTraceRefNo.getContent().setSpacing(Bottom.XS);
+		div.add(raastTraceRefNo);
 
 // RAAST_END_TO_END_ID
 		CustomListItem raastEndToEndId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CONNECT_O),
 				textGenerator(transactionLog.getRaastEndToEndId() != null ? transactionLog.getRaastEndToEndId() : "NA"), getTranslation("TransactionLog.raastEndToEndId"));
 		raastEndToEndId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastEndToEndId.getContent().setSpacing(Bottom.XS);
-
-
+		div.add(raastEndToEndId);
 
 // RAAST_RECON_MSG_ID
 		CustomListItem raastReconMsgId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.ENVELOPE),
 				textGenerator(transactionLog.getRaastReconMsgId() != null ? transactionLog.getRaastReconMsgId() : "NA"), getTranslation("TransactionLog.raastReconMsgId"));
 		raastReconMsgId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastReconMsgId.getContent().setSpacing(Bottom.XS);
+		div.add(raastReconMsgId);
 
 // RAAST_RECON_REPORT_ID
 		CustomListItem raastReconReportId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CLIPBOARD_TEXT),
 				textGenerator(transactionLog.getRaastReconReportId() != null ? transactionLog.getRaastReconReportId() : "NA"), getTranslation("TransactionLog.raastReconReportId"));
 		raastReconReportId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastReconReportId.getContent().setSpacing(Bottom.XS);
+		div.add(raastReconReportId);
 
 // RAAST_RECON_DEBIT_AMOUNT
 		CustomListItem raastReconDebitAmount = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.ARROW_DOWN),
 				textGenerator(transactionLog.getRaastReconDebitAmount() != null ? UIUtils.formatAmount(transactionLog.getRaastReconDebitAmount()) : "NA"), getTranslation("TransactionLog.raastReconDebitAmount"));
 		raastReconDebitAmount.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastReconDebitAmount.getContent().setSpacing(Bottom.XS);
+		div.add(raastReconDebitAmount);
 
 // RAAST_RECON_CREDIT_AMOUNT
 		CustomListItem raastReconCreditAmount = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.ARROW_UP),
 				textGenerator(transactionLog.getRaastReconCreditAmount() != null ? UIUtils.formatAmount(transactionLog.getRaastReconCreditAmount()) : "NA"), getTranslation("TransactionLog.raastReconCreditAmount"));
 		raastReconCreditAmount.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastReconCreditAmount.getContent().setSpacing(Bottom.XS);
+		div.add(raastReconCreditAmount);
 
 // RAAST_RECON_TOTAL_NET_ENTRIES
 		CustomListItem raastReconTotalNetEntries = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.LIST_OL),
 				textGenerator(transactionLog.getRaastReconTotalNetEntries() != null ? transactionLog.getRaastReconTotalNetEntries() : "NA"), getTranslation("TransactionLog.raastReconTotalNetEntries"));
 		raastReconTotalNetEntries.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastReconTotalNetEntries.getContent().setSpacing(Bottom.XS);
+		div.add(raastReconTotalNetEntries);
 
 // RAAST_RECON_TOTAL_NET_AMOUNT
 		CustomListItem raastReconTotalNetAmount = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.MONEY_WITHDRAW),
 				textGenerator(transactionLog.getRaastReconTotalNetAmount() != null ? UIUtils.formatAmount(transactionLog.getRaastReconTotalNetAmount()) : "NA"), getTranslation("TransactionLog.raastReconTotalNetAmount"));
 		raastReconTotalNetAmount.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastReconTotalNetAmount.getContent().setSpacing(Bottom.XS);
+		div.add(raastReconTotalNetAmount);
 
 // RAAST_RECON_TOTAL_NET_INDICATOR
 		CustomListItem raastReconTotalNetIndicator = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.LINE_CHART),
 				textGenerator(transactionLog.getRaastReconTotalNetIndicator() != null ? transactionLog.getRaastReconTotalNetIndicator() : "NA"), getTranslation("TransactionLog.raastReconTotalNetIndicator"));
 		raastReconTotalNetIndicator.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastReconTotalNetIndicator.getContent().setSpacing(Bottom.XS);
+		div.add(raastReconTotalNetIndicator);
 
 // RAAST_RECON_TOTAL_CREDIT_NET_ENTRIES
 		CustomListItem raastReconTotalCreditNetEntries = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.PLUS_SQUARE_O),
 				textGenerator(transactionLog.getRaastReconTotalCreditNetEntries() != null ? transactionLog.getRaastReconTotalCreditNetEntries() : "NA"), getTranslation("TransactionLog.raastReconTotalCreditNetEntries"));
 		raastReconTotalCreditNetEntries.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastReconTotalCreditNetEntries.getContent().setSpacing(Bottom.XS);
+		div.add(raastReconTotalCreditNetEntries);
 
 // RAAST_RECON_TOTAL_CREDIT_NET_AMOUNT
 		CustomListItem raastReconTotalCreditNetAmount = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.DOLLAR),
 				textGenerator(transactionLog.getRaastReconTotalCreditNetAmount() != null ? UIUtils.formatAmount(transactionLog.getRaastReconTotalCreditNetAmount()) : "NA"), getTranslation("TransactionLog.raastReconTotalCreditNetAmount"));
 		raastReconTotalCreditNetAmount.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastReconTotalCreditNetAmount.getContent().setSpacing(Bottom.XS);
+		div.add(raastReconTotalCreditNetAmount);
 
 // RAAST_RECON_TOTAL_DEBIT_NET_ENTRIES
 		CustomListItem raastReconTotalDebitNetEntries = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.MINUS),
 				textGenerator(transactionLog.getRaastReconTotalDebitNetEntries() != null ? transactionLog.getRaastReconTotalDebitNetEntries() : "NA"), getTranslation("TransactionLog.raastReconTotalDebitNetEntries"));
 		raastReconTotalDebitNetEntries.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		raastReconTotalDebitNetEntries.getContent().setSpacing(Bottom.XS);
+		div.add(raastReconTotalDebitNetEntries);
 
+// --- End of New Columns ---
 
 // -------------- New Columns Added by Samreen Koondhar on 7/10/2025  End ---------------
+
+		// --- New Custom List Items Added by Samreen Koondhar on 03/11/2025---
+// IS_ALIAS_REGISTERED
+		CustomListItem isAliasRegistered = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TAG),
+				textGenerator(transactionLog.getIsAliasRegistered() != null ? transactionLog.getIsAliasRegistered() : "NA"), getTranslation("TransactionLog.isAliasRegistered"));
+		isAliasRegistered.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		isAliasRegistered.getContent().setSpacing(Bottom.XS);
+		div.add(isAliasRegistered);
+
+// IS_ALIAS_DEFAULT
+		CustomListItem isAliasDefault = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.ASTERISK),
+				textGenerator(transactionLog.getIsAliasDefault() != null ? transactionLog.getIsAliasDefault() : "NA"), getTranslation("TransactionLog.isAliasDefault"));
+		isAliasDefault.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		isAliasDefault.getContent().setSpacing(Bottom.XS);
+		div.add(isAliasDefault);
+
+// BENEFICIARY_ID
+		CustomListItem beneficiaryId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.USER),
+				textGenerator(transactionLog.getBeneficiaryId() != null ? transactionLog.getBeneficiaryId() : "NA"), getTranslation("TransactionLog.beneficiaryId"));
+		beneficiaryId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		beneficiaryId.getContent().setSpacing(Bottom.XS);
+		div.add(beneficiaryId);
+
+// BENE_BANK_CODE
+		CustomListItem beneBankCode = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.BUILDING),
+				textGenerator(transactionLog.getBeneBankCode() != null ? transactionLog.getBeneBankCode() : "NA"), getTranslation("TransactionLog.beneBankCode"));
+		beneBankCode.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		beneBankCode.getContent().setSpacing(Bottom.XS);
+		div.add(beneBankCode);
+
+// BENE_ACCT_TITLE
+		CustomListItem beneAcctTitle = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.EDIT),
+				textGenerator(transactionLog.getBeneAcctTitle() != null ? transactionLog.getBeneAcctTitle() : "NA"), getTranslation("TransactionLog.beneAcctTitle"));
+		beneAcctTitle.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		beneAcctTitle.getContent().setSpacing(Bottom.XS);
+		div.add(beneAcctTitle);
+
+// IS_BENEFICIARY_ALIAS
+		CustomListItem isBeneficiaryAlias = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.EXCHANGE),
+				textGenerator(transactionLog.getIsBeneficiaryAlias() != null ? transactionLog.getIsBeneficiaryAlias() : "NA"), getTranslation("TransactionLog.isBeneficiaryAlias"));
+		isBeneficiaryAlias.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		isBeneficiaryAlias.getContent().setSpacing(Bottom.XS);
+		div.add(isBeneficiaryAlias);
+
+// PAYMENT_PURPOSE
+		CustomListItem paymentPurpose = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.NOTEBOOK),
+				textGenerator(transactionLog.getPaymentPurpose() != null ? transactionLog.getPaymentPurpose() : "NA"), getTranslation("TransactionLog.paymentPurpose"));
+		paymentPurpose.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		paymentPurpose.getContent().setSpacing(Bottom.XS);
+		div.add(paymentPurpose);
+
+// CHANNEL_ID
+		CustomListItem channelId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CONNECT),
+				textGenerator(transactionLog.getChannelId() != null ? transactionLog.getChannelId() : "NA"), getTranslation("TransactionLog.channelId"));
+		channelId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		channelId.getContent().setSpacing(Bottom.XS);
+		div.add(channelId);
+
+// IS_REVERSAL_INITIATED
+		CustomListItem isReversalInitiated = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.REPLY),
+				textGenerator(transactionLog.getIsReversalInitiated() != null ? transactionLog.getIsReversalInitiated() : "NA"), getTranslation("TransactionLog.isReversalInitiated"));
+		isReversalInitiated.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		isReversalInitiated.getContent().setSpacing(Bottom.XS);
+		div.add(isReversalInitiated);
+
+// IS_REVERSAL_SUCCESS
+		CustomListItem isReversalSuccess = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CHECK),
+				textGenerator(transactionLog.getIsReversalSuccess() != null ? transactionLog.getIsReversalSuccess() : "NA"), getTranslation("TransactionLog.isReversalSuccess"));
+		isReversalSuccess.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		isReversalSuccess.getContent().setSpacing(Bottom.XS);
+		div.add(isReversalSuccess);
+
+// REVERSAL_REASON
+		CustomListItem reversalReason = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.QUESTION_CIRCLE),
+				textGenerator(transactionLog.getReversalReason() != null ? transactionLog.getReversalReason() : "NA"), getTranslation("TransactionLog.reversalReason"));
+		reversalReason.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		reversalReason.getContent().setSpacing(Bottom.XS);
+		div.add(reversalReason);
+
+// IS_MERCHANT_TXN
+		CustomListItem isMerchantTxn = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CART),
+				textGenerator(transactionLog.getIsMerchantTxn() != null ? transactionLog.getIsMerchantTxn() : "NA"), getTranslation("TransactionLog.isMerchantTxn"));
+		isMerchantTxn.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		isMerchantTxn.getContent().setSpacing(Bottom.XS);
+		div.add(isMerchantTxn);
+
+// RULE_ID
+		CustomListItem ruleId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.COG),
+				textGenerator(transactionLog.getRuleId() != null ? transactionLog.getRuleId().toString() : "NA"), getTranslation("TransactionLog.ruleId"));
+		ruleId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		ruleId.getContent().setSpacing(Bottom.XS);
+		div.add(ruleId);
+
+// BENE_BANK_ACCT_NO
+		CustomListItem beneBankAcctNo = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CREDIT_CARD),
+				textGenerator(transactionLog.getBeneBankAcctNo() != null ? transactionLog.getBeneBankAcctNo() : "NA"), getTranslation("TransactionLog.beneBankAcctNo"));
+		beneBankAcctNo.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		beneBankAcctNo.getContent().setSpacing(Bottom.XS);
+		div.add(beneBankAcctNo);
+
+// PURPOSE_OF_TXN
+		CustomListItem purposeOfTxn = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.WALLET),
+				textGenerator(transactionLog.getPurposeOfTxn() != null ? transactionLog.getPurposeOfTxn() : "NA"), getTranslation("TransactionLog.purposeOfTxn"));
+		purposeOfTxn.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		purposeOfTxn.getContent().setSpacing(Bottom.XS);
+		div.add(purposeOfTxn);
+
+// MAP_ID
+		CustomListItem mapId = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.MAP_MARKER),
+				textGenerator(transactionLog.getMapId() != null ? transactionLog.getMapId() : "NA"), getTranslation("TransactionLog.mapId"));
+		mapId.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		mapId.getContent().setSpacing(Bottom.XS);
+		div.add(mapId);
+
+// --- End ---
 
 		return div;
 	}

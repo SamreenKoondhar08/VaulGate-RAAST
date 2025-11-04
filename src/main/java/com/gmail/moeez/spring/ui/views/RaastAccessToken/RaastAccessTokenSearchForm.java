@@ -107,8 +107,22 @@ public class RaastAccessTokenSearchForm extends FormLayout {
             return ValidationResult.ok();
         };
 
-        // NEW Date Pair Validator (checks if one is present, the other must also be present)
-        Validator<LocalDate> datePairValidator = (date, context) -> {
+        // FIX: Naya Start Date Pair Validator
+        Validator<LocalDate> startDatePairValidator = (date, context) -> {
+            LocalDate startDate = createdDateStart.getValue();
+            LocalDate endDate = createdDateEnd.getValue();
+
+            // Check if End Date is present, but Start Date is missing
+            if (endDate != null && startDate == null) {
+
+                return ValidationResult.error(getTranslation("AccessToken.CreatedDateStart") + " " + getTranslation("main.IsRequired"));
+            }
+
+            return ValidationResult.ok();
+        };
+
+
+        Validator<LocalDate> endDatePairValidator = (date, context) -> {
             LocalDate startDate = createdDateStart.getValue();
             LocalDate endDate = createdDateEnd.getValue();
 
@@ -117,22 +131,17 @@ public class RaastAccessTokenSearchForm extends FormLayout {
                 return ValidationResult.error(getTranslation("AccessToken.CreatedDateEnd") + " " + getTranslation("main.IsRequired"));
             }
 
-            // Check if End Date is present, but Start Date is missing
-            if (endDate != null && startDate == null) {
-                return ValidationResult.error(getTranslation("AccessToken.CreatedDateStart") + " " + getTranslation("main.IsRequired"));
-            }
-
             return ValidationResult.ok();
         };
 
         this.raastAccessTokenFilter.binder.forField(createdDateStart)
-                .withValidator(datePairValidator) // New validation added
+                .withValidator(startDatePairValidator)
                 .withValidator(dateRangeValidator) // Existing validation
                 .withConverter(new LocalDateToLongConverter(getTranslation("error.invalidDate")))
                 .bind(RaastAccessTokenFilter::getCreatedDateStart, RaastAccessTokenFilter::setCreatedDateStart);
 
         this.raastAccessTokenFilter.binder.forField(createdDateEnd)
-                .withValidator(datePairValidator) // New validation added
+                .withValidator(endDatePairValidator) // FIX: Naya validation added
                 .withValidator(dateRangeValidator) // Existing validation
                 .withConverter(new LocalDateToLongConverter(getTranslation("error.invalidDate")))
                 .bind(RaastAccessTokenFilter::getCreatedDateEnd, RaastAccessTokenFilter::setCreatedDateEnd);

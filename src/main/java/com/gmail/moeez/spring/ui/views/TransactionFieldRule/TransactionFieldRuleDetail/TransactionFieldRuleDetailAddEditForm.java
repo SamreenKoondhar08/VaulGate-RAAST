@@ -89,6 +89,7 @@ public class TransactionFieldRuleDetailAddEditForm extends FormLayout {
         this.frmResponseComboBox.setPlaceholder(getTranslation("FRM.TransactionFieldRule.Key.response"));
         this.frmResponseComboBox.setRequiredIndicatorVisible(true);
         this.frmResponseComboBox.setDataProvider(getFRMResponseList());
+        this.frmResponseComboBox.setItemLabelGenerator(FRMResponse::getDescription);
         this.frmResponseComboBox.setClearButtonVisible(true);
 
         this.priority.setPlaceholder(getTranslation("FRM.TransactionFieldRule.Key.priority"));

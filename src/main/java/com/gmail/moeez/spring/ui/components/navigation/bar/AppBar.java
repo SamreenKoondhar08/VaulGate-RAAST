@@ -178,7 +178,6 @@ public class AppBar extends FlexBoxLayout implements KeyNotifier {
 		avatar.setClassName(CLASS_NAME + "__avatar");
 //		avatar.setSrc(IMG_PATH + "logos/illico_cash.png");
 		avatar.setSrc(IMG_PATH + "logos/vslogo.png");
-
 //		avatar.setAlt("User");
 //		avatar = ((userProfile)(VaadinServletService.getCurrentServletRequest().getSession().getAttribute("userProfile"))).getProfilePicture();
 
@@ -232,45 +231,86 @@ public class AppBar extends FlexBoxLayout implements KeyNotifier {
 	}
 
 	private void initLanguage() {
-		languageLabel = new Label("French");
+
+     languageLabel = new Label("French");
+
+//		languageLabel = new Label("English");
 
 		if((((Locale)SpringVaadinSession.getCurrent().getAttribute("language")))!=null &&
+
 				!((((Locale)SpringVaadinSession.getCurrent().getAttribute("language"))).equals(""))){
 
+
+
 			if(((Locale)SpringVaadinSession.getCurrent().getAttribute("language")).equals(ENGLISH)){
+
 				languageLabel.setText("English");
+
 			}
+
+
 
 			if(((Locale)SpringVaadinSession.getCurrent().getAttribute("language")).equals(FRENCH)){
+
 				languageLabel.setText("French");
+
 			}
 
+
+
 		}
+
+
+
 
 
 		ContextMenu contextMenu = new ContextMenu(languageLabel);
+
 		contextMenu.setOpenOnClick(true);
 
-//		ContextMenu contextMenu = new ContextMenu(avatar);
+
+
+//     ContextMenu contextMenu = new ContextMenu(avatar);
+
+
 
 		final MenuItem French = contextMenu.addItem("French", e -> {
+
 			SpringVaadinSession.getCurrent().setAttribute("language",FRENCH);
+
 			UI.getCurrent().getPage().reload();
+
 		});
+
+
 
 		final MenuItem English = contextMenu.addItem("English", e -> {
+
 			SpringVaadinSession.getCurrent().setAttribute("language",ENGLISH);
+
 			UI.getCurrent().getPage().reload();
+
 		});
 
+
+
 		if(languageLabel.getText().equals("English")) {
+
 			English.setCheckable(true);
+
 			English.setChecked(true);
+
 		}
+
 		else if (languageLabel.getText().equals("French")) {
+
 			French.setCheckable(true);
+
 			French.setChecked(true);
+
 		}
+
+
 //		contextMenu.addItem("German", e ->{
 //			SpringVaadinSession.getCurrent().setAttribute("language",GERMAN);
 //			UI.getCurrent().getPage().reload();

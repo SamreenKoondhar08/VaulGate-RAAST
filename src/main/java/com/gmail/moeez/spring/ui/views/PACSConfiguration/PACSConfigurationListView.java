@@ -4,7 +4,6 @@ import com.gmail.moeez.spring.Backend.Models.PACSConfiguration.PACSConfiguration
 import com.gmail.moeez.spring.Backend.Models.User.UserAction;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.PACSConfigurationImplementation.PACSConfigurationImplementation;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.SecurityLogImplementation;
-// import com.gmail.moeez.spring.Backend.RepositoryImplementations.SwitchMessageFieldsImplementation; // REMOVED
 import com.gmail.moeez.spring.Configuration.Logging.MyLogger;
 import com.gmail.moeez.spring.Configuration.security.AuthenticaticationAndPermission.Access;
 import com.gmail.moeez.spring.services.BackEndUtility.UserSessionUtility;
@@ -98,8 +97,7 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
 
     @Override
     public void beforeEnter(BeforeEnterEvent beforeEnterEvent) {
-        // Permission check ka naam 'VDN_SMS_CONFIG_LIST' se 'VDN_PACS_CONFIG_LIST' mein badalna behtar hoga agar aapke project mein yeh naam change hua hai.
-        if(!UserSessionUtility.checkUserHasPermission(Access.VDN_SMS_CONFIG_LIST)){
+        if(!UserSessionUtility.checkUserHasPermission(Access.VDN_PACS_CONFIG_LIST)){
             beforeEnterEvent.forwardTo(Home.class);
             Notification.show(getTranslation("main.Permissiondenied"), 30000,Notification.Position.BOTTOM_END);
         }
@@ -253,7 +251,6 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
         this.grid.addItemClickListener(e -> {
             this.selectedPACSConfig = e.getItem();
 
-            // Permission check 'VDN_SMS_CONFIG_VIEW' se 'VDN_PACS_CONFIG_VIEW' mein badalna behtar hoga.
             if(UserSessionUtility.checkUserHasPermission(Access.VDN_SMS_CONFIG_VIEW)) {
                 setViewDetails(createDetailsDrawer());
                 showDetails(e.getItem());
@@ -319,7 +316,7 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
         Grid.Column reasonDesc = grid.addColumn(PACSConfiguration::getReasonDesc)
                 .setAutoWidth(true)
                 .setHeader(reasonDescHeader)
-                .setFlexGrow(1) // FlexGrow ko 1 kar diya taake zyada jagah le sake
+                .setFlexGrow(1)
                 .setTextAlign(ColumnTextAlign.START);
         reasonDesc.setKey("reasonDesc");
         reasonDesc.setSortProperty("reasonDesc");

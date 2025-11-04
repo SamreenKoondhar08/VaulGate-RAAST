@@ -287,4 +287,56 @@ public class TransactionLogImplementation {
     }
     //      Huzaifa Elahi Customer Device Session History 20/06/25
 
+
+///  ///////Added by Samreen Koondhar on 04/11/2025////
+    public List<TransactionLog> findAllTransactionLogForDownload(
+            @Param("rrn") String rrn,
+            @Param("origDataElement") String origDataElement,
+            @Param("respCode") SwitchRespCodes respCode,
+            @Param("stan") String stan,
+            @Param("cnic") String cnic,
+            @Param("transactionType") String transactionType,
+            @Param("cardNumber") String cardNumber,
+            @Param("accountNumber") String accountNumber,
+            @Param("mobileNumber") String mobileNumber,
+            @Param("fileRefNumber") String fileRefNumber,
+            @Param("apiName") String apiName,
+            @Param("serviceName") String serviceName,
+            @Param("destinationMobile") String destinationMobile,
+            @Param("illicoTransactionCodes") String illicoTransactionCodes,
+            @Param("isFinancialFlag") Boolean isFinancialFlag,
+            @Param("tranCurrency") String tranCurrency,
+            @Param("channel")   ChannelUI channel,
+            @Param("biller")   String biller,
+            @Param("consumerNumber")  String consumerNumber,
+            @Param("transactionDateFrom") String transactionDateFrom,
+            @Param("transactionDateTo") String transactionDateTo
+    ) {
+
+        return this.transactionLogRepository.findAllForDownload(
+                rrn,
+                origDataElement,
+                respCode,
+                stan,
+                cnic,
+                transactionType,
+                cardNumber,
+                accountNumber,
+                mobileNumber,
+                fileRefNumber,
+                apiName,
+                serviceName,
+                destinationMobile,
+                illicoTransactionCodes,
+                isFinancialFlag,
+                tranCurrency,
+                channel,
+                biller,
+                consumerNumber,
+                transactionDateFrom,
+                transactionDateTo
+        );
+    }
+    /// //end//
+
 }

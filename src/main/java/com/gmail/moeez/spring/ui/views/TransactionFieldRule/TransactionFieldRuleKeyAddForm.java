@@ -120,6 +120,8 @@ public class TransactionFieldRuleKeyAddForm extends FlexBoxLayout {
 		this.dp = dp;
 		this.hasId = this.keyEntity.getId() != null ? true : false;
 
+
+
 //		this.add(new H4("Provide rule information"));
 		makeKeyForm();
 //		this.add(new Divider("30px"));
@@ -156,11 +158,13 @@ public class TransactionFieldRuleKeyAddForm extends FlexBoxLayout {
 		channelUIComboBox.setPlaceholder(getTranslation("FRM.TransactionType.Key.channelUI"));
 		channelUIComboBox.setRequiredIndicatorVisible(true);
 		channelUIComboBox.setDataProvider(getChannelUIList());
+		channelUIComboBox.setItemLabelGenerator(ChannelUI::getChannelName);
 		channelUIComboBox.setClearButtonVisible(true);
 
 		transactionCodeComboBox.setPlaceholder(getTranslation("FRM.TransactionType.Key.respCodes"));
 		transactionCodeComboBox.setRequiredIndicatorVisible(true);
 		transactionCodeComboBox.setDataProvider(getTransactionCodeList());
+		transactionCodeComboBox.setItemLabelGenerator(TransactionCode::getTransactionName);
 		transactionCodeComboBox.setClearButtonVisible(true);
 
 //		description.getStyle().set("maxHeight", "120px");
@@ -221,11 +225,11 @@ public class TransactionFieldRuleKeyAddForm extends FlexBoxLayout {
 				if (this.keyBinder.isValid()) {
 					this.keyBinder.writeBean(this.keyEntityUpdated);
 
-//					if(hasId) {
-//						updateObject(this.keyEntityUpdated);
-//					}else{
-//						insertObject(this.keyEntityUpdated);
-//					}
+//              if(hasId) {
+//                 updateObject(this.keyEntityUpdated);
+//              }else{
+//                 insertObject(this.keyEntityUpdated);
+//              }
 
 					Logger.info("Temporary Save/Update Successful for " + getClass().getSimpleName() + " with id: " + this.keyEntityUpdated.getId());
 					presentCustomNotification("FRM.TransactionFieldRule.Key.notification.createRule");
@@ -240,7 +244,7 @@ public class TransactionFieldRuleKeyAddForm extends FlexBoxLayout {
 					this.cancel.setEnabled(false);
 
 
-//					detailsDrawer.hide();
+//              detailsDrawer.hide();
 				}
 				else {
 					BinderValidationStatus<TxnBlockKey> validate = this.keyBinder.validate();
@@ -260,8 +264,11 @@ public class TransactionFieldRuleKeyAddForm extends FlexBoxLayout {
 //                ex.printStackTrace();
 			}
 		});
+
+
 		cancel.addClickListener(e -> {
 			this.keyBinder.readBean(this.keyEntity);
+			this.detailsDrawer.hide();
 		});
 
 		// Button bar
@@ -341,6 +348,7 @@ public class TransactionFieldRuleKeyAddForm extends FlexBoxLayout {
 		this.frmResponseComboBox.setPlaceholder(getTranslation("FRM.TransactionFieldRule.Key.response"));
 		this.frmResponseComboBox.setRequiredIndicatorVisible(true);
 		this.frmResponseComboBox.setDataProvider(getFRMResponseList());
+		this.frmResponseComboBox.setItemLabelGenerator(FRMResponse::getDescription);
 		this.frmResponseComboBox.setClearButtonVisible(true);
 
 		this.priority.setPlaceholder(getTranslation("FRM.TransactionFieldRule.Key.priority"));

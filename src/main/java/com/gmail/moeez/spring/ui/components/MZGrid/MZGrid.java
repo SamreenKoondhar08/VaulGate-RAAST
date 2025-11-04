@@ -25,10 +25,17 @@ import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
 import org.vaadin.haijian.Exporter;
 import com.gmail.moeez.spring.ui.components.MZGrid.PaginatedGrid;
+import com.vaadin.flow.component.notification.Notification;
 
 import java.util.List;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
+
+
+import java.io.ByteArrayInputStream;
+import java.util.function.Supplier;
+import java.io.InputStream;
+
 
 @CssImport(value = "./styles/styles.css")
 public class MZGrid extends FlexBoxLayout{
@@ -40,7 +47,7 @@ public class MZGrid extends FlexBoxLayout{
     private FlexBoxLayout MZGridWithHeader = new FlexBoxLayout();
     private FlexBoxLayout NoRecordsBox = new FlexBoxLayout();
     private ConfigurableFilterDataProvider dataProvider;
-
+    private String excelFileName = "grid";
 
     public MZGrid(Component... components) {
         super(components);
@@ -88,25 +95,53 @@ public class MZGrid extends FlexBoxLayout{
 
     public TextField makeNumberOfRecordsInput() {
         this.numberOfRecordsInput = new TextField();
+        final int MAX_RECORDS = 200;
+
         this.numberOfRecordsInput.addKeyPressListener(Key.ENTER, e -> {
-            this.grid.setPageSize(this.numberOfRecordsInput.getValue().isEmpty() ? this.PageSize : Integer.parseInt(this.numberOfRecordsInput.getValue()));
+            if (this.numberOfRecordsInput.getValue().isEmpty()) {
+                this.grid.setPageSize(this.PageSize);
+            } else {
+                try {
+                    int newPageSize = Integer.parseInt(this.numberOfRecordsInput.getValue());
+                    if (newPageSize > MAX_RECORDS) {
+
+                        this.numberOfRecordsInput.getElement().getStyle().set("border", "2px solid red");
+                        Notification.show("You can enter a maximum of " + MAX_RECORDS + " records at once. Please reduce the number of records.",
+                                3000,
+                                Notification.Position.MIDDLE);
+                        this.numberOfRecordsInput.setValue(String.valueOf(this.PageSize));
+
+                    } else {
+
+                        this.grid.setPageSize(newPageSize);
+                        this.numberOfRecordsInput.getElement().getStyle().set("border", "");
+                    }
+
+                } catch (NumberFormatException ex) {
+                    Notification.show("Invalid input format. Please enter only numbers.", 3000, Notification.Position.MIDDLE);
+                }
+            }
+
             this.grid.getDataProvider().refreshAll();
         });
+
+
         this.numberOfRecordsInput.setPattern("^(\\d+)(?:\\.(\\d{1,2}))?$");
         this.numberOfRecordsInput.setPlaceholder("No. of Records");
-
         UIUtils.setFontWeight(FontWeight._200, this.numberOfRecordsInput);
         UIUtils.setMaxWidth("135px", this.numberOfRecordsInput);
-//        UIUtils.setBackgroundColor("white", this.numberOfRecordsInput);
+
         return this.numberOfRecordsInput;
     }
+
 
     public Button makeDownloadExcelFileButton() {
         this.DownloadExcelFileButton = UIUtils.createTertiaryInlineButton(VaadinIcon.DOWNLOAD);
         this.DownloadExcelFileButton.setDisableOnClick(true);
         this.DownloadExcelFileButton.addClickListener(e -> {
             try {
-                final StreamResource resource = new StreamResource("grid.xlsx", Exporter.exportAsExcel(this.grid));
+
+                final StreamResource resource = new StreamResource(this.excelFileName + ".xlsx", Exporter.exportAsExcel(this.grid));
                 final StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(resource);
                 UI.getCurrent().getPage().setLocation(registration.getResourceUri());
             }catch(Exception e1){
@@ -224,6 +259,15 @@ public class MZGrid extends FlexBoxLayout{
         }
     }
 
+
+    public void resetNumberOfRecordsInput() {
+        if (this.numberOfRecordsInput != null) {
+            this.numberOfRecordsInput.setValue("");
+            this.numberOfRecordsInput.getElement().getStyle().set("border", "");
+            // Optional: Agar default page size wapis set karna ho toh
+            // this.grid.setPageSize(this.PageSize);
+        }
+    }
     public PaginatedGrid getGrid() {
         return grid;
     }
@@ -290,5 +334,43 @@ public class MZGrid extends FlexBoxLayout{
             this.grid.setDataProvider(this.dataProvider);
         }
     }
+
+
+    public void setExcelFileName(String excelFileName) {
+        this.excelFileName = excelFileName;
+    }
+
+
+    public String getExcelFileName() {
+        return excelFileName;
+    }
+
+
+    /// /Added By Samreen koondhar 04/11/2025//////////start
+public void downloadAllAsExcel(
+        String excelFileName,
+        Supplier<InputStream> excelGeneratorSupplier
+) {
+    try {
+
+        StreamResource streamResource = new StreamResource(excelFileName + "_All_Record.xlsx", () -> {
+            try {
+                return excelGeneratorSupplier.get();
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new ByteArrayInputStream(new byte[0]);
+            }
+        });
+
+        final StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(streamResource);
+        UI.getCurrent().getPage().setLocation(registration.getResourceUri());
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        Notification.show(getTranslation("main.DownloadErrorOccurred"), 3000, Notification.Position.BOTTOM_END);
+    }
+}
+
+/// //end //
 
 }

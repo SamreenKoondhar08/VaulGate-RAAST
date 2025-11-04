@@ -69,14 +69,14 @@ public class ComplianceLogSearchForm extends FormLayout {
     private TextField mobileNumber = new TextField();
 
     private ComboBox<TransactionCode> transactionTypeComboBox = new ComboBox();
-    private ComboBox<IllicoRequestTransactionCodes> illicoRequestTransactionCodesComboBox = new ComboBox();
+   // private ComboBox<IllicoRequestTransactionCodes> illicoRequestTransactionCodesComboBox = new ComboBox();
     private ComboBox<EnumCaptions.YesNoBooleanEnum> isFinancialComboBox = new ComboBox<>();
     private ComboBox<EnumCaptions.CurrencyEnum> currencyEnumComboBox = new ComboBox<>();
     private ComboBox<ChannelUI> channelUIComboBox = new ComboBox<>();
     private ComboBox<BillerConfiguration> billerConfigurationComboBox = new ComboBox();
 
     //    private TextField serviceName = new TextField();
-    private TextField apiName = new TextField();
+//    private TextField apiName = new TextField();
     private TextField destinationMobile = new TextField();
     private TextField consumerNumber = new TextField();
 
@@ -129,14 +129,14 @@ public class ComplianceLogSearchForm extends FormLayout {
             cancel.setEnabled(true);
         });
 
-        apiName.setPlaceholder(getTranslation("ComplianceLog.apiName"));
-        apiName.setRequiredIndicatorVisible(true);
-        apiName.setValueChangeMode(ValueChangeMode.EAGER);
-
-        apiName.addValueChangeListener(event ->{
-            this.complianceLogFilter.setApiNameFilter(event.getValue());
-            cancel.setEnabled(true);
-        });
+//        apiName.setPlaceholder(getTranslation("ComplianceLog.apiName"));
+//        apiName.setRequiredIndicatorVisible(true);
+//        apiName.setValueChangeMode(ValueChangeMode.EAGER);
+//
+//        apiName.addValueChangeListener(event ->{
+//            this.complianceLogFilter.setApiNameFilter(event.getValue());
+//            cancel.setEnabled(true);
+//        });
 
 //        serviceName.setPlaceholder(getTranslation("ComplianceLog.serviceName"));
 //        serviceName.setRequiredIndicatorVisible(true);
@@ -173,15 +173,6 @@ public class ComplianceLogSearchForm extends FormLayout {
             cancel.setEnabled(true);
         });
 
-        illicoRequestTransactionCodesComboBox.setPageSize(this.PageSize);
-        illicoRequestTransactionCodesComboBox.setDataProvider(getIllicoRequestTransactionTypeDataProvider());
-        illicoRequestTransactionCodesComboBox.setItemLabelGenerator(illicoRequestTransactionCodes -> illicoRequestTransactionCodes.getTranCode() != null ? illicoRequestTransactionCodes.getTranCode().getApiName() : illicoRequestTransactionCodes.getDescription());
-        illicoRequestTransactionCodesComboBox.setClearButtonVisible(true);
-        illicoRequestTransactionCodesComboBox.setPlaceholder(getTranslation("ComplianceLog.illicoTransactionType"));
-        illicoRequestTransactionCodesComboBox.addValueChangeListener(event ->{
-            this.complianceLogFilter.setIllicoRequestTransactionCodes(event.getValue());
-            cancel.setEnabled(true);
-        });
 
         this.isFinancialComboBox.setDataProvider(DataProvider.ofCollection(EnumCaptions.YesNoBooleanEnum.listOfValues()));
         this.isFinancialComboBox.setItemLabelGenerator(isFinancial -> getTranslation(isFinancial.getName()));
@@ -380,8 +371,8 @@ public class ComplianceLogSearchForm extends FormLayout {
         this.complianceLogFilter.binder.forField(mobileNumber)
                 .bind(ComplianceLogFilter::getMobileNumberFilter, ComplianceLogFilter::setMobileNumberFilter);
 
-        this.complianceLogFilter.binder.forField(apiName)
-                .bind(ComplianceLogFilter::getApiNameFilter, ComplianceLogFilter::setApiNameFilter);
+//        this.complianceLogFilter.binder.forField(apiName)
+//                .bind(ComplianceLogFilter::getApiNameFilter, ComplianceLogFilter::setApiNameFilter);
 
 //        this.complianceLogFilter.binder.forField(serviceName)
 //                .bind(ComplianceLogFilter::getServiceNameFilter, ComplianceLogFilter::setServiceNameFilter);
@@ -392,8 +383,8 @@ public class ComplianceLogSearchForm extends FormLayout {
         this.complianceLogFilter.binder.forField(consumerNumber)
                 .bind(ComplianceLogFilter::getConsumerNumberFilter, ComplianceLogFilter::setConsumerNumberFilter);
 
-        this.complianceLogFilter.binder.forField(illicoRequestTransactionCodesComboBox)
-                .bind(ComplianceLogFilter::getIllicoRequestTransactionCodes, ComplianceLogFilter::setIllicoRequestTransactionCodes);
+//        this.complianceLogFilter.binder.forField(illicoRequestTransactionCodesComboBox)
+//                .bind(ComplianceLogFilter::getIllicoRequestTransactionCodes, ComplianceLogFilter::setIllicoRequestTransactionCodes);
 
         this.complianceLogFilter.binder.forField(tranDateFrom).withValidator(
                 TranDateFrom ->(TranDateFrom == null && tranDateTo.getValue() == null)
@@ -438,11 +429,11 @@ public class ComplianceLogSearchForm extends FormLayout {
         this.add(accountNumber, 1);
         this.add(mobileNumber, 1);
 //        this.add(fileRefNumber, 1);
-        this.add(apiName, 1);
+//        this.add(apiName, 1);
 //        this.add(serviceName, 1);
         this.add(destinationMobile, 1);
         this.add(consumerNumber,1);
-        this.add(illicoRequestTransactionCodesComboBox,1);
+  //      this.add(illicoRequestTransactionCodesComboBox,1);
         this.add(isFinancialComboBox,1);
         this.add(currencyEnumComboBox,1);
         this.add(channelUIComboBox,1);
@@ -471,8 +462,10 @@ public class ComplianceLogSearchForm extends FormLayout {
                         respCode.isEmpty() && stan.isEmpty() &&
                         cnic.isEmpty() && transactionTypeComboBox.isEmpty() && cardNumber.isEmpty() &&
                         accountNumber.isEmpty() && mobileNumber.isEmpty() &&
-                        apiName.isEmpty() && destinationMobile.isEmpty() &&
-                        consumerNumber.isEmpty() && illicoRequestTransactionCodesComboBox.isEmpty() &&
+//                        apiName.isEmpty() &&
+                        destinationMobile.isEmpty() &&
+                        consumerNumber.isEmpty() &&
+                       // illicoRequestTransactionCodesComboBox.isEmpty() &&
                         isFinancialComboBox.isEmpty() && currencyEnumComboBox.isEmpty() &&
                         channelUIComboBox.isEmpty() && billerConfigurationComboBox.isEmpty())
                 {
@@ -484,8 +477,11 @@ public class ComplianceLogSearchForm extends FormLayout {
                     Logger.info("The ComplianceLogSearchForm page started and search via  FromDate: "  +tranDateFrom.getValue()+ " FromTime: "+tranTimeFrom.getValue()+ " ToDate: "+tranDateTo.getValue()+ " ToTime: "+tranTimeTo.getValue()+
                             " Reference Number: " + textGenerator(rrn.getValue())+ " Original Txn Ref: " + textGenerator(origDataElement.getValue())+ " Response Code: " +respCode.getValue()+ " STAN: " +textGenerator(stan.getValue())+
                             " CNIC: "+textGenerator(cnic.getValue())+ " TransactionType: " +transactionTypeComboBox.getValue()+ " Card Number: "+textGenerator(cardNumber.getValue())+ " Account Number: " + textGenerator(accountNumber.getValue())+
-                            " Mobile Number: " + textGenerator(mobileNumber.getValue())+ " Transaction Type: " +textGenerator(apiName.getValue())+ " Destination Mobile Number: " + textGenerator(destinationMobile.getValue())+
-                            " Consumer Number: "+textGenerator(consumerNumber.getValue())+ " illico Transaction Type: " + illicoRequestTransactionCodesComboBox.getValue()+
+                            " Mobile Number: " + textGenerator(mobileNumber.getValue())+
+//                            " Transaction Type: " +textGenerator(apiName.getValue())+
+                            " Destination Mobile Number: " + textGenerator(destinationMobile.getValue())+
+                            " Consumer Number: "+textGenerator(consumerNumber.getValue())+
+                           // " illico Transaction Type: " + illicoRequestTransactionCodesComboBox.getValue()+
                             " Is Financial: " +isFinancialComboBox.getValue()+ " Transaction Currency: " + currencyEnumComboBox.getValue()+ " Channel: " + channelUIComboBox.getValue()+
                             " Biller: "+ billerConfigurationComboBox.getValue() + "\n");
 
@@ -675,6 +671,11 @@ public class ComplianceLogSearchForm extends FormLayout {
         return (text != null && !text.equals("") )? text : "null";
     }
 
+    /// /Added by Samreen Koondhar on 04/11/2025
+    public String getrrnValue() {
+        return rrn.getValue();
 
+    }
+/// end//
 
 }

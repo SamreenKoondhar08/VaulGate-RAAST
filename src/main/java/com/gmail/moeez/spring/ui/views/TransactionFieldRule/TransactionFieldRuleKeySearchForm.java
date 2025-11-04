@@ -67,6 +67,7 @@ public class TransactionFieldRuleKeySearchForm extends FormLayout {
         channelUIComboBox.setPlaceholder(getTranslation("FRM.TransactionFieldRule.Key.channel"));
         channelUIComboBox.setRequiredIndicatorVisible(true);
         channelUIComboBox.setDataProvider(getChannelUIList());
+        channelUIComboBox.setItemLabelGenerator(ChannelUI::getChannelName);
         channelUIComboBox.addValueChangeListener(event ->{
             this.filter.setChannelUI(event.getValue());
         });
@@ -74,6 +75,7 @@ public class TransactionFieldRuleKeySearchForm extends FormLayout {
         transactionCodeComboBox.setPlaceholder(getTranslation("FRM.TransactionFieldRule.Key.txnCodeName"));
         transactionCodeComboBox.setRequiredIndicatorVisible(true);
         transactionCodeComboBox.setDataProvider(getTransactionCodeList());
+        transactionCodeComboBox.setItemLabelGenerator(TransactionCode::getTransactionName);
         transactionCodeComboBox.addValueChangeListener(event ->{
             this.filter.setTransactionCode(event.getValue());
         });

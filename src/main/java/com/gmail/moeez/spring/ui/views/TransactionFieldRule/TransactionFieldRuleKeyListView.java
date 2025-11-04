@@ -177,17 +177,19 @@ private AppBar initAppBar() {
 
     private void showAddRecord() {
         secLog(UserAction.CREATE_FORM, null);
-//        Make detail drawer object
-//        detailsDrawer.setContent(new TransactionFieldRuleKeyAddForm(new TxnBlockKey(), this.fraudConfigurationImplementation, this.detailsDrawer, this.mzGrid.getDataProvider()));
+
         detailsDrawer.setContent(new TransactionFieldRuleKeyAddForm(new TxnBlockKey(), this.fraudConfigurationImplementation, this.detailsDrawer, this.transactionFieldRuleKeySearchForm.getMzGrid().getDataProvider()));
-        this.details.setVisible(false);
-        this.delete.setVisible(false);
-        this.enableDisable.setVisible(false);
-        this.AddRecord.setVisible(true);
+
         this.AddRecord.setLabel(getTranslation("FRM.TransactionFieldRule.Key.addRule"));
 
-        detailsDrawer.setSizeFull();
-//        detailsDrawer.setWidth("500px");
+        // *** YAHAN UPDATE KAREIN ***
+        // Full width aur full height set karein
+        detailsDrawer.setWidth("100%");
+        detailsDrawer.setHeight("100%");
+
+        // Agar aap 'full-width-drawer' class use kar rahe hain, to CSS mein isko 100% width aur height bhi dein.
+        // detailsDrawer.addClassName("full-width-drawer");
+
         detailsDrawerHeader.setTitle(getTranslation("main.Fraud.RealTimeFraudConfiguration.TransactionFieldRule"));
 
         detailsDrawer.show();
@@ -300,9 +302,16 @@ private AppBar initAppBar() {
 
 
         detailsDrawerHeader = new DetailsDrawerHeader(getTranslation("main.Fraud.RealTimeFraudConfiguration.TransactionTypeRuleConfiguration"), this.tabs);
+
+        // *** YAHAN FIX KIYA GAYA HAI ***
         detailsDrawerHeader.addCloseListener(buttonClickEvent -> {
             detailsDrawer.hide();
+
+            // Full screen size ko default size par wapas set karna
+            detailsDrawer.setWidth(detailsDrawerWidth);
+            detailsDrawer.setHeight(null); // Height ko wapas 'auto' ya default par set karna
         } );
+
 
         detailsDrawer.setHeader(detailsDrawerHeader);
         detailsDrawer.setFlexWrap(FlexWrap.WRAP);

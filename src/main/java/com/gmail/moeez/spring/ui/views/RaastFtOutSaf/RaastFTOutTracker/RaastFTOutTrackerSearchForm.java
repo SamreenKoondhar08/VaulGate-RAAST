@@ -97,6 +97,7 @@ public class RaastFTOutTrackerSearchForm extends FormLayout {
 
         save = UIUtils.createPrimaryButton(getTranslation("main.Search"));
         save.addClassName("custom-primary-button");
+
         cancel = UIUtils.createPrimaryButton(getTranslation("main.Reset"));
         cancel.addClassName("custom-secondary-button");
         cancel.setEnabled(false);

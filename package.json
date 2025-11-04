@@ -16,5 +16,5 @@
     "raw-loader": "3.0.0",
     "compression-webpack-plugin": "3.0.0"
   },
-  "vaadinAppPackageHash": "6e77ae8f9d5b4b3b204fc6fbef9cc77bc0889a7a6f0deeeb44f9a9b9129ca432"
+  "vaadinAppPackageHash": "489655930a64921fcb43f3eb998fe3aad839db345679b025ca6a50ac383575bc"
 }

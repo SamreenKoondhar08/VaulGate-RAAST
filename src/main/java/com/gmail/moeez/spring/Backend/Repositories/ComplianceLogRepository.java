@@ -224,4 +224,57 @@ public interface ComplianceLogRepository extends JpaRepository<ComplianceLog, Lo
 
     ///////////////////////////////////////////////////////////////////
 
+
+// ---  BULK DOWNLOAD METHOD  Added by Samreen Koondhar on 04/11/2025----- --
+    @Query("select complianceLog from ComplianceLog complianceLog "
+            + " WHERE" +
+            " (:rrn is null or complianceLog.rrn = :rrn)" +
+            " and (:origDataElement is null or complianceLog.origDataElement = :origDataElement)"
+            + "and (:respCode is null or complianceLog.respCode = :respCode)"
+            + "and (:stan is null or complianceLog.stan = :stan)"
+            + "and (:cnic is null or complianceLog.cnic = :cnic)"
+            + "and (:transactionType is null or lower(complianceLog.apiName) like concat('%',lower(:transactionType),'%'))"
+            + "and (:cardNumber is null or complianceLog.cardNumber = :cardNumber)"
+            + "and (:accountNumber is null or complianceLog.accountNumber = :accountNumber)"
+            + "and (:mobileNumber is null or complianceLog.mobileNumber = :mobileNumber)"
+            + "and (:apiName is null or lower(complianceLog.apiName) like lower(:apiName))"
+            + "and (:serviceName is null or lower(complianceLog.serviceName) like lower(:serviceName))"
+            + "and (:destinationMobile is null or complianceLog.destMobileNumber = :destinationMobile)"
+            + "and (:fileRefNumber is null or complianceLog.refNum = :fileRefNumber)"
+            + "and (:illicoTransactionCodes is null or lower(complianceLog.apiName) like concat('%',lower(:illicoTransactionCodes),'%'))"
+
+            + " and (:isFinancial is null or complianceLog.serviceName in (select transactionCode.serviceName from TransactionCode transactionCode where transactionCode.isFinancial = :isFinancial))"
+            + "and (:tranCurrency is null or complianceLog.tranCurrency = :tranCurrency)"
+            + "and (:channel is null or complianceLog.channel = :channel)"
+            + "and (:biller is null or lower(complianceLog.billerName) like lower(:biller))"
+            + "and (:consumerNumber is null or complianceLog.consumerNum = :consumerNumber)"
+            + "and ((:transactionDateFrom is null or :transactionDateTo is null) or "
+            + "complianceLog.tranDateTime between :transactionDateFrom and :transactionDateTo)" +
+            "order by complianceLog.id desc "
+    )
+    List<ComplianceLog> findAllForDownload(@Param("rrn") String rrn,
+                                           @Param("origDataElement") String origDataElement,
+                                           @Param("respCode") SwitchRespCodes respCode,
+                                           @Param("stan") String stan,
+                                           @Param("cnic") String cnic,
+                                           @Param("transactionType") String transactionType,
+                                           @Param("cardNumber") String cardNumber,
+                                           @Param("accountNumber") String accountNumber,
+                                           @Param("mobileNumber") String mobileNumber,
+                                           @Param("fileRefNumber") String fileRefNumber,
+                                           @Param("apiName") String apiName,
+                                           @Param("serviceName") String serviceName,
+                                           @Param("destinationMobile") String destinationMobile,
+                                           @Param("illicoTransactionCodes") String illicoTransactionCodes,
+                                           @Param("isFinancial") Boolean isFinancialFlag,
+                                           @Param("tranCurrency") String tranCurrency,
+                                           @Param("channel") ChannelUI channel,
+                                           @Param("biller")  String biller,
+                                           @Param("consumerNumber")  String consumerNumber,
+                                           @Param("transactionDateFrom") String transactionDateFrom,
+                                           @Param("transactionDateTo") String transactionDateTo
+
+    );
+// end ------------------------------------------------------------------
+
 }

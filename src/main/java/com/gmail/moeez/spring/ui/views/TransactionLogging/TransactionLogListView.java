@@ -65,6 +65,17 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 //import org.vaadin.klaudeta.PaginatedGrid;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.util.function.Supplier;
+
 
 @Route(value="transactionlog", layout = MainLayout.class)
 public class TransactionLogListView extends SplitViewFrame implements BeforeEnterObserver, KeyNotifier {
@@ -190,14 +201,121 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
         return content;
     }
 
+
     private Component createMZGrid(){
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
+
+        String originalFileName = getTranslation("main.TransactionLog");
+
+        String cleanedFileName = originalFileName.replaceAll("[^a-zA-Z0-9\\.]", "_");
+
+        cleanedFileName = cleanedFileName.replaceAll("_{2,}", "_")
+                .replaceAll("^_|_$", "");
+
+        if (cleanedFileName.isEmpty()) {
+            cleanedFileName = "TransactionLog";
+        }
+
+        this.mzGrid.setExcelFileName(cleanedFileName);
+
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
-            makeExcelFile();
-            this.mzGrid.DownloadExcelFileButton.setEnabled(true);
+            Logger.info("Making Excel File for CURRENT PAGE Download \n");
+            this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+
+            Logger.info("Making Excel File for ALL Data Download \n");
+
+            try {
+
+                String rrn = this.transactionLoggingSearchForm.getRrnValue(); // Example getter, aap apne form ke mutabiq badlein
+                List<TransactionLog> allData = this.transactionLogImplementation.findAllTransactionLogForDownload(
+                        rrn, /* rrn value */
+                        null, /* origDataElement */
+                        null, /* respCode */
+                        null, /* stan */
+                        null, /* cnic */
+                        null, /* transactionType */
+                        null, /* cardNumber */
+                        null, /* accountNumber */
+                        null, /* mobileNumber */
+                        null, /* fileRefNumber */
+                        null, /* apiName */
+                        null, /* serviceName */
+                        null, /* destinationMobile */
+                        null, /* illicoTransactionCodes */
+                        null, /* isFinancialFlag */
+                        null, /* tranCurrency */
+                        null, /* channel */
+                        null, /* biller */
+                        null, /* consumerNumber */
+                        null, /* transactionDateFrom */
+                        null /* transactionDateTo */
+                );
+
+                if (allData.isEmpty()) {
+                    Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                    return;
+                }
+                Supplier<InputStream> excelGenerator = () -> {
+                    try {
+                        ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                        Workbook workbook = new XSSFWorkbook();
+                        Sheet sheet = workbook.createSheet("TransactionLogs");
+                        Class<?> clazz = allData.get(0).getClass();
+                        Field[] fields = clazz.getDeclaredFields();
+                        Row headerRow = sheet.createRow(0);
+                        for (int i = 0; i < fields.length; i++) {
+                            headerRow.createCell(i).setCellValue(fields[i].getName());
+                        }
+
+                        // Data Rows (Dynamic)
+                        int rowNum = 1;
+                        for (TransactionLog item : allData) {
+                            Row row = sheet.createRow(rowNum++);
+                            for (int i = 0; i < fields.length; i++) {
+                                Field field = fields[i];
+                                field.setAccessible(true);
+
+                                Object value = field.get(item);
+
+                                if (value != null) {
+                                    row.createCell(i).setCellValue(value.toString());
+                                } else {
+                                    row.createCell(i).setCellValue("");
+                                }
+                            }
+                        }
+
+                        workbook.write(excelStream);
+                        workbook.close();
+                        return new ByteArrayInputStream(excelStream.toByteArray());
+
+                    } catch (Exception e) {
+                        Logger.error("Error during Dynamic Excel Generation: " + e.getLocalizedMessage());
+                        e.printStackTrace();
+                        return new ByteArrayInputStream(new byte[0]);
+                    }
+                };
+
+                this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
+            } catch (Exception e) {
+                Logger.error("Download All button click error: " + e.getLocalizedMessage());
+                Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+            }
+        });
+
+        Component header = this.mzGrid.getTableHeader();
+
+        if (header instanceof FlexBoxLayout) {
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
         return this.mzGrid;
     }
 
@@ -296,6 +414,8 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
                 .setTextAlign(ColumnTextAlign.END);
         apiName.setKey("apiName").setResizable(true);
         apiName.setSortProperty("apiName");
+
+
 
         Header billerHeader = new Header();
         billerHeader.addClassName("form-header");
@@ -1228,6 +1348,234 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
 
         // ------------------- End of Added New Columns -------------------
 
+        // --- Start of New Added Columns for Grid/List View  //Samreen Koondhar on 03/11/2025---
+
+// IS_ALIAS_REGISTERED
+        Header isAliasRegisteredHeader = new Header();
+        isAliasRegisteredHeader.addClassName("form-header");
+        isAliasRegisteredHeader.setText(getTranslation("TransactionLog.isAliasRegistered")); // Translation key change karein
+        Grid.Column isAliasRegistered = grid.addColumn(transactionLog -> transactionLog.getIsAliasRegistered() != null ? transactionLog.getIsAliasRegistered() : "NA")
+                .setAutoWidth(true)
+                .setHeader(isAliasRegisteredHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        isAliasRegistered.setKey("isAliasRegistered");
+        isAliasRegistered.setSortProperty("isAliasRegistered");
+        isAliasRegistered.setSortable(true).setResizable(true);
+
+
+// IS_ALIAS_DEFAULT
+        Header isAliasDefaultHeader = new Header();
+        isAliasDefaultHeader.addClassName("form-header");
+        isAliasDefaultHeader.setText(getTranslation("TransactionLog.isAliasDefault")); // Translation key change karein
+        Grid.Column isAliasDefault = grid.addColumn(transactionLog -> transactionLog.getIsAliasDefault() != null ? transactionLog.getIsAliasDefault() : "NA")
+                .setAutoWidth(true)
+                .setHeader(isAliasDefaultHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        isAliasDefault.setKey("isAliasDefault");
+        isAliasDefault.setSortProperty("isAliasDefault");
+        isAliasDefault.setSortable(true).setResizable(true);
+
+
+// BENEFICIARY_ID
+        Header beneficiaryIdHeader = new Header();
+        beneficiaryIdHeader.addClassName("form-header");
+        beneficiaryIdHeader.setText(getTranslation("TransactionLog.beneficiaryId"));
+        Grid.Column beneficiaryId = grid.addColumn(transactionLog -> transactionLog.getBeneficiaryId() != null ? transactionLog.getBeneficiaryId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(beneficiaryIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        beneficiaryId.setKey("beneficiaryId");
+        beneficiaryId.setSortProperty("beneficiaryId");
+        beneficiaryId.setSortable(true).setResizable(true);
+
+
+// BENE_BANK_CODE
+        Header beneBankCodeHeader = new Header();
+        beneBankCodeHeader.addClassName("form-header");
+        beneBankCodeHeader.setText(getTranslation("TransactionLog.beneBankCode"));
+        Grid.Column beneBankCode = grid.addColumn(transactionLog -> transactionLog.getBeneBankCode() != null ? transactionLog.getBeneBankCode() : "NA")
+                .setAutoWidth(true)
+                .setHeader(beneBankCodeHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        beneBankCode.setKey("beneBankCode");
+        beneBankCode.setSortProperty("beneBankCode");
+        beneBankCode.setSortable(true).setResizable(true);
+
+
+// BENE_ACCT_TITLE
+        Header beneAcctTitleHeader = new Header();
+        beneAcctTitleHeader.addClassName("form-header");
+        beneAcctTitleHeader.setText(getTranslation("TransactionLog.beneAcctTitle"));
+        Grid.Column beneAcctTitle = grid.addColumn(transactionLog -> transactionLog.getBeneAcctTitle() != null ? transactionLog.getBeneAcctTitle() : "NA")
+                .setAutoWidth(true)
+                .setHeader(beneAcctTitleHeader)
+                .setFlexGrow(1)
+                .setTextAlign(ColumnTextAlign.START);
+        beneAcctTitle.setKey("beneAcctTitle");
+        beneAcctTitle.setSortProperty("beneAcctTitle");
+        beneAcctTitle.setSortable(true).setResizable(true);
+
+
+// IS_BENEFICIARY_ALIAS
+        Header isBeneficiaryAliasHeader = new Header();
+        isBeneficiaryAliasHeader.addClassName("form-header");
+        isBeneficiaryAliasHeader.setText(getTranslation("TransactionLog.isBeneficiaryAlias"));
+        Grid.Column isBeneficiaryAlias = grid.addColumn(transactionLog -> transactionLog.getIsBeneficiaryAlias() != null ? transactionLog.getIsBeneficiaryAlias() : "NA")
+                .setAutoWidth(true)
+                .setHeader(isBeneficiaryAliasHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        isBeneficiaryAlias.setKey("isBeneficiaryAlias");
+        isBeneficiaryAlias.setSortProperty("isBeneficiaryAlias");
+        isBeneficiaryAlias.setSortable(true).setResizable(true);
+
+
+// PAYMENT_PURPOSE
+        Header paymentPurposeHeader = new Header();
+        paymentPurposeHeader.addClassName("form-header");
+        paymentPurposeHeader.setText(getTranslation("TransactionLog.paymentPurpose"));
+        Grid.Column paymentPurpose = grid.addColumn(transactionLog -> transactionLog.getPaymentPurpose() != null ? transactionLog.getPaymentPurpose() : "NA")
+                .setAutoWidth(true)
+                .setHeader(paymentPurposeHeader)
+                .setFlexGrow(1)
+                .setTextAlign(ColumnTextAlign.START);
+        paymentPurpose.setKey("paymentPurpose");
+        paymentPurpose.setSortProperty("paymentPurpose");
+        paymentPurpose.setSortable(true).setResizable(true);
+
+
+// CHANNEL_ID
+        Header channelIdHeader = new Header();
+        channelIdHeader.addClassName("form-header");
+        channelIdHeader.setText(getTranslation("TransactionLog.channelId"));
+        Grid.Column channelId = grid.addColumn(transactionLog -> transactionLog.getChannelId() != null ? transactionLog.getChannelId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(channelIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        channelId.setKey("channelId");
+        channelId.setSortProperty("channelId");
+        channelId.setSortable(true).setResizable(true);
+
+
+// IS_REVERSAL_INITIATED
+        Header isReversalInitiatedHeader = new Header();
+        isReversalInitiatedHeader.addClassName("form-header");
+        isReversalInitiatedHeader.setText(getTranslation("TransactionLog.isReversalInitiated"));
+        Grid.Column isReversalInitiated = grid.addColumn(transactionLog -> transactionLog.getIsReversalInitiated() != null ? transactionLog.getIsReversalInitiated() : "NA")
+                .setAutoWidth(true)
+                .setHeader(isReversalInitiatedHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        isReversalInitiated.setKey("isReversalInitiated");
+        isReversalInitiated.setSortProperty("isReversalInitiated");
+        isReversalInitiated.setSortable(true).setResizable(true);
+
+
+// IS_REVERSAL_SUCCESS
+        Header isReversalSuccessHeader = new Header();
+        isReversalSuccessHeader.addClassName("form-header");
+        isReversalSuccessHeader.setText(getTranslation("TransactionLog.isReversalSuccess"));
+        Grid.Column isReversalSuccess = grid.addColumn(transactionLog -> transactionLog.getIsReversalSuccess() != null ? transactionLog.getIsReversalSuccess() : "NA")
+                .setAutoWidth(true)
+                .setHeader(isReversalSuccessHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        isReversalSuccess.setKey("isReversalSuccess");
+        isReversalSuccess.setSortProperty("isReversalSuccess");
+        isReversalSuccess.setSortable(true).setResizable(true);
+
+
+// REVERSAL_REASON
+        Header reversalReasonHeader = new Header();
+        reversalReasonHeader.addClassName("form-header");
+        reversalReasonHeader.setText(getTranslation("TransactionLog.reversalReason"));
+        Grid.Column reversalReason = grid.addColumn(transactionLog -> transactionLog.getReversalReason() != null ? transactionLog.getReversalReason() : "NA")
+                .setAutoWidth(true)
+                .setHeader(reversalReasonHeader)
+                .setFlexGrow(1)
+                .setTextAlign(ColumnTextAlign.START);
+        reversalReason.setKey("reversalReason");
+        reversalReason.setSortProperty("reversalReason");
+        reversalReason.setSortable(true).setResizable(true);
+
+
+// IS_MERCHANT_TXN
+        Header isMerchantTxnHeader = new Header();
+        isMerchantTxnHeader.addClassName("form-header");
+        isMerchantTxnHeader.setText(getTranslation("TransactionLog.isMerchantTxn"));
+        Grid.Column isMerchantTxn = grid.addColumn(transactionLog -> transactionLog.getIsMerchantTxn() != null ? transactionLog.getIsMerchantTxn() : "NA")
+                .setAutoWidth(true)
+                .setHeader(isMerchantTxnHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        isMerchantTxn.setKey("isMerchantTxn");
+        isMerchantTxn.setSortProperty("isMerchantTxn");
+        isMerchantTxn.setSortable(true).setResizable(true);
+
+
+// RULE_ID
+        Header ruleIdHeader = new Header();
+        ruleIdHeader.addClassName("form-header");
+        ruleIdHeader.setText(getTranslation("TransactionLog.ruleId"));
+// RULE_ID NUMBER type hai, isliye isko END align kiya hai
+        Grid.Column ruleId = grid.addColumn(transactionLog -> transactionLog.getRuleId() != null ? transactionLog.getRuleId().toString() : "NA")
+                .setAutoWidth(true)
+                .setHeader(ruleIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        ruleId.setKey("ruleId");
+        ruleId.setSortProperty("ruleId");
+        ruleId.setSortable(true).setResizable(true);
+
+
+// BENE_BANK_ACCT_NO
+        Header beneBankAcctNoHeader = new Header();
+        beneBankAcctNoHeader.addClassName("form-header");
+        beneBankAcctNoHeader.setText(getTranslation("TransactionLog.beneBankAcctNo"));
+        Grid.Column beneBankAcctNo = grid.addColumn(transactionLog -> transactionLog.getBeneBankAcctNo() != null ? transactionLog.getBeneBankAcctNo() : "NA")
+                .setAutoWidth(true)
+                .setHeader(beneBankAcctNoHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        beneBankAcctNo.setKey("beneBankAcctNo");
+        beneBankAcctNo.setSortProperty("beneBankAcctNo");
+        beneBankAcctNo.setSortable(true).setResizable(true);
+
+
+// PURPOSE_OF_TXN
+        Header purposeOfTxnHeader = new Header();
+        purposeOfTxnHeader.addClassName("form-header");
+        purposeOfTxnHeader.setText(getTranslation("TransactionLog.purposeOfTxn"));
+        Grid.Column purposeOfTxn = grid.addColumn(transactionLog -> transactionLog.getPurposeOfTxn() != null ? transactionLog.getPurposeOfTxn() : "NA")
+                .setAutoWidth(true)
+                .setHeader(purposeOfTxnHeader)
+                .setFlexGrow(1)
+                .setTextAlign(ColumnTextAlign.START);
+        purposeOfTxn.setKey("purposeOfTxn");
+        purposeOfTxn.setSortProperty("purposeOfTxn");
+        purposeOfTxn.setSortable(true).setResizable(true);
+
+
+// MAP_ID
+        Header mapIdHeader = new Header();
+        mapIdHeader.addClassName("form-header");
+        mapIdHeader.setText(getTranslation("TransactionLog.mapId"));
+        Grid.Column mapId = grid.addColumn(transactionLog -> transactionLog.getMapId() != null ? transactionLog.getMapId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(mapIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        mapId.setKey("mapId");
+        mapId.setSortProperty("mapId");
+        mapId.setSortable(true).setResizable(true);
+
+
+// ------------------- End of New Added Columns//Samreen -------------------
         return grid;
     }
 
@@ -1319,8 +1667,30 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
                     getTranslation("TransactionLog.raastReconTotalCreditNetEntries"),
                     getTranslation("TransactionLog.raastReconTotalCreditNetAmount"),
                     getTranslation("TransactionLog.raastReconTotalDebitNetEntries"),
-                    getTranslation("TransactionLog.raastReconTotalDebitNetAmount")
+                    getTranslation("TransactionLog.raastReconTotalDebitNetAmount"),
                     //end
+
+
+                    // --- Added by Samrren Koondhar on 03/11/2025
+
+                    getTranslation("TransactionLog.isAliasRegistered"),
+                    getTranslation("TransactionLog.isAliasDefault"),
+                    getTranslation("TransactionLog.beneficiaryId"),
+                    getTranslation("TransactionLog.beneBankCode"),
+                    getTranslation("TransactionLog.beneAcctTitle"),
+                    getTranslation("TransactionLog.isBeneficiaryAlias"),
+                    getTranslation("TransactionLog.paymentPurpose"),
+                    getTranslation("TransactionLog.channelId"),
+                    getTranslation("TransactionLog.isReversalInitiated"),
+                    getTranslation("TransactionLog.isReversalSuccess"),
+                    getTranslation("TransactionLog.reversalReason"),
+                    getTranslation("TransactionLog.isMerchantTxn"),
+                    getTranslation("TransactionLog.ruleId"),
+                    getTranslation("TransactionLog.beneBankAcctNo"),
+                    getTranslation("TransactionLog.purposeOfTxn"),
+                    getTranslation("TransactionLog.mapId"),
+
+// --- End ---
             };
             int rowNum = 0;
             Font headerFont = workbook.createFont();
@@ -1423,6 +1793,25 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
                 row.createCell(index++).setCellValue(data.getRaastReconTotalCreditNetAmount() != null ? UIUtils.formatAmount(data.getRaastReconTotalCreditNetAmount()) : "NA");
                 row.createCell(index++).setCellValue(data.getRaastReconTotalDebitNetEntries() != null ? data.getRaastReconTotalDebitNetEntries() : "NA");
                 row.createCell(index++).setCellValue(data.getRaastReconTotalDebitNetAmount() != null ? UIUtils.formatAmount(data.getRaastReconTotalDebitNetAmount()) : "NA");
+
+// --- New Cell  ---
+                row.createCell(index++).setCellValue(data.getIsAliasRegistered() != null ? data.getIsAliasRegistered() : "NA");
+                row.createCell(index++).setCellValue(data.getIsAliasDefault() != null ? data.getIsAliasDefault() : "NA");
+                row.createCell(index++).setCellValue(data.getBeneficiaryId() != null ? data.getBeneficiaryId() : "NA");
+                row.createCell(index++).setCellValue(data.getBeneBankCode() != null ? data.getBeneBankCode() : "NA");
+                row.createCell(index++).setCellValue(data.getBeneAcctTitle() != null ? data.getBeneAcctTitle() : "NA");
+                row.createCell(index++).setCellValue(data.getIsBeneficiaryAlias() != null ? data.getIsBeneficiaryAlias() : "NA");
+                row.createCell(index++).setCellValue(data.getPaymentPurpose() != null ? data.getPaymentPurpose() : "NA");
+                row.createCell(index++).setCellValue(data.getChannelId() != null ? data.getChannelId() : "NA");
+                row.createCell(index++).setCellValue(data.getIsReversalInitiated() != null ? data.getIsReversalInitiated() : "NA");
+                row.createCell(index++).setCellValue(data.getIsReversalSuccess() != null ? data.getIsReversalSuccess() : "NA");
+                row.createCell(index++).setCellValue(data.getReversalReason() != null ? data.getReversalReason() : "NA");
+                row.createCell(index++).setCellValue(data.getIsMerchantTxn() != null ? data.getIsMerchantTxn() : "NA");
+                row.createCell(index++).setCellValue(data.getRuleId() != null ? data.getRuleId().toString() : "NA");
+                row.createCell(index++).setCellValue(data.getBeneBankAcctNo() != null ? data.getBeneBankAcctNo() : "NA");
+                row.createCell(index++).setCellValue(data.getPurposeOfTxn() != null ? data.getPurposeOfTxn() : "NA");
+                row.createCell(index++).setCellValue(data.getMapId() != null ? data.getMapId() : "NA");
+// --- End ---
 
             }
 

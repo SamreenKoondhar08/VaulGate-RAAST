@@ -1398,7 +1398,8 @@ public class MainLayout extends FlexBoxLayout
         makeRaastFtOutSafMenuThroughEnum(menu);
         makeRaastAccessTokenMenuThroughEnum(menu);
         makeFraudMenu(menu);
-
+        makeRaastRejectCodeMenuThroughEnum(menu);
+        makeRaastMessageLogMenuThroughEnum(menu);
 
         makeCustomerThroughEnum(menu);
         // Removed Device Bind from UI - Samreen Koondhar, 26-09-2025
@@ -2052,6 +2053,7 @@ private void makeRaastAccessTokenMenuThroughEnum(NaviMenu menu){
     RaastAccessTokenNaviItem.setVisible(setParentNaviItemVisibility(menu, RaastAccessTokenNaviItem));
 }
 
+
     public void makeFraudMenu(NaviMenu menu) {
 
         NaviItem FraudNaviItems = menu.addNaviItem(VaadinIcon.RANDOM, getTranslation("main.Fraud"), null);
@@ -2073,6 +2075,55 @@ private void makeRaastAccessTokenMenuThroughEnum(NaviMenu menu){
         FraudNaviItems.setVisible(setParentNaviItemVisibility(menu, FraudNaviItems));
     }
 
+
+
+    private void makeRaastRejectCodeMenuThroughEnum(NaviMenu menu){
+
+        EnumCaptions.ViewsEnum RaastRejectCodeListViewEnum = EnumCaptions.ViewsEnum.RaastRejectCodeListView;
+        NaviItem RaastRejectCodeListViewNaviItem = new NaviItem(RaastRejectCodeListViewEnum.getIcon(), getTranslation(RaastRejectCodeListViewEnum.getTitle()), RaastRejectCodeListViewEnum.getKey());
+        RaastRejectCodeListViewNaviItem.setVisible(false);
+
+        Icon icon = UIUtils.createTertiaryIcon(VaadinIcon.BAN);
+        icon.setColor("var(--default-secondary-color)");
+        NaviItem RaastRejectCodeNaviItem = new NaviItem(icon, getTranslation("main.RaastRejectCode"), null);
+
+        RaastRejectCodeNaviItem.addSubItem(RaastRejectCodeListViewNaviItem);
+
+        menu.add(RaastRejectCodeNaviItem);
+
+        addNaviItemInMenuIfUserHavePrivilege(menu, RaastRejectCodeListViewNaviItem, UserSessionUtility.checkUserHasPermission(RaastRejectCodeListViewEnum.getAccess()));
+
+        RaastRejectCodeNaviItem.setVisible(setParentNaviItemVisibility(menu, RaastRejectCodeNaviItem));
+    }
+
+    //   Raast Message Log Added by Samreen Koondhar on 28/10/2025
+    private void makeRaastMessageLogMenuThroughEnum(NaviMenu menu){
+
+        // Message Log List View (Child Item)
+        EnumCaptions.ViewsEnum RaastMessageLogListViewEnum = EnumCaptions.ViewsEnum.RaastMessageLogListView;
+        NaviItem RaastMessageLogListViewNaviItem = new NaviItem(RaastMessageLogListViewEnum.getIcon(), getTranslation(RaastMessageLogListViewEnum.getTitle()), RaastMessageLogListViewEnum.getKey());
+        RaastMessageLogListViewNaviItem.setVisible(false);
+
+        ///// Making Parent NaviItem /////
+
+        // FIX: Message Log ke liye ek alag icon use kiya gaya hai (e.g., VaadinIcon.NOTEBOOK)
+        Icon icon = UIUtils.createTertiaryIcon(VaadinIcon.NOTEBOOK);
+        icon.setColor("var(--default-secondary-color)");
+
+        NaviItem RaastMessageLogNaviItem = new NaviItem(icon, getTranslation("main.RaastMessageLog"), null);
+
+        // Child item ko parent mein add kiya
+        RaastMessageLogNaviItem.addSubItem(RaastMessageLogListViewNaviItem);
+
+        // Parent item ko menu mein add kiya
+        menu.add(RaastMessageLogNaviItem);
+
+        // Child item ki visibility check ki
+        addNaviItemInMenuIfUserHavePrivilege(menu, RaastMessageLogListViewNaviItem, UserSessionUtility.checkUserHasPermission(RaastMessageLogListViewEnum.getAccess()));
+
+        // Parent item ki final visibility set ki
+        RaastMessageLogNaviItem.setVisible(setParentNaviItemVisibility(menu, RaastMessageLogNaviItem));
+    }
 
     private void makeCustomerThroughEnum(NaviMenu menu){
 

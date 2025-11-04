@@ -15,6 +15,7 @@ import com.gmail.moeez.spring.ui.layout.size.Vertical;
 import com.gmail.moeez.spring.ui.util.css.FlexDirection;
 import com.gmail.moeez.spring.ui.views.Home;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -40,8 +41,18 @@ import com.vaadin.flow.spring.SpringVaadinSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.gmail.moeez.spring.ui.views.RaastFtOutSaf.RaastFtOutSafFilter;
 import com.vaadin.flow.data.renderer.TextRenderer;
-
-
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.util.function.Supplier;
+import java.util.Date;
+import java.lang.reflect.Field;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.util.List;
 /**
  * Created by Samreen Koondhar on 30/09/2025.
  */
@@ -123,10 +134,118 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
+
+        String originalFileName = getTranslation("main.RaastFtOutSaf");
+
+        String cleanedFileName = originalFileName.replaceAll("[^a-zA-Z0-9\\.]", "_");
+
+        cleanedFileName = cleanedFileName.replaceAll("_{2,}", "_")
+                .replaceAll("^_|_$", "");
+
+        if (cleanedFileName.isEmpty()) {
+            cleanedFileName = "RaastFtOutSaf";
+        }
+
+        this.mzGrid.setExcelFileName(cleanedFileName);
+
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
-            Logger.info("Making Excel File for Download \n");
+            Logger.info("Making Excel File for CURRENT PAGE Download \n");
             this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
+
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+
+            Logger.info("Making Excel File for ALL Data Download \n");
+
+            try {
+                Date logDateStart = null;
+                Date logDateEnd = null;
+
+                String isDeleted = null;
+                String respcode = null;
+                String retransmitSignal = null;
+                String isFirstAttempt = null;
+                String txnRefNum = this.raastFtOutSafSearchForm.gettxnRefNumValue();
+                String serviceName = null;
+                String isOnlyReversal = null;
+
+                List<RaastFtOutSaf> allData = this.raastFtOutSafImplementation.findAllRaastRecordsForDownload(
+                        logDateStart,
+                        logDateEnd,
+                        isDeleted,
+                        respcode,
+                        retransmitSignal,
+                        isFirstAttempt,
+                        txnRefNum,
+                        serviceName,
+                        isOnlyReversal
+                );
+
+                if (allData.isEmpty()) {
+                    Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                    return;
+                }
+
+                Supplier<InputStream> excelGenerator = () -> {
+                    try {
+                        ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                        Workbook workbook = new XSSFWorkbook();
+                        Sheet sheet = workbook.createSheet("RaastFtOutSafLogs");
+
+                        Class<?> clazz = allData.get(0).getClass();
+                        Field[] fields = clazz.getDeclaredFields();
+
+                        Row headerRow = sheet.createRow(0);
+                        for (int i = 0; i < fields.length; i++) {
+                            headerRow.createCell(i).setCellValue(fields[i].getName());
+                        }
+
+                        int rowNum = 1;
+                        for (RaastFtOutSaf item : allData) {
+                            Row row = sheet.createRow(rowNum++);
+                            for (int i = 0; i < fields.length; i++) {
+                                Field field = fields[i];
+                                field.setAccessible(true);
+
+                                Object value = field.get(item);
+
+                                if (value != null) {
+                                    row.createCell(i).setCellValue(value.toString());
+                                } else {
+                                    row.createCell(i).setCellValue("");
+                                }
+                            }
+                        }
+
+                        workbook.write(excelStream);
+                        workbook.close();
+                        return new ByteArrayInputStream(excelStream.toByteArray());
+
+                    } catch (Exception e) {
+                        Logger.error("Error during Dynamic Excel Generation for RaastFtOutSaf: " + e.getLocalizedMessage());
+                        e.printStackTrace();
+                        return new ByteArrayInputStream(new byte[0]);
+                    }
+                };
+
+                this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
+
+            } catch (Exception e) {
+                Logger.error("Download All button click error (RaastFtOutSaf): " + e.getLocalizedMessage());
+                Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+            }
+        });
+
+        Component header = this.mzGrid.getTableHeader();
+
+        if (header instanceof FlexBoxLayout) {
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
+
         return this.mzGrid;
     }
 
@@ -134,22 +253,46 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
         this.grid = new PaginatedGrid<>();
         this.grid.setSelectionMode(Grid.SelectionMode.NONE);
 
-        Header txnHeader = new Header();
-        txnHeader.addClassName("form-header");
-        txnHeader.setText(getTranslation("RaastFtOutSaf.Transaction"));
-        Grid.Column txnColumn = this.grid.addColumn(raast -> {
-
-                    Object value = raast.getTransaction();
-
-                    if (value == null) {
-                        return naValue;
-                    }
-                    return value.toString();
-                })
+        // --- Txn Ref Num Column ---
+        Header txnRefNumHeader = new Header();
+        txnRefNumHeader.addClassName("form-header");
+        txnRefNumHeader.setText(getTranslation("RaastFtOutSaf.TxnRefNum"));
+        Grid.Column txnRefNumColumn = this.grid.addColumn(RaastFtOutSaf::getTxnRefNum)
                 .setAutoWidth(true)
-                .setHeader(txnHeader)
-                .setTextAlign(ColumnTextAlign.END);
-        txnColumn.setKey("transaction").setSortProperty("transaction").setSortable(true).setResizable(true);
+                .setHeader(txnRefNumHeader)
+                .setFlexGrow(1)
+                .setTextAlign(ColumnTextAlign.START);
+        txnRefNumColumn.setKey("txnRefNum").setSortProperty("txnRefNum").setSortable(true).setResizable(true);
+
+        // --- Service Name Column ---
+        Header serviceNameHeader = new Header();
+        serviceNameHeader.addClassName("form-header");
+        serviceNameHeader.setText(getTranslation("RaastFtOutSaf.ServiceName"));
+        Grid.Column serviceNameColumn = this.grid.addColumn(RaastFtOutSaf::getServiceName)
+                .setAutoWidth(true)
+                .setHeader(serviceNameHeader)
+                .setFlexGrow(1)
+                .setTextAlign(ColumnTextAlign.START);
+        serviceNameColumn.setKey("serviceName").setSortProperty("serviceName").setSortable(true).setResizable(true);
+
+
+//        Header txnHeader = new Header();
+//        txnHeader.addClassName("form-header");
+//        txnHeader.setText(getTranslation("RaastFtOutSaf.Transaction"));
+//        Grid.Column txnColumn = this.grid.addColumn(raast -> {
+//
+//                    Object value = raast.getTransaction();
+//
+//                    if (value == null) {
+//                        return naValue;
+//                    }
+//                    return value.toString();
+//                })
+//                .setAutoWidth(true)
+//                .setHeader(txnHeader)
+//                .setTextAlign(ColumnTextAlign.END);
+//        txnColumn.setKey("transaction").setSortProperty("transaction").setSortable(true).setResizable(true);
+
 
         // --- Counter Column ---
         Header counterHeader = new Header();
@@ -204,6 +347,60 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
         inquiryDocumentColumn.setKey("inquiryDocument").setSortable(false).setResizable(false);
 
 
+        // --- NEW: RETRANSMIT ACTION COLUMN ---
+        Header retransmitHeader = new Header();
+        retransmitHeader.addClassName("form-header");
+        retransmitHeader.setText(getTranslation("main.Action")); // Use a generic header
+
+        Grid.Column retransmitActionColumn = this.grid.addComponentColumn(raastRecord -> {
+
+                    // 1. CRITERIA CHECK: (is_only_reversal is null or is_only_reversal= '0') AND counter <= 0 AND (respcode is null or respcode != '200')
+                    boolean isReadyForRetransmit =
+                            (raastRecord.getIsOnlyReversal() == null || raastRecord.getIsOnlyReversal().equals("0"))
+                                    && (raastRecord.getCounter() != null && raastRecord.getCounter() <= 0)
+                                    && (raastRecord.getRespcode() == null || !raastRecord.getRespcode().equals("200"));
+
+                    if (isReadyForRetransmit) {
+                        // If the criteria matches, display the Retransmit Button
+                        Button retransmitButton = new Button(getTranslation("main.Retransmit"));
+                        retransmitButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
+                        retransmitButton.setIcon(VaadinIcon.REFRESH.create());
+
+                        retransmitButton.addClickListener(event -> {
+
+                            // Call the service on button click
+                            try {
+                                // 2. BACKEND SERVICE CALL
+                                raastFtOutSafImplementation.updateForRetransmit(raastRecord.getId());
+
+                                Notification.show(getTranslation("main.RetransmitSignalSet") + " (ID: " + raastRecord.getId() + ")", 3000, Notification.Position.BOTTOM_END);
+
+                                // 3. GRID ROW REFRESH
+                                // Force the Grid to re-render this row, so the button disappears
+                                this.grid.getDataProvider().refreshItem(raastRecord);
+
+                                secLog(UserAction.UPDATE, "Retransmit signal set for RAAST_FT_OUT_SAF ID: " + raastRecord.getId());
+
+                            } catch (Exception e) {
+                                Logger.error("Error setting retransmit signal for ID: " + raastRecord.getId() + "\n" + e.getLocalizedMessage());
+                                Notification.show(getTranslation("main.RetransmitFailed"), 5000, Notification.Position.BOTTOM_END);
+                            }
+                        });
+
+                        return retransmitButton;
+                    } else {
+                        // If the criteria does not match, do not display the button
+                        return new Span("-");
+                    }
+                })
+                .setWidth("150px") //
+                .setHeader(retransmitHeader)
+                // .setFlexGrow(0) // Remove kiya gaya
+                .setTextAlign(ColumnTextAlign.CENTER);
+
+        retransmitActionColumn.setKey("retransmitAction").setSortable(false).setResizable(false);
+// --- END: RETRANSMIT ACTION COLUMN ---
+
         // --- Is Deleted Column (TextRenderer Logic Applied for 'Yes'/'No') ---
         Header isDeletedHeader = new Header();
         isDeletedHeader.addClassName("form-header");
@@ -256,27 +453,7 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
 
         reTxnSignalColumn.setKey("retransmitSignal").setSortProperty("retransmitSignal").setSortable(true).setResizable(true);
 
-        // --- Txn Ref Num Column ---
-        Header txnRefNumHeader = new Header();
-        txnRefNumHeader.addClassName("form-header");
-        txnRefNumHeader.setText(getTranslation("RaastFtOutSaf.TxnRefNum"));
-        Grid.Column txnRefNumColumn = this.grid.addColumn(RaastFtOutSaf::getTxnRefNum)
-                .setAutoWidth(true)
-                .setHeader(txnRefNumHeader)
-                .setFlexGrow(1)
-                .setTextAlign(ColumnTextAlign.START);
-        txnRefNumColumn.setKey("txnRefNum").setSortProperty("txnRefNum").setSortable(true).setResizable(true);
 
-        // --- Service Name Column ---
-        Header serviceNameHeader = new Header();
-        serviceNameHeader.addClassName("form-header");
-        serviceNameHeader.setText(getTranslation("RaastFtOutSaf.ServiceName"));
-        Grid.Column serviceNameColumn = this.grid.addColumn(RaastFtOutSaf::getServiceName)
-                .setAutoWidth(true)
-                .setHeader(serviceNameHeader)
-                .setFlexGrow(1)
-                .setTextAlign(ColumnTextAlign.START);
-        serviceNameColumn.setKey("serviceName").setSortProperty("serviceName").setSortable(true).setResizable(true);
 
         Header isFirstAttemptHeader = new Header();
         isFirstAttemptHeader.addClassName("form-header");
@@ -307,6 +484,8 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
                 .setTextAlign(ColumnTextAlign.START);
         isOnlyReversalColumn.setKey("isOnlyReversal").setSortProperty("isOnlyReversal").setSortable(true).setResizable(true);
 
+
+
         return grid;
     }
 
@@ -328,7 +507,7 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
         textArea.getElement().getStyle().set("font-family", "monospace");
         textArea.getElement().getStyle().set("white-space", "pre-wrap");
 
-        Span header = new Span(getTranslation("Document Content (ID: ") + id + ")");
+        Span header = new Span(getTranslation("DocumentContentID") + id + ")");
         header.getStyle().set("font-weight", "bold");
 
         VerticalLayout dialogLayout = new VerticalLayout(header, textArea);
@@ -365,7 +544,7 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
         textArea.getElement().getStyle().set("font-family", "monospace");
         textArea.getElement().getStyle().set("white-space", "pre-wrap");
 
-        Span header = new Span(getTranslation("Inquiry Document Content (ID: ") + id + ")");
+        Span header = new Span(getTranslation("InquiryDocumentContentID") + id + ")");
         header.getStyle().set("font-weight", "bold");
 
         VerticalLayout dialogLayout = new VerticalLayout(header, textArea);

@@ -2,13 +2,17 @@ package com.gmail.moeez.spring.ui.views.RaastFtOutSaf;
 
 import com.vaadin.flow.data.binder.Binder;
 import java.util.Date;
+import java.util.Calendar;
+import java.util.TimeZone;
 
 /**
  * Created by Samreen Koondhar on 30/09/2025.
  */
+
 public class RaastFtOutSafFilter {
 
     private Date logDateStart;
+    private Date logDateEnd; // 💡
     private String isDeleted;
     private String respcode;
     private String retransmitSignal;
@@ -16,6 +20,9 @@ public class RaastFtOutSafFilter {
     private String txnRefNum;
     private String serviceName;
     private String isOnlyReversal;
+
+
+    private Boolean isRetransmitCandidate = false;
 
     public Binder<RaastFtOutSafFilter> binder = null;
 
@@ -26,13 +33,42 @@ public class RaastFtOutSafFilter {
     // --- Getters and Setters ---
 
     public Date getLogDateStart() {
-        return logDateStart;
+        if (logDateStart == null) {
+            return null;
+        }
+
+        Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        calendar.setTime(logDateStart);
+        calendar.set(Calendar.HOUR_OF_DAY, 0);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+        return calendar.getTime();
     }
 
     public void setLogDateStart(Date logDateStart) {
         this.logDateStart = logDateStart;
     }
 
+
+    public Date getLogDateEnd() {
+        if (logDateEnd == null) {
+            return null;
+        }
+
+        Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        calendar.setTime(logDateEnd);
+        calendar.set(Calendar.HOUR_OF_DAY, 23);
+        calendar.set(Calendar.MINUTE, 59);
+        calendar.set(Calendar.SECOND, 59);
+        calendar.set(Calendar.MILLISECOND, 999);
+
+        return calendar.getTime();
+    }
+
+    public void setLogDateEnd(Date logDateEnd) {
+        this.logDateEnd = logDateEnd;
+    }
 
     public String getIsDeleted() {
         return isDeleted;
@@ -90,6 +126,14 @@ public class RaastFtOutSafFilter {
         this.isOnlyReversal = isOnlyReversal;
     }
 
+    public Boolean getIsRetransmitCandidate() {
+        return isRetransmitCandidate;
+    }
+
+    public void setIsRetransmitCandidate(Boolean isRetransmitCandidate) {
+        this.isRetransmitCandidate = isRetransmitCandidate;
+    }
+
     public Binder<RaastFtOutSafFilter> getBinder() {
         return binder;
     }
@@ -102,6 +146,7 @@ public class RaastFtOutSafFilter {
     public String toString() {
         return "RaastFtOutSafFilter{" +
                 "logDateStart=" + logDateStart +
+                ", logDateEnd=" + logDateEnd +
                 ", isDeleted='" + isDeleted + '\'' +
                 ", respcode='" + respcode + '\'' +
                 ", retransmitSignal='" + retransmitSignal + '\'' +
@@ -109,6 +154,7 @@ public class RaastFtOutSafFilter {
                 ", txnRefNum='" + txnRefNum + '\'' +
                 ", serviceName='" + serviceName + '\'' +
                 ", isOnlyReversal='" + isOnlyReversal + '\'' +
+                ", isRetransmitCandidate=" + isRetransmitCandidate +
                 '}';
     }
 }

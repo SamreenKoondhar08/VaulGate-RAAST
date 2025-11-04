@@ -23,11 +23,14 @@ public class Application extends SpringBootServletInitializer  {
 
     public static void main(String[] args) {
 
+       // ******When we run it locally, we will use this code.
        Access.init();
      SpringApplication.run(Application.class, args);
 
-//        SpringApplication.run(Application.class, args);
 
+     //***** when we deploy it, we will use this one and comment out the above code.
+//        SpringApplication.run(Application.class, args);
+//
 //        SpringApplication app = new SpringApplication(Application.class);
 //
 //        // Set external config location (folder or specific file)

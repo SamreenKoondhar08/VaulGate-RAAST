@@ -24,6 +24,10 @@ public class BrandExpression extends Div {
 
 		logo = new Image(UIUtils.IMG_PATH + "logos/vs_logo.png", "");
 		logo = new Image(UIUtils.IMG_PATH + "logos/vs_logo.png", "");
+
+		logo.setWidth("110px");
+		logo.setHeight("40px");
+
 		logo.setAlt(text + " logo");
 		logo.setClassName(CLASS_NAME + "__logo");
 

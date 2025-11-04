@@ -65,6 +65,16 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 //import org.vaadin.klaudeta.PaginatedGrid;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.util.function.Supplier;
 
 @Route(value="compliancelog", layout = MainLayout.class)
 public class ComplianceLogListView extends SplitViewFrame implements BeforeEnterObserver, KeyNotifier {
@@ -181,8 +191,6 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
         Logger.info("The ComplianceLog Grid selected , Mobile Number: " + entity.getMobileNumber() + "\n");
     }
 
-    /// //
-
     private Component createSearchForm() {
         this.complianceLogSearchForm = new ComplianceLogSearchForm(this.complianceLogImplementation, this.switchRespCodesImplementation
                 , this.transactionCodeImplementation
@@ -193,16 +201,134 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
         return content;
     }
 
-    private Component createMZGrid() {
+
+    private Component createMZGrid(){
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
+
+        String originalFileName = getTranslation("main.ComplianceLog"); // File name updated
+        String cleanedFileName = originalFileName.replaceAll("[^a-zA-Z0-9\\.]", "_");
+
+        cleanedFileName = cleanedFileName.replaceAll("_{2,}", "_")
+                .replaceAll("^_|_$", "");
+
+        if (cleanedFileName.isEmpty()) {
+            cleanedFileName = "ComplianceLog";
+        }
+
+        this.mzGrid.setExcelFileName(cleanedFileName);
+
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
-            makeExcelFile();
-            this.mzGrid.DownloadExcelFileButton.setEnabled(true);
+            Logger.info("Making Excel File for CURRENT PAGE Download \n");
+            this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+
+            Logger.info("Making Excel File for ALL Data Download \n");
+
+            try {
+                String rrn = this.complianceLogSearchForm.getrrnValue();
+                // ... baaki saare 20+ filter values ko nikalen
+
+                // 2. Data Retrieval - Service method call hoga
+                List<ComplianceLog> allData = this.complianceLogImplementation.findAllComplianceLogForDownload(
+
+                        rrn,
+                        null,
+
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null
+                );
+
+                if (allData.isEmpty()) {
+                    Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                    return;
+                }
+
+                Supplier<InputStream> excelGenerator = () -> {
+                    try {
+                        ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                        Workbook workbook = new XSSFWorkbook();
+                        Sheet sheet = workbook.createSheet("ComplianceLogs"); // Sheet name updated
+
+                        // Reflection: Ab ComplianceLog class use hogi
+                        Class<?> clazz = allData.get(0).getClass();
+                        Field[] fields = clazz.getDeclaredFields();
+
+                        // Header Row (Dynamic)
+                        Row headerRow = sheet.createRow(0);
+                        for (int i = 0; i < fields.length; i++) {
+                            headerRow.createCell(i).setCellValue(fields[i].getName());
+                        }
+
+                        // Data Rows (Dynamic)
+                        int rowNum = 1;
+                        for (ComplianceLog item : allData) { // Loop ComplianceLog objects par chalega
+                            Row row = sheet.createRow(rowNum++);
+                            for (int i = 0; i < fields.length; i++) {
+                                Field field = fields[i];
+                                field.setAccessible(true);
+
+                                Object value = field.get(item);
+
+                                if (value != null) {
+                                    row.createCell(i).setCellValue(value.toString());
+                                } else {
+                                    row.createCell(i).setCellValue("");
+                                }
+                            }
+                        }
+
+                        workbook.write(excelStream);
+                        workbook.close();
+                        return new ByteArrayInputStream(excelStream.toByteArray());
+
+                    } catch (Exception e) {
+                        Logger.error("Error during Dynamic Excel Generation: " + e.getLocalizedMessage());
+                        e.printStackTrace();
+                        return new ByteArrayInputStream(new byte[0]);
+                    }
+                };
+
+                // 4. MZGrid call
+                this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
+
+            } catch (Exception e) {
+                Logger.error("Download All button click error: " + e.getLocalizedMessage());
+                Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+            }
+        });
+
+        Component header = this.mzGrid.getTableHeader();
+
+        if (header instanceof FlexBoxLayout) {
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
         return this.mzGrid;
     }
+
 
     private PaginatedGrid createGrid() {
         this.grid = new PaginatedGrid<>();
@@ -1177,6 +1303,233 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
         raastReconTotalDebitNetEntries.setKey("raastReconTotalDebitNetEntries");
         // ------------------- End of Added New Columns -------------------
 
+
+        // --- Start of New Added Columns for Grid/List View  //Samreen Koondhar on 03/11/2025---
+
+        // IS_ALIAS_REGISTERED
+        Header isAliasRegisteredHeader = new Header();
+        isAliasRegisteredHeader.addClassName("form-header");
+        isAliasRegisteredHeader.setText(getTranslation("ComplianceLog.isAliasRegistered"));
+        Grid.Column isAliasRegistered = grid.addColumn(complianceLog -> complianceLog.getIsAliasRegistered() != null ? complianceLog.getIsAliasRegistered() : "NA")
+                .setAutoWidth(true)
+                .setHeader(isAliasRegisteredHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        isAliasRegistered.setKey("isAliasRegistered");
+        isAliasRegistered.setSortProperty("isAliasRegistered");
+        isAliasRegistered.setSortable(true).setResizable(true);
+
+
+// IS_ALIAS_DEFAULT
+        Header isAliasDefaultHeader = new Header();
+        isAliasDefaultHeader.addClassName("form-header");
+        isAliasDefaultHeader.setText(getTranslation("ComplianceLog.isAliasDefault"));
+        Grid.Column isAliasDefault = grid.addColumn(complianceLog -> complianceLog.getIsAliasDefault() != null ? complianceLog.getIsAliasDefault() : "NA")
+                .setAutoWidth(true)
+                .setHeader(isAliasDefaultHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        isAliasDefault.setKey("isAliasDefault");
+        isAliasDefault.setSortProperty("isAliasDefault");
+        isAliasDefault.setSortable(true).setResizable(true);
+
+
+// BENEFICIARY_ID
+        Header beneficiaryIdHeader = new Header();
+        beneficiaryIdHeader.addClassName("form-header");
+        beneficiaryIdHeader.setText(getTranslation("ComplianceLog.beneficiaryId"));
+        Grid.Column beneficiaryId = grid.addColumn(complianceLog -> complianceLog.getBeneficiaryId() != null ? complianceLog.getBeneficiaryId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(beneficiaryIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        beneficiaryId.setKey("beneficiaryId");
+        beneficiaryId.setSortProperty("beneficiaryId");
+        beneficiaryId.setSortable(true).setResizable(true);
+
+
+// BENE_BANK_CODE
+        Header beneBankCodeHeader = new Header();
+        beneBankCodeHeader.addClassName("form-header");
+        beneBankCodeHeader.setText(getTranslation("ComplianceLog.beneBankCode"));
+        Grid.Column beneBankCode = grid.addColumn(complianceLog -> complianceLog.getBeneBankCode() != null ? complianceLog.getBeneBankCode() : "NA")
+                .setAutoWidth(true)
+                .setHeader(beneBankCodeHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        beneBankCode.setKey("beneBankCode");
+        beneBankCode.setSortProperty("beneBankCode");
+        beneBankCode.setSortable(true).setResizable(true);
+
+
+// BENE_ACCT_TITLE
+        Header beneAcctTitleHeader = new Header();
+        beneAcctTitleHeader.addClassName("form-header");
+        beneAcctTitleHeader.setText(getTranslation("ComplianceLog.beneAcctTitle"));
+        Grid.Column beneAcctTitle = grid.addColumn(complianceLog -> complianceLog.getBeneAcctTitle() != null ? complianceLog.getBeneAcctTitle() : "NA")
+                .setAutoWidth(true)
+                .setHeader(beneAcctTitleHeader)
+                .setFlexGrow(1)
+                .setTextAlign(ColumnTextAlign.START);
+        beneAcctTitle.setKey("beneAcctTitle");
+        beneAcctTitle.setSortProperty("beneAcctTitle");
+        beneAcctTitle.setSortable(true).setResizable(true);
+
+
+// IS_BENEFICIARY_ALIAS
+        Header isBeneficiaryAliasHeader = new Header();
+        isBeneficiaryAliasHeader.addClassName("form-header");
+        isBeneficiaryAliasHeader.setText(getTranslation("ComplianceLog.isBeneficiaryAlias"));
+        Grid.Column isBeneficiaryAlias = grid.addColumn(complianceLog -> complianceLog.getIsBeneficiaryAlias() != null ? complianceLog.getIsBeneficiaryAlias() : "NA")
+                .setAutoWidth(true)
+                .setHeader(isBeneficiaryAliasHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        isBeneficiaryAlias.setKey("isBeneficiaryAlias");
+        isBeneficiaryAlias.setSortProperty("isBeneficiaryAlias");
+        isBeneficiaryAlias.setSortable(true).setResizable(true);
+
+
+// PAYMENT_PURPOSE
+        Header paymentPurposeHeader = new Header();
+        paymentPurposeHeader.addClassName("form-header");
+        paymentPurposeHeader.setText(getTranslation("ComplianceLog.paymentPurpose"));
+        Grid.Column paymentPurpose = grid.addColumn(complianceLog -> complianceLog.getPaymentPurpose() != null ? complianceLog.getPaymentPurpose() : "NA")
+                .setAutoWidth(true)
+                .setHeader(paymentPurposeHeader)
+                .setFlexGrow(1)
+                .setTextAlign(ColumnTextAlign.START);
+        paymentPurpose.setKey("paymentPurpose");
+        paymentPurpose.setSortProperty("paymentPurpose");
+        paymentPurpose.setSortable(true).setResizable(true);
+
+
+// CHANNEL_ID
+        Header channelIdHeader = new Header();
+        channelIdHeader.addClassName("form-header");
+        channelIdHeader.setText(getTranslation("ComplianceLog.channelId"));
+        Grid.Column channelId = grid.addColumn(complianceLog -> complianceLog.getChannelId() != null ? complianceLog.getChannelId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(channelIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        channelId.setKey("channelId");
+        channelId.setSortProperty("channelId");
+        channelId.setSortable(true).setResizable(true);
+
+
+// IS_REVERSAL_INITIATED
+        Header isReversalInitiatedHeader = new Header();
+        isReversalInitiatedHeader.addClassName("form-header");
+        isReversalInitiatedHeader.setText(getTranslation("ComplianceLog.isReversalInitiated"));
+        Grid.Column isReversalInitiated = grid.addColumn(complianceLog -> complianceLog.getIsReversalInitiated() != null ? complianceLog.getIsReversalInitiated() : "NA")
+                .setAutoWidth(true)
+                .setHeader(isReversalInitiatedHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        isReversalInitiated.setKey("isReversalInitiated");
+        isReversalInitiated.setSortProperty("isReversalInitiated");
+        isReversalInitiated.setSortable(true).setResizable(true);
+
+
+// IS_REVERSAL_SUCCESS
+        Header isReversalSuccessHeader = new Header();
+        isReversalSuccessHeader.addClassName("form-header");
+        isReversalSuccessHeader.setText(getTranslation("ComplianceLog.isReversalSuccess"));
+        Grid.Column isReversalSuccess = grid.addColumn(complianceLog -> complianceLog.getIsReversalSuccess() != null ? complianceLog.getIsReversalSuccess() : "NA")
+                .setAutoWidth(true)
+                .setHeader(isReversalSuccessHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        isReversalSuccess.setKey("isReversalSuccess");
+        isReversalSuccess.setSortProperty("isReversalSuccess");
+        isReversalSuccess.setSortable(true).setResizable(true);
+
+
+// REVERSAL_REASON
+        Header reversalReasonHeader = new Header();
+        reversalReasonHeader.addClassName("form-header");
+        reversalReasonHeader.setText(getTranslation("ComplianceLog.reversalReason"));
+        Grid.Column reversalReason = grid.addColumn(complianceLog -> complianceLog.getReversalReason() != null ? complianceLog.getReversalReason() : "NA")
+                .setAutoWidth(true)
+                .setHeader(reversalReasonHeader)
+                .setFlexGrow(1)
+                .setTextAlign(ColumnTextAlign.START);
+        reversalReason.setKey("reversalReason");
+        reversalReason.setSortProperty("reversalReason");
+        reversalReason.setSortable(true).setResizable(true);
+
+
+// IS_MERCHANT_TXN
+        Header isMerchantTxnHeader = new Header();
+        isMerchantTxnHeader.addClassName("form-header");
+        isMerchantTxnHeader.setText(getTranslation("ComplianceLog.isMerchantTxn"));
+        Grid.Column isMerchantTxn = grid.addColumn(complianceLog -> complianceLog.getIsMerchantTxn() != null ? complianceLog.getIsMerchantTxn() : "NA")
+                .setAutoWidth(true)
+                .setHeader(isMerchantTxnHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        isMerchantTxn.setKey("isMerchantTxn");
+        isMerchantTxn.setSortProperty("isMerchantTxn");
+        isMerchantTxn.setSortable(true).setResizable(true);
+
+
+// RULE_ID
+        Header ruleIdHeader = new Header();
+        ruleIdHeader.addClassName("form-header");
+        ruleIdHeader.setText(getTranslation("ComplianceLog.ruleId"));
+        Grid.Column ruleId = grid.addColumn(complianceLog -> complianceLog.getRuleId() != null ? complianceLog.getRuleId().toString() : "NA")
+                .setAutoWidth(true)
+                .setHeader(ruleIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        ruleId.setKey("ruleId");
+        ruleId.setSortProperty("ruleId");
+        ruleId.setSortable(true).setResizable(true);
+
+
+// BENE_BANK_ACCT_NO
+        Header beneBankAcctNoHeader = new Header();
+        beneBankAcctNoHeader.addClassName("form-header");
+        beneBankAcctNoHeader.setText(getTranslation("ComplianceLog.beneBankAcctNo"));
+        Grid.Column beneBankAcctNo = grid.addColumn(complianceLog -> complianceLog.getBeneBankAcctNo() != null ? complianceLog.getBeneBankAcctNo() : "NA")
+                .setAutoWidth(true)
+                .setHeader(beneBankAcctNoHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        beneBankAcctNo.setKey("beneBankAcctNo");
+        beneBankAcctNo.setSortProperty("beneBankAcctNo");
+        beneBankAcctNo.setSortable(true).setResizable(true);
+
+
+// PURPOSE_OF_TXN
+        Header purposeOfTxnHeader = new Header();
+        purposeOfTxnHeader.addClassName("form-header");
+        purposeOfTxnHeader.setText(getTranslation("ComplianceLog.purposeOfTxn"));
+        Grid.Column purposeOfTxn = grid.addColumn(complianceLog -> complianceLog.getPurposeOfTxn() != null ? complianceLog.getPurposeOfTxn() : "NA")
+                .setAutoWidth(true)
+                .setHeader(purposeOfTxnHeader)
+                .setFlexGrow(1)
+                .setTextAlign(ColumnTextAlign.START);
+        purposeOfTxn.setKey("purposeOfTxn");
+        purposeOfTxn.setSortProperty("purposeOfTxn");
+        purposeOfTxn.setSortable(true).setResizable(true);
+
+
+// MAP_ID
+        Header mapIdHeader = new Header();
+        mapIdHeader.addClassName("form-header");
+        mapIdHeader.setText(getTranslation("ComplianceLog.mapId"));
+        Grid.Column mapId = grid.addColumn(complianceLog -> complianceLog.getMapId() != null ? complianceLog.getMapId() : "NA")
+                .setAutoWidth(true)
+                .setHeader(mapIdHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        mapId.setKey("mapId");
+        mapId.setSortProperty("mapId");
+        mapId.setSortable(true).setResizable(true);
+
+        /// ///end ////////
         return grid;
     }
 
@@ -1194,7 +1547,7 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
             String[] columns = {getTranslation("ComplianceLog.rrn"),
                     getTranslation("ComplianceLog.origDataElement"),
                     getTranslation("ComplianceLog.mobileNumber"),
-                    getTranslation("ComplianceLog.transactionType"),
+                    getTranslation("ComplianceLog.apiName"),
                     getTranslation("WalletGeneralLedger.channel"),
                     getTranslation("ComplianceLog.biller"),
                     // getTranslation("ComplianceLog.serviceName"),
@@ -1268,8 +1621,27 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
                     getTranslation("ComplianceLog.raastReconTotalCreditNetEntries"),
                     getTranslation("ComplianceLog.raastReconTotalCreditNetAmount"),
                     getTranslation("ComplianceLog.raastReconTotalDebitNetEntries"),
-                    getTranslation("ComplianceLog.raastReconTotalDebitNetAmount")
+                    getTranslation("ComplianceLog.raastReconTotalDebitNetAmount"),
                     //end
+
+                    // --- Added by Samrren Koondhar on 03/11/2025
+                    getTranslation("ComplianceLog.isAliasRegistered"),
+                    getTranslation("ComplianceLog.isAliasDefault"),
+                    getTranslation("ComplianceLog.beneficiaryId"),
+                    getTranslation("ComplianceLog.beneBankCode"),
+                    getTranslation("ComplianceLog.beneAcctTitle"),
+                    getTranslation("ComplianceLog.isBeneficiaryAlias"),
+                    getTranslation("ComplianceLog.paymentPurpose"),
+                    getTranslation("ComplianceLog.channelId"),
+                    getTranslation("ComplianceLog.isReversalInitiated"),
+                    getTranslation("ComplianceLog.isReversalSuccess"),
+                    getTranslation("ComplianceLog.reversalReason"),
+                    getTranslation("ComplianceLog.isMerchantTxn"),
+                    getTranslation("ComplianceLog.ruleId"),
+                    getTranslation("ComplianceLog.beneBankAcctNo"),
+                    getTranslation("ComplianceLog.purposeOfTxn"),
+                    getTranslation("ComplianceLog.mapId"),
+                    /// /end////
             };
             int rowNum = 0;
             Font headerFont = workbook.createFont();
@@ -1373,6 +1745,26 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
                 row.createCell(index++).setCellValue(data.getRaastReconTotalDebitNetEntries() != null ? data.getRaastReconTotalDebitNetEntries() : "NA");
                 row.createCell(index++).setCellValue(data.getRaastReconTotalDebitNetAmount() != null ? UIUtils.formatAmount(data.getRaastReconTotalDebitNetAmount()) : "NA");
 
+
+
+// --- New Cell  ---
+                row.createCell(index++).setCellValue(data.getIsAliasRegistered() != null ? data.getIsAliasRegistered() : "NA");
+                row.createCell(index++).setCellValue(data.getIsAliasDefault() != null ? data.getIsAliasDefault() : "NA");
+                row.createCell(index++).setCellValue(data.getBeneficiaryId() != null ? data.getBeneficiaryId() : "NA");
+                row.createCell(index++).setCellValue(data.getBeneBankCode() != null ? data.getBeneBankCode() : "NA");
+                row.createCell(index++).setCellValue(data.getBeneAcctTitle() != null ? data.getBeneAcctTitle() : "NA");
+                row.createCell(index++).setCellValue(data.getIsBeneficiaryAlias() != null ? data.getIsBeneficiaryAlias() : "NA");
+                row.createCell(index++).setCellValue(data.getPaymentPurpose() != null ? data.getPaymentPurpose() : "NA");
+                row.createCell(index++).setCellValue(data.getChannelId() != null ? data.getChannelId() : "NA");
+                row.createCell(index++).setCellValue(data.getIsReversalInitiated() != null ? data.getIsReversalInitiated() : "NA");
+                row.createCell(index++).setCellValue(data.getIsReversalSuccess() != null ? data.getIsReversalSuccess() : "NA");
+                row.createCell(index++).setCellValue(data.getReversalReason() != null ? data.getReversalReason() : "NA");
+                row.createCell(index++).setCellValue(data.getIsMerchantTxn() != null ? data.getIsMerchantTxn() : "NA");
+                row.createCell(index++).setCellValue(data.getRuleId() != null ? data.getRuleId().toString() : "NA");
+                row.createCell(index++).setCellValue(data.getBeneBankAcctNo() != null ? data.getBeneBankAcctNo() : "NA");
+                row.createCell(index++).setCellValue(data.getPurposeOfTxn() != null ? data.getPurposeOfTxn() : "NA");
+                row.createCell(index++).setCellValue(data.getMapId() != null ? data.getMapId() : "NA");
+// --- End ---
             }
 
             for (int initializer = 0; initializer < columns.length; initializer++) {

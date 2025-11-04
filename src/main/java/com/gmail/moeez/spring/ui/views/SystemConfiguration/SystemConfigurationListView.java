@@ -29,8 +29,6 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.spring.SpringVaadinSession;
 import org.springframework.beans.factory.annotation.Autowired;
-
-
 import com.vaadin.flow.data.renderer.TextRenderer;
 
 
@@ -110,12 +108,27 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
+
+        String originalFileName = getTranslation("main.SystemConfiguration");
+
+        String cleanedFileName = originalFileName.replaceAll("[^a-zA-Z0-9\\.]", "_");
+
+        cleanedFileName = cleanedFileName.replaceAll("_{2,}", "_")
+                .replaceAll("^_|_$", "");
+
+        if (cleanedFileName.isEmpty()) {
+            cleanedFileName = "SystemConfiguration";
+        }
+
+        this.mzGrid.setExcelFileName(cleanedFileName);
+
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for Download \n");
             this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
         return this.mzGrid;
     }
+
 
     private PaginatedGrid createGrid() {
         this.grid = new PaginatedGrid<>();
