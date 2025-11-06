@@ -75,6 +75,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.util.function.Supplier;
+import java.util.Arrays;
 
 @Route(value="compliancelog", layout = MainLayout.class)
 public class ComplianceLogListView extends SplitViewFrame implements BeforeEnterObserver, KeyNotifier {
@@ -207,119 +208,28 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
 
-        String originalFileName = getTranslation("main.ComplianceLog"); // File name updated
-        String cleanedFileName = originalFileName.replaceAll("[^a-zA-Z0-9\\.]", "_");
+        String originalFileName = getTranslation("main.ComplianceLog");
 
-        cleanedFileName = cleanedFileName.replaceAll("_{2,}", "_")
-                .replaceAll("^_|_$", "");
-
-        if (cleanedFileName.isEmpty()) {
-            cleanedFileName = "ComplianceLog";
+        if (originalFileName == null || originalFileName.trim().isEmpty()) {
+            this.mzGrid.setExcelFileName("ComplianceLog");
+        } else {
+            this.mzGrid.setExcelFileName(originalFileName);
         }
-
-        this.mzGrid.setExcelFileName(cleanedFileName);
 
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for CURRENT PAGE Download \n");
             this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
+
+        // --- BULK EXPORT/DOWNLOAD  Added by Samreen Koondhar on 04/11/2025----START ---
         Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
         downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         downloadAllButton.addClassName("custom-download-button");
 
         downloadAllButton.addClickListener(event -> {
-
-            Logger.info("Making Excel File for ALL Data Download \n");
-
-            try {
-                String rrn = this.complianceLogSearchForm.getrrnValue();
-                // ... baaki saare 20+ filter values ko nikalen
-
-                // 2. Data Retrieval - Service method call hoga
-                List<ComplianceLog> allData = this.complianceLogImplementation.findAllComplianceLogForDownload(
-
-                        rrn,
-                        null,
-
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null
-                );
-
-                if (allData.isEmpty()) {
-                    Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
-                    return;
-                }
-
-                Supplier<InputStream> excelGenerator = () -> {
-                    try {
-                        ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
-                        Workbook workbook = new XSSFWorkbook();
-                        Sheet sheet = workbook.createSheet("ComplianceLogs"); // Sheet name updated
-
-                        // Reflection: Ab ComplianceLog class use hogi
-                        Class<?> clazz = allData.get(0).getClass();
-                        Field[] fields = clazz.getDeclaredFields();
-
-                        // Header Row (Dynamic)
-                        Row headerRow = sheet.createRow(0);
-                        for (int i = 0; i < fields.length; i++) {
-                            headerRow.createCell(i).setCellValue(fields[i].getName());
-                        }
-
-                        // Data Rows (Dynamic)
-                        int rowNum = 1;
-                        for (ComplianceLog item : allData) { // Loop ComplianceLog objects par chalega
-                            Row row = sheet.createRow(rowNum++);
-                            for (int i = 0; i < fields.length; i++) {
-                                Field field = fields[i];
-                                field.setAccessible(true);
-
-                                Object value = field.get(item);
-
-                                if (value != null) {
-                                    row.createCell(i).setCellValue(value.toString());
-                                } else {
-                                    row.createCell(i).setCellValue("");
-                                }
-                            }
-                        }
-
-                        workbook.write(excelStream);
-                        workbook.close();
-                        return new ByteArrayInputStream(excelStream.toByteArray());
-
-                    } catch (Exception e) {
-                        Logger.error("Error during Dynamic Excel Generation: " + e.getLocalizedMessage());
-                        e.printStackTrace();
-                        return new ByteArrayInputStream(new byte[0]);
-                    }
-                };
-
-                // 4. MZGrid call
-                this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
-
-            } catch (Exception e) {
-                Logger.error("Download All button click error: " + e.getLocalizedMessage());
-                Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
-            }
+            this.handleBulkDownloadClick();
         });
+        // --- BULK EXPORT/DOWNLOAD END ---
 
         Component header = this.mzGrid.getTableHeader();
 
@@ -1796,7 +1706,6 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
         try {
             workbook.write(bos);
         }
-        //Very important , never remove or never not use
         finally {
             bos.close();
         }
@@ -1832,6 +1741,116 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
     }
 
 
+    // --- BULK EXPORT/DOWNLOAD  Updated by Samreen Koondhar on 04/11/2025----START ---
+    private void handleBulkDownloadClick() {
+        Logger.info("Making Excel File for ALL Data Download (ComplianceLog)\n");
+
+        try {
+            List<ComplianceLog> allData = this.complianceLogImplementation.findAllComplianceLogForDownload(
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+            );
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    Workbook workbook = new XSSFWorkbook();
+                    Sheet sheet = workbook.createSheet("ComplianceLogs");
+
+                    // BOLD STYLE CREATION
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+
+                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+
+                    Class<?> clazz = allData.get(0).getClass();
+                    Field[] fields = clazz.getDeclaredFields();
+
+                    final List<String> fieldsToExclude = Arrays.asList("id");
+
+                    // Header Row
+                    Row headerRow = sheet.createRow(0);
+                    int colNumHeader = 0;
+                    for (int i = 0; i < fields.length; i++) {
+
+                        if (fieldsToExclude.contains(fields[i].getName())) {
+                            continue;
+                        }
+
+                        // Cell banao, value set karo, aur BOLD style apply karo
+                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(colNumHeader++);
+                        cell.setCellValue(fields[i].getName());
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+                    // Data Rows
+                    int rowNum = 1;
+                    for (ComplianceLog item : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        int colNumData = 0;
+
+                        for (int i = 0; i < fields.length; i++) {
+
+                            if (fieldsToExclude.contains(fields[i].getName())) {
+                                continue;
+                            }
+
+                            Field field = fields[i];
+                            field.setAccessible(true);
+                            Object value = field.get(item);
+
+                            if (value != null) {
+                                row.createCell(colNumData++).setCellValue(value.toString());
+                            } else {
+                                row.createCell(colNumData++).setCellValue("");
+                            }
+                        }
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Dynamic Excel Generation for ComplianceLog: " + e.getLocalizedMessage());
+                    e.printStackTrace();
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
+
+        } catch (Exception e) {
+            Logger.error("Download All button click error (ComplianceLog): " + e.getLocalizedMessage());
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+    // end ------------------------------------------------------------------
     private void secLog(UserAction action, Object object) {
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }

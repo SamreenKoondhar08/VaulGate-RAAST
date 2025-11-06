@@ -31,12 +31,33 @@ import com.vaadin.flow.spring.SpringVaadinSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.vaadin.flow.data.renderer.TextRenderer;
 
+// --- BULK EXPORT/DOWNLOAD  Added by Samreen koondhar on 05/11/2025 ---
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.function.Supplier;
+// end ------------------------------------------------------------------
+
 
 @Route(value="systemconfiguration", layout = MainLayout.class)
 public class SystemConfigurationListView extends SplitViewFrame implements BeforeEnterObserver, KeyNotifier {
 
     protected MyLogger Logger = MyLogger.getLogger(SystemConfigurationListView.class);
     private Notification notification = new Notification();
+    // SystemConfigSearchForm ko is class mein define karna hoga, ya phir isko Service Implementation se alag class mein move karna hoga
     private SystemConfigurationSearchForm systemConfigurationSearchForm;
     private ConfigurableFilterDataProvider<SystemConfig, Void, SystemConfigurationFilter> dp;
     @Autowired
@@ -91,6 +112,8 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
 
     private Component createContent(){
         flexBoxLayout = new FlexBoxLayout(createSearchForm(), createMZGrid());
+        // SystemConfigurationSearchForm mein 'getIdentifierValue()' method ke liye
+        // humein is class ki zarurat padegi. Maine isko assume kiya hai.
         this.systemConfigurationSearchForm.setMzGrid(this.mzGrid);
         flexBoxLayout.setFlexDirection(FlexDirection.COLUMN);
         flexBoxLayout.setPadding(Horizontal.RESPONSIVE_X, Vertical.RESPONSIVE_X);
@@ -98,6 +121,7 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
     }
 
     private Component createSearchForm() {
+        // Assuming SystemConfigurationSearchForm ka constructor is tarah hai
         this.systemConfigurationSearchForm = new SystemConfigurationSearchForm(this.systemConfigImplementation, this.dp);
         FlexBoxLayout content = new FlexBoxLayout(this.systemConfigurationSearchForm);
         content.setPadding(Horizontal.XS, Vertical.S);
@@ -126,6 +150,23 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
             Logger.info("Making Excel File for Download \n");
             this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
+
+        // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 04/11/2025----START ---
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+            this.handleSystemConfigBulkDownload();
+        });
+
+        Component header = this.mzGrid.getTableHeader();
+
+        if (header instanceof FlexBoxLayout) {
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
+        // ----END ---
+
         return this.mzGrid;
     }
 
@@ -175,5 +216,114 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }
+
+    // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----START ---
+    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
+            new LinkedHashMap<String, String>() {{
+                put("identifier", "Identifier");
+                put("value", "Value");
+
+            }}
+    );
+
+    private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
+    );
+
+    private void handleSystemConfigBulkDownload() {
+        Logger.info("Making Excel File for ALL Data Download (SystemConfig) \n");
+
+        try {
+
+            String identifier = this.systemConfigurationSearchForm.getIdentifierValue();
+
+            List<SystemConfig> allData = this.systemConfigImplementation.findAllSystemRecordsForDownload(
+                    identifier
+            );
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    Workbook workbook = new XSSFWorkbook();
+                    Sheet sheet = workbook.createSheet("System_Configuration");
+
+                    // --- BOLD STYLE CREATION ---
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+
+                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+                    // ---------------------------
+
+                    Class<?> clazz = allData.get(0).getClass();
+
+                    List<String> orderedFields = EXCEL_COLUMNS_ORDER;
+
+                    Row headerRow = sheet.createRow(0);
+                    int headerColIndex = 0;
+                    for (String fieldName : orderedFields) {
+                        String userFriendlyName = EXCEL_COLUMNS_MAP.getOrDefault(fieldName, fieldName);
+
+                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(headerColIndex++);
+                        cell.setCellValue(userFriendlyName);
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+                    int rowNum = 1;
+                    for (SystemConfig item : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        int dataColIndex = 0;
+
+                        for (String fieldName : orderedFields) {
+
+                            Field field = findField(clazz, fieldName);
+                            field.setAccessible(true);
+                            Object value = field.get(item);
+
+                            if (value != null) {
+                                row.createCell(dataColIndex++).setCellValue(value.toString());
+                            } else {
+                                row.createCell(dataColIndex++).setCellValue("");
+                            }
+                        }
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Dynamic Excel Generation for SystemConfig: " + e.getLocalizedMessage());
+                    e.printStackTrace();
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
+
+        } catch (Exception e) {
+            Logger.error("Download All button click error (SystemConfig): " + e.getLocalizedMessage());
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+
+
+    private Field findField(Class<?> clazz, String fieldName) throws NoSuchFieldException {
+        Class<?> currentClass = clazz;
+        while (currentClass != null) {
+            try {
+                return currentClass.getDeclaredField(fieldName);
+            } catch (NoSuchFieldException e) {
+                currentClass = currentClass.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException("Field " + fieldName + " not found in class " + clazz.getName() + " or its superclasses");
+    }
+    // end ------------------------------------------------------------------
 
 }

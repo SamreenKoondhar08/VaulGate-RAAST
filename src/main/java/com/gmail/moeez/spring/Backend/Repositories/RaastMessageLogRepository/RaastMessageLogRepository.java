@@ -36,6 +36,8 @@ public interface RaastMessageLogRepository extends JpaRepository<RaastMessageLog
 
 
 
+
+
     @Query("SELECT COUNT(r) FROM RaastMessageLog r " +
             "WHERE (:traceRefNum IS NULL OR UPPER(r.traceRefNum) LIKE CONCAT('%', UPPER(:traceRefNum), '%')) " +
             "AND (:msgType IS NULL OR UPPER(r.msgType) LIKE CONCAT('%', UPPER(:msgType), '%')) " +
@@ -47,4 +49,19 @@ public interface RaastMessageLogRepository extends JpaRepository<RaastMessageLog
             @Param("msgType") String msgType,
             @Param("logDateStart") LocalDate logDateStart,
             @Param("logDateEnd") LocalDate logDateEnd);
+
+    // --- BULK EXPORT/DOWNLOAD METHOD ---
+    @Query("SELECT r FROM RaastMessageLog r " +
+            "WHERE (:traceRefNum IS NULL OR UPPER(r.traceRefNum) LIKE CONCAT('%', UPPER(:traceRefNum), '%')) " +
+            "AND (:msgType IS NULL OR UPPER(r.msgType) LIKE CONCAT('%', UPPER(:msgType), '%')) " +
+            "AND (:logDateStart IS NULL OR r.logDate >= :logDateStart) " +
+            "AND (:logDateEnd IS NULL OR r.logDate <= :logDateEnd) " +
+            "ORDER BY r.id DESC"
+    )
+    List<RaastMessageLog> findAllRaastMessageLogsForDownload(
+            @Param("traceRefNum") String traceRefNum,
+            @Param("msgType") String msgType,
+            @Param("logDateStart") LocalDate logDateStart,
+            @Param("logDateEnd") LocalDate logDateEnd);
+    // ------------------------------------
 }

@@ -38,6 +38,7 @@ public class RaastAccessTokenSearchForm extends FormLayout {
     private final MyLogger Logger = MyLogger.getLogger(RaastAccessTokenSearchForm.class);
 
     private ConfigurableFilterDataProvider<RaastAccessToken, Void, RaastAccessTokenFilter> dp;
+    // Yeh object form fields se bind hota hai aur current filters rakhta hai.
     private final RaastAccessTokenFilter raastAccessTokenFilter = new RaastAccessTokenFilter();
 
     private MZGrid mzGrid;
@@ -322,6 +323,19 @@ public class RaastAccessTokenSearchForm extends FormLayout {
     public ConfigurableFilterDataProvider<RaastAccessToken, Void, RaastAccessTokenFilter> getDp() {
         return dp;
     }
+
+    // --- BULK DOWNLOAD METHOD Added by Samreen koondhar on 05/11/2025 ---
+    /**
+     * Bulk download feature ke liye current filter object provide karta hai.
+     * Binding ki wajah se, raastAccessTokenFilter object mein hamesha latest valid values hongi.
+     * @return RaastAccessTokenFilter object containing current search criteria.
+     */
+    public RaastAccessTokenFilter getCurrentFilter() {
+        // Validation check zaruri nahi, kyunki button click se pehle humein waapis write-back nahi karna
+        // aur reset button bhi filter ko reset kar deta hai.
+        return this.raastAccessTokenFilter;
+    }
+    // end ------------------------------------------------------------------
 
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());

@@ -87,4 +87,26 @@ public class RaastFTOutTrackerImplementation {
         );
     }
 
+
+    /// //Added by Samreen Koondhar on 05/11/2025///////////////
+    /**
+     * Finds all Raast Outbound records based on filters for Bulk Download.
+     */
+    public List<RaastFTOutTracker> findAllRaastOutRecordsForDownload(
+            Date logDateStart,
+            Date logDateEnd,
+            String serviceName,
+            String origDataElement
+    ) {
+
+        return this.raastFTOutTrackerRepository.findAllForDownload(
+                logDateStart,
+                logDateEnd,
+                serviceName,
+                origDataElement
+        );
+    }
+    /// ////////////////////end///////////////////////
+
+
 }

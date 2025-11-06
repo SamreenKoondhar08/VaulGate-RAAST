@@ -69,4 +69,24 @@ public class RaastMessageLogImplementation {
         );
     }
 
+    // --- BULK EXPORT/DOWNLOAD METHOD Added by Samreen---
+    /**
+     * Retrieves all RAAST message logs matching the filters for bulk download (no pagination).
+     */
+    public List<RaastMessageLog> findAllRaastMessageLogsForDownload(
+            @Param("traceRefNum") String traceRefNum,
+            @Param("msgType") String msgType,
+            @Param("logDateStart") LocalDate logDateStart,
+            @Param("logDateEnd") LocalDate logDateEnd
+    ) {
+
+        return this.raastMessageLogRepository.findAllRaastMessageLogsForDownload(
+                traceRefNum,
+                msgType,
+                logDateStart,
+                logDateEnd
+        );
+    }
+    // end ------------------------------------
+
 }

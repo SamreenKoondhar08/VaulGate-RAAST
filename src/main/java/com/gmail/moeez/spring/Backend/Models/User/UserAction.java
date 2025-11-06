@@ -71,16 +71,16 @@ public class UserAction implements IEnum {
 		userActionList.add(18, EXPIRED_CHG_PASS);
 		userActionList.add(19, DOWNLOAD);
 		userActionList.add(20, UPLOAD);
-		userActionList.add(21, UPLOAD);
+		userActionList.add(21, BACKOFFICE_UPDATE_PASS);
 		userActionList.add(22, SEND);
 /// ///// Added by Samreen Koondhar on 10/10/2025
-		userActionList.add(24, CREATE_FORM);
-		userActionList.add(25, EDIT_FORM);
-		userActionList.add(26, DELETE_FORM);
-		userActionList.add(27, ENABLE_DISABLE_FORM);
-		userActionList.add(28, ENABLE_DISABLE);
-		userActionList.add(29, PAGE_OPEN);
-		userActionList.add(30, EXPAND_DETAILS);
+		userActionList.add(23, CREATE_FORM);
+		userActionList.add(24, EDIT_FORM);
+		userActionList.add(25, DELETE_FORM);
+		userActionList.add(26, ENABLE_DISABLE_FORM);
+		userActionList.add(27, ENABLE_DISABLE);
+		userActionList.add(28, PAGE_OPEN);
+		userActionList.add(29, EXPAND_DETAILS);
 
         return userActionList;
     }

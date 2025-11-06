@@ -153,7 +153,7 @@ import java.util.*;
 
     private void makeSessionAttributes(User user){
         SpringVaadinSession.getCurrent().setAttribute("User", user);
-        SpringVaadinSession.getCurrent().setAttribute("language", Locale.FRENCH);
+        SpringVaadinSession.getCurrent().setAttribute("language", Locale.ENGLISH);
         SpringVaadinSession.getCurrent().setAttribute("SecurityLogImplementation", this.securityLogImplementation);
 //        if(user.getId() != null){
             if(LOGINED_SESSIONS.get(user) != null){

@@ -305,4 +305,11 @@ public class PACSConfigurationSearchForm extends FormLayout {
         return (text != null && !text.equals("") )? text : "null";
     }
 
+
+    // --- Bulk Export -----------//
+    public PACSConfigurationFilter getCurrentFilter() {
+
+        return this.pacsConfigurationFilter;
+    }
+
 }

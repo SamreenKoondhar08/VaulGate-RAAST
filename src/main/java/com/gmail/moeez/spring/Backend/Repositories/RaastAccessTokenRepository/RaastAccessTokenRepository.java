@@ -47,4 +47,24 @@ public interface RaastAccessTokenRepository extends JpaRepository<RaastAccessTok
             @Param("createdTimeStart") Long createdTimeStart,
             @Param("createdTimeEnd") Long createdTimeEnd,
             @Param("isExpired") Integer isExpired);
+
+    // --- BULK DOWNLOAD METHOD Added by Samreen koondhar on 05/11/2025 ---
+
+    @Query("SELECT r FROM RaastAccessToken r " +
+            "WHERE (:createdDateStart IS NULL OR r.createdDate >= :createdDateStart) " +
+            "AND (:createdDateEnd IS NULL OR r.createdDate <= :createdDateEnd) " +
+            "AND (:createdTimeStart IS NULL OR r.createdTime >= :createdTimeStart) " +
+            "AND (:createdTimeEnd IS NULL OR r.createdTime <= :createdTimeEnd) " +
+            "AND (:isExpired IS NULL OR r.isExpired = :isExpired) " +
+            "ORDER BY r.id DESC"
+    )
+    List<RaastAccessToken> findAllForDownload(
+            @Param("createdDateStart") Long createdDateStart,
+            @Param("createdDateEnd") Long createdDateEnd,
+            @Param("createdTimeStart") Long createdTimeStart,
+            @Param("createdTimeEnd") Long createdTimeEnd,
+            @Param("isExpired") Integer isExpired
+    );
+
+    // end ------------------------------------------------------------------
 }

@@ -28,8 +28,11 @@ import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.spring.SpringVaadinSession;
 
 import javax.ws.rs.core.MediaType;
+import java.util.Locale;
+import java.util.logging.Logger;
 
 @PageTitle("Login")
 @Route(value="mainLoginForm")

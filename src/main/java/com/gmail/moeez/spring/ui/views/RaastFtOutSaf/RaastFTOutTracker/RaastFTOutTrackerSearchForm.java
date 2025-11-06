@@ -229,4 +229,11 @@ public class RaastFTOutTrackerSearchForm extends FormLayout {
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }
+
+    public String getServiceNameValue() {
+        if (this.serviceName != null && this.serviceName.getValue() != null) {
+            return this.serviceName.getValue();
+        }
+        return null;
+    }
 }

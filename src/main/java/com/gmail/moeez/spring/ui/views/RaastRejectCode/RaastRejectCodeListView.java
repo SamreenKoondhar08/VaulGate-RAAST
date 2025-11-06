@@ -54,6 +54,25 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.stream.Collectors;
+// --- BULK EXPORT/DOWNLOAD  Added by Samreen koondhar on 05/11/2025 ---
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.function.Supplier;
+// end ------------------------------------------------------------------
 
 
 @Route(value="raastrejectcode", layout = MainLayout.class)
@@ -184,6 +203,7 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
         return content;
     }
 
+    // RaastRejectCodeListView.java mein createMZGrid method
     private Component createMZGrid(){
         if (this.mzGrid == null) {
             this.grid = createGrid();
@@ -191,7 +211,10 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
         }
 
         this.mzGrid.getGrid().setRowsDraggable(false);
+
         String originalFileName = getTranslation("raastrejectcode");
+
+        // Ya jo translation key aap use kar rahe hain
         String cleanedFileName = originalFileName.replaceAll("[^a-zA-Z0-9\\s]", "_");
         cleanedFileName = cleanedFileName.replaceAll("_{2,}", "_")
                 .replaceAll("^_|_$", "");
@@ -199,12 +222,25 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
         if (cleanedFileName.isEmpty()) {
             cleanedFileName = "raastrejectcode";
         }
+
         this.mzGrid.setExcelFileName(cleanedFileName);
-        Button downloadButton = this.mzGrid.getDownloadExcelFileButton();
-        downloadButton.addClickListener(event -> {
-            Logger.info("Making Custom Excel File for Download \n");
-            makeExcelFile();
+
+        // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----START ---
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+            this.handleRaastRejectCodeBulkDownload(); // Naya method call
         });
+
+        Component header = this.mzGrid.getTableHeader();
+
+        if (header instanceof FlexBoxLayout) {
+
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
+        // ----END ---
 
         return this.mzGrid;
     }
@@ -286,8 +322,8 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
                     .collect(Collectors.toList());
 
             XSSFWorkbook workbook = new XSSFWorkbook();
-            String originalName = getTranslation("RaastRejectCode");
-            String worksheetAndFileName = originalName.isEmpty() ? "RaastRejectCode" : originalName;
+            String originalName = getTranslation("Raast_Reject_Code");
+            String worksheetAndFileName = originalName.isEmpty() ? "Raast_Reject_Code" : originalName;
             XSSFSheet sheet = workbook.createSheet(worksheetAndFileName);
             String downloadFileName = worksheetAndFileName + ".xlsx";
 
@@ -325,4 +361,128 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
         }
         return bos.toByteArray();
     }
+
+    // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----START ---
+
+    private Field findField(Class<?> clazz, String fieldName) throws NoSuchFieldException {
+        Class<?> currentClass = clazz;
+        while (currentClass != null) {
+            try {
+                return currentClass.getDeclaredField(fieldName);
+            } catch (NoSuchFieldException e) {
+                currentClass = currentClass.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException("Field " + fieldName + " not found in class " + clazz.getName() + " or its superclasses");
+    }
+
+
+
+    // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----START ---
+    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
+            new LinkedHashMap<String, String>() {{
+                put("systemRespCode", "System Response Code");
+                put("code", "Code");
+                put("description", "Description");
+            }}
+    );
+
+    private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
+    );
+    private void handleRaastRejectCodeBulkDownload() {
+        Logger.info("Making Excel File for ALL Data Download (RaastRejectCode) \n");
+
+        try {
+
+            RaastRejectCodeFilter filter = this.raastRejectCodeSearchForm.getCurrentFilter();
+
+            List<RaastRejectCode> allData = this.raastRejectCodeImplementation.findAllRaastRejectCodeForDownload(
+                    filter.getSystemRespCodeFilter(),
+                    filter.getCodeFilter(),
+                    filter.getDescriptionFilter()
+            );
+
+
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    Workbook workbook = new XSSFWorkbook();
+                    Sheet sheet = workbook.createSheet("Raast_Reject_Codes");
+
+                    // --- BOLD STYLE CREATION ---
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+
+                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+                    // ---------------------------
+
+                    Class<?> clazz = allData.get(0).getClass();
+
+                    List<String> orderedFields = EXCEL_COLUMNS_ORDER;
+
+                    Row headerRow = sheet.createRow(0);
+                    int headerColIndex = 0;
+                    for (String fieldName : orderedFields) {
+                        String userFriendlyName = EXCEL_COLUMNS_MAP.getOrDefault(fieldName, fieldName);
+
+                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(headerColIndex++);
+                        cell.setCellValue(userFriendlyName);
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+                    int rowNum = 1;
+                    for (RaastRejectCode item : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        int dataColIndex = 0;
+
+                        for (String fieldName : orderedFields) {
+
+                            Field field = findField(clazz, fieldName);
+                            field.setAccessible(true);
+                            Object value = field.get(item);
+
+                            if (value != null) {
+                                row.createCell(dataColIndex++).setCellValue(value.toString());
+                            } else {
+                                row.createCell(dataColIndex++).setCellValue("");
+                            }
+                        }
+                    }
+
+                    // Auto size columns
+                    for (int i = 0; i < orderedFields.size(); i++) {
+                        sheet.autoSizeColumn(i);
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Dynamic Excel Generation for RaastRejectCode: " + ExceptionUtils.getStackTrace(e));
+                    e.printStackTrace();
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            // Download trigger
+            this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName() , excelGenerator::get);
+
+            Logger.info("Bulk Download completed successfully (RaastRejectCode) \n");
+
+
+        } catch (Exception e) {
+            Logger.error("Download All button click error (RaastRejectCode): " + ExceptionUtils.getStackTrace(e));
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+    // end ------------------------------------------------------------------
 }

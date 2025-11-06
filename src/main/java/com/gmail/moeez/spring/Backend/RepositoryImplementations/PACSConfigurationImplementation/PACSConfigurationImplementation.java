@@ -69,7 +69,31 @@ public class PACSConfigurationImplementation {
                 isEnabled,
                 actionRevert);
     }
+
     public PACSConfiguration save(PACSConfiguration pacsConfiguration){
         return this.pacsConfigurationRepository.save(pacsConfiguration);
     }
+
+    // --- Bulk Export/Download Service Method Added by Samreen Koondhar on 05/11/2025 ---
+    /**
+     * Finds all PACS Configurations based on provided filters for bulk download.
+     */
+    public List<PACSConfiguration> findAllPACSConfigForDownload(
+            @Param("reqType") String reqType,
+            @Param("origMsgType") String origMsgType,
+            @Param("tranStatus") String tranStatus,
+            @Param("reasonCode") String reasonCode,
+            @Param("isEnabled") Integer isEnabled,
+            @Param("actionRevert") Integer actionRevert
+    ) {
+        return this.pacsConfigurationRepository.findAllPACSConfigForDownload(
+                reqType,
+                origMsgType,
+                tranStatus,
+                reasonCode,
+                isEnabled,
+                actionRevert
+        );
+    }
+    // end --------------------------------------------------------------------------------
 }

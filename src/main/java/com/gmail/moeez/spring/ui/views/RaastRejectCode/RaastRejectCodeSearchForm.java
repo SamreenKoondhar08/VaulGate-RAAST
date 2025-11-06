@@ -298,4 +298,10 @@ public class RaastRejectCodeSearchForm extends FormLayout {
     public String textGenerator(String text){
         return (text != null && !text.equals("") )? text : "null";
     }
+
+
+    /// //BulkExport added by Samreen Koondhar
+    public RaastRejectCodeFilter getCurrentFilter() {
+        return this.raastRejectCodeFilter;
+    }
 }

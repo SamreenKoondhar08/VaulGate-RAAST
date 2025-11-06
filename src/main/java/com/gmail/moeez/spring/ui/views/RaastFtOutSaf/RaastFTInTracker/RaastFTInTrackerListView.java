@@ -46,7 +46,19 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import java.io.*;
 import java.util.List;
 import java.util.stream.Collectors;
-
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.button.Button;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.util.function.Supplier;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 
 /**
  * Created by Samreen Koondhar on 2025/10/1.
@@ -132,10 +144,27 @@ public class RaastFTInTrackerListView extends SplitViewFrame implements BeforeEn
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
+        this.mzGrid.setExcelFileName("RaastFTInTracker");
+
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
-            makeExcelFile();
+            Logger.info("Making Excel File for CURRENT PAGE Download \n");
             this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
+
+        // --- BULK EXPORT/DOWNLOAD  Added by Samreen Koondhar on 05/11/2025----START ---
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+            this.handleBulkDownloadClick();
+        });
+        // --- BULK EXPORT/DOWNLOAD END ---
+
+        Component header = this.mzGrid.getTableHeader();
+        if (header instanceof FlexBoxLayout) {
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
         return this.mzGrid;
     }
 
@@ -275,6 +304,142 @@ public class RaastFTInTrackerListView extends SplitViewFrame implements BeforeEn
         }
         return bos.toByteArray();
     }
+
+
+    // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----START ---
+
+    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
+            new LinkedHashMap<String, String>() {{
+                put("serviceName", "Service Name");
+                put("origMsgElement", "Original Message Element");
+                put("logDate", "Log Date");
+            }}
+    );
+
+    private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
+    );
+
+
+    private void handleBulkDownloadClick() {
+        Logger.info("Making Excel File for ALL Data Download (RaastFTInTracker) - Filter Applied\n");
+
+        try {
+            Date logDateStart = null;
+            Date logDateEnd = null;
+
+            String serviceName = this.raastFTInTrackerSearchForm.getServiceNameValue();
+            String origDataElement = null;
+            List<RaastFTInTracker> allData = this.raastFTInTrackerImplementation.findAllRaastInRecordsForDownload(
+                    logDateStart,
+                    logDateEnd,
+                    serviceName,
+                    origDataElement
+            );
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    Workbook workbook = new XSSFWorkbook();
+                    Sheet sheet = workbook.createSheet("Raast_Inbound_Tracker");
+
+                    // --- BOLD STYLE CREATION ---
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+
+                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+                    // ---------------------------
+
+                    Class<?> clazz = RaastFTInTracker.class;
+                    List<String> orderedFields = EXCEL_COLUMNS_ORDER;
+
+                    int colNum = 0;
+
+                    Row headerRow = sheet.createRow(0);
+                    for (String fieldName : orderedFields) {
+                        String userFriendlyName = EXCEL_COLUMNS_MAP.getOrDefault(fieldName, fieldName);
+
+                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(colNum++);
+                        cell.setCellValue(userFriendlyName);
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+                    // 2. Data Rows
+                    int rowNum = 1;
+                    for (RaastFTInTracker item : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        colNum = 0;
+
+                        for (String fieldName : orderedFields) {
+                            String cellValue = "NA";
+
+                            try {
+                                if (fieldName.equals("logDate")) {
+
+                                    if (item.getLogDate() != null) {
+
+                                        cellValue = new SimpleDateFormat("M/d/yyyy h:mm:ss a").format(item.getLogDate());
+                                    }
+
+                                } else {
+                                    Field field = findField(clazz, fieldName);
+                                    field.setAccessible(true);
+                                    Object value = field.get(item);
+
+                                    if (value != null) {
+                                        cellValue = value.toString();
+                                    }
+                                }
+                            } catch (Exception e) {
+                                Logger.error("Error accessing field " + fieldName + ": " + e.getLocalizedMessage());
+                                cellValue = "ERROR";
+                            }
+                            row.createCell(colNum++).setCellValue(cellValue);
+                        }
+                    }
+
+                    // Auto size columns
+                    for (int i = 0; i < orderedFields.size(); i++) {
+                        sheet.autoSizeColumn(i);
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Dynamic Excel Generation for RaastFTInTracker: " + ExceptionUtils.getStackTrace(e));
+                    e.printStackTrace();
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
+
+        } catch (Exception e) {
+            Logger.error("Download All button click error (RaastFTInTracker): " + ExceptionUtils.getStackTrace(e));
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+    private Field findField(Class<?> clazz, String fieldName) throws NoSuchFieldException {
+        Class<?> currentClass = clazz;
+        while (currentClass != null) {
+            try {
+                return currentClass.getDeclaredField(fieldName);
+            } catch (NoSuchFieldException e) {
+                currentClass = currentClass.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException("Field " + fieldName + " not found in class " + clazz.getName() + " or its superclasses");
+    }
+    // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----END ---
+
 
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
