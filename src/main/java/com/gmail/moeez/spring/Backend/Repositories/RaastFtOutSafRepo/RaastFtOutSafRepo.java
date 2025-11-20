@@ -23,7 +23,7 @@ public interface RaastFtOutSafRepo extends
             "WHERE (:logDateStart IS NULL OR r.logDate >= :logDateStart) " +
             "AND (:logDateEnd IS NULL OR r.logDate <= :logDateEnd) " +
             "AND (:isDeleted IS NULL OR r.isDeleted = :isDeleted) " +
-            "AND (:respcode IS NULL OR r.respcode LIKE CONCAT('%', :respcode, '%')) " +
+            "AND (:respcode IS NULL OR UPPER(r.respcode) LIKE UPPER(CONCAT('%', :respcode, '%'))) " + // 💡 **FIX Applied Here**
             "AND (:retransmitSignal IS NULL OR r.retransmitSignal = :retransmitSignal) " +
             "AND (:isFirstAttempt IS NULL OR r.isFirstAttempt = :isFirstAttempt) " +
             "AND (:txnRefNum IS NULL OR UPPER(r.txnRefNum) LIKE UPPER(CONCAT('%', :txnRefNum, '%'))) " +
@@ -46,11 +46,10 @@ public interface RaastFtOutSafRepo extends
     //---
 
     @Query("SELECT COUNT(r) FROM RaastFtOutSaf r " +
-
             "WHERE (:logDateStart IS NULL OR r.logDate >= :logDateStart) " +
             "AND (:logDateEnd IS NULL OR r.logDate <= :logDateEnd) " +
             "AND (:isDeleted IS NULL OR r.isDeleted = :isDeleted) " +
-            "AND (:respcode IS NULL OR r.respcode LIKE CONCAT('%', :respcode, '%')) " +
+            "AND (:respcode IS NULL OR UPPER(r.respcode) LIKE UPPER(CONCAT('%', :respcode, '%'))) " + // 💡 **FIX Applied Here**
             "AND (:retransmitSignal IS NULL OR r.retransmitSignal = :retransmitSignal) " +
             "AND (:isFirstAttempt IS NULL OR r.isFirstAttempt = :isFirstAttempt) " +
             "AND (:txnRefNum IS NULL OR UPPER(r.txnRefNum) LIKE UPPER(CONCAT('%', :txnRefNum, '%'))) " +
@@ -84,7 +83,7 @@ public interface RaastFtOutSafRepo extends
             "WHERE (:logDateStart IS NULL OR r.logDate >= :logDateStart) " +
             "AND (:logDateEnd IS NULL OR r.logDate <= :logDateEnd) " +
             "AND (:isDeleted IS NULL OR r.isDeleted = :isDeleted) " +
-            "AND (:respcode IS NULL OR r.respcode LIKE CONCAT('%', :respcode, '%')) " +
+            "AND (:respcode IS NULL OR UPPER(r.respcode) LIKE UPPER(CONCAT('%', :respcode, '%'))) " + // 💡 **FIX Applied Here**
             "AND (:retransmitSignal IS NULL OR r.retransmitSignal = :retransmitSignal) " +
             "AND (:isFirstAttempt IS NULL OR r.isFirstAttempt = :isFirstAttempt) " +
             "AND (:txnRefNum IS NULL OR UPPER(r.txnRefNum) LIKE UPPER(CONCAT('%', :txnRefNum, '%'))) " +

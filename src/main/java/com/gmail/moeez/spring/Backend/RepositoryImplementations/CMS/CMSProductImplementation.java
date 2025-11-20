@@ -1,7 +1,6 @@
 package com.gmail.moeez.spring.Backend.RepositoryImplementations.CMS;
 
 import com.gmail.moeez.spring.Backend.Models.CMS.CMSProduct;
-import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
 import com.gmail.moeez.spring.Backend.Repositories.CMSRepositories.CMSProductRepository;
 import com.gmail.moeez.spring.services.OffsetBasedPageRequest;
 import org.springframework.beans.factory.annotation.Autowired;

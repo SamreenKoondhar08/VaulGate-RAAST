@@ -221,4 +221,12 @@ public class UserRolesSearchForm extends FormLayout {
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }
+
+
+    /// /bulk export part
+
+    public String getRoleNameValue() {
+        return name.getValue();
+    }
+
 }

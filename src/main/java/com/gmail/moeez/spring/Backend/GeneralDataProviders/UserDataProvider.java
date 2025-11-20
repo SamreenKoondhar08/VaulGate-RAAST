@@ -1,9 +1,6 @@
 package com.gmail.moeez.spring.Backend.GeneralDataProviders;
 
-import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
 import com.gmail.moeez.spring.Backend.Models.User.User;
-import com.gmail.moeez.spring.Backend.Repositories.UserRepository;
-import com.gmail.moeez.spring.Backend.RepositoryImplementations.ChannelUIImplementation;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.UserRepositoryImplementation;
 import com.vaadin.flow.data.provider.DataProvider;
 

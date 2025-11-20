@@ -1,11 +1,7 @@
 package com.gmail.moeez.spring.Backend.Models.NetworkTransactions;
 
 import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
-import com.gmail.moeez.spring.Backend.Models.TransactionCode;
-import com.gmail.moeez.spring.Configuration.persistence.BaseEntity;
 import com.gmail.moeez.spring.Configuration.persistence.IEntity;
-import com.sun.xml.bind.v2.schemagen.xmlschema.List;
-import org.hibernate.annotations.DynamicUpdate;
 
 import javax.persistence.*;
 

@@ -1,7 +1,6 @@
 package com.gmail.moeez.spring.Backend.Repositories.CMSRepositories;
 
 import com.gmail.moeez.spring.Backend.Models.CMS.CMSProduct;
-import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

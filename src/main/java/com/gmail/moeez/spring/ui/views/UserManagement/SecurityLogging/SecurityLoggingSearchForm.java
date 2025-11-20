@@ -69,13 +69,9 @@ public class SecurityLoggingSearchForm extends FormLayout {
         username.setValueChangeMode(ValueChangeMode.EAGER);
         username.addValueChangeListener(event ->{
             this.securityLoggingFilters.setUsername(event.getValue());
-                cancel.setEnabled(true);
-       
-        });
+            cancel.setEnabled(true);
 
-//        List temp2 = Arrays.asList(UserAction.class.getEnumConstants());
-//        List temp = Lists.newArrayList(UserAction.class.getEnumConstants());
-//        List temp2 = Arrays.asList(UserAction.class.getEnumConstants());
+        });
 
         action.setItems(UserAction.getUserActionsList());
         action.setItemLabelGenerator(item -> item.toString());
@@ -84,13 +80,14 @@ public class SecurityLoggingSearchForm extends FormLayout {
         action.setClearButtonVisible(true);
         action.addValueChangeListener(event ->{
             this.securityLoggingFilters.setAction(event.getValue());
-             cancel.setEnabled(true);
+            cancel.setEnabled(true);
         });
 
         tranDateFrom.setPlaceholder(getTranslation("SecurityLog.FromDate"));
         tranDateFrom.setClearButtonVisible(true);
-        tranDateFrom.setRequired(true);
-        tranDateFrom.setRequiredIndicatorVisible(true);
+        // FIX 1: Required properties hata di gayin
+        // tranDateFrom.setRequired(true);
+        // tranDateFrom.setRequiredIndicatorVisible(true);
         tranDateFrom.addValueChangeListener(event ->{
             this.securityLoggingFilters.setTranDateFromFilter(event.getValue());
             cancel.setEnabled(true);
@@ -105,8 +102,9 @@ public class SecurityLoggingSearchForm extends FormLayout {
 
 
         tranDateTo.setClearButtonVisible(true);
-        tranDateTo.setRequired(true);
-        tranDateTo.setRequiredIndicatorVisible(true);
+        // FIX 1: Required properties hata di gayin
+        // tranDateTo.setRequired(true);
+        // tranDateTo.setRequiredIndicatorVisible(true);
         tranDateTo.setPlaceholder(getTranslation("SecurityLog.ToDate"));
         tranDateTo.addValueChangeListener(event ->{
             this.securityLoggingFilters.setTranDateToFilter(event.getValue());
@@ -122,6 +120,8 @@ public class SecurityLoggingSearchForm extends FormLayout {
 
     }
 
+    // SecurityLoggingSearchForm.java
+
     private void initiateBinder(){
         this.securityLoggingFilters.binder.forField(username)
                 .bind(SecurityLoggingFilters::getUsername, SecurityLoggingFilters::setUsername);
@@ -129,25 +129,61 @@ public class SecurityLoggingSearchForm extends FormLayout {
         this.securityLoggingFilters.binder.forField(action)
                 .bind(SecurityLoggingFilters::getAction, SecurityLoggingFilters::setAction);
 
-//        this.securityLoggingFilters.binder.forField(tranDateFrom)
-//                .bind(SecurityLoggingFilters::getTranDateFromFilter, SecurityLoggingFilters::setTranDateFromFilter);
-
+        // --- Date Range Validation (Yeh sahi hai, isko nahi chherenge) ---
         this.securityLoggingFilters.binder.forField(tranDateFrom).withValidator(
-                TranDateFrom ->(TranDateFrom == null && tranDateTo.getValue() == null)
-                        ? true
-                        : TranDateFrom !=null && tranDateTo.getValue() !=null && !TranDateFrom.isAfter(tranDateTo.getValue()),
+                TranDateFrom -> {
+                    if (tranDateTo.getValue() == null) {
+                        return true;
+                    }
+                    return TranDateFrom != null && !TranDateFrom.isAfter(tranDateTo.getValue());
+                },
                 getTranslation("main.KindlyProvideAppropriateDateLength")
         ).bind(SecurityLoggingFilters::getTranDateFromFilter, SecurityLoggingFilters::setTranDateFromFilter);
 
         this.securityLoggingFilters.binder.forField(tranDateTo).withValidator(
-                TranDateTo ->(TranDateTo == null && tranDateFrom.getValue() == null)
-                        ? true
-                        : TranDateTo !=null && tranDateFrom.getValue() !=null && !TranDateTo.isBefore(tranDateFrom.getValue()),
+                TranDateTo -> {
+                    if (tranDateFrom.getValue() == null) {
+                        return true;
+                    }
+                    return TranDateTo != null && !TranDateTo.isBefore(tranDateFrom.getValue());
+                },
                 getTranslation("main.KindlyProvideAppropriateDateLength")
         ).bind(SecurityLoggingFilters::getTranDateToFilter, SecurityLoggingFilters::setTranDateToFilter);
 
-    }
 
+        // --- FIX: Conditional Time Validation ko hata dena hai ---
+
+        // Validation for tranTimeFrom: Agar Date From bhari hai, toh Time From bhi zaroori hai (REMOVE/COMMENT OUT)
+        this.securityLoggingFilters.binder.forField(tranTimeFrom)
+                /*.withValidator( // <-- Yeh line comment out kar di
+                        TranTimeFrom -> {
+                            // Agar tranDateFrom khali hai, toh time optional hai (valid)
+                            if (tranDateFrom.getValue() == null) {
+                                return true;
+                            }
+                            // Agar tranDateFrom bhara hai, toh time zaroori hai
+                            return TranTimeFrom != null;
+                        },
+                        getTranslation("main.TimeRequiredWithDateFrom") // Naya translation key use karein ya hardcode
+                )*/
+                .bind(SecurityLoggingFilters::getTranTimeFromFilter, SecurityLoggingFilters::setTranTimeFromFilter);
+
+        // Validation for tranTimeTo: Agar Date To bhari hai, toh Time To bhi zaroori hai (REMOVE/COMMENT OUT)
+        this.securityLoggingFilters.binder.forField(tranTimeTo)
+                /*.withValidator( // <-- Yeh line comment out kar di
+                        TranTimeTo -> {
+                            // Agar tranDateTo khali hai, toh time optional hai (valid)
+                            if (tranDateTo.getValue() == null) {
+                                return true;
+                            }
+                            // Agar tranDateTo bhara hai, toh time zaroori hai
+                            return TranTimeTo != null;
+                        },
+                        getTranslation("main.TimeRequiredWithDateTo")
+                )*/
+                .bind(SecurityLoggingFilters::getTranTimeToFilter, SecurityLoggingFilters::setTranTimeToFilter);
+
+    }
     private void initiateForm(){
         this.addClassNames(LumoStyles.Padding.Bottom.XS,
                 LumoStyles.Padding.Horizontal.M, LumoStyles.Padding.Top.XS);
@@ -319,4 +355,28 @@ public class SecurityLoggingSearchForm extends FormLayout {
         return (text != null && !text.equals("") )? text : "null";
     }
 
+
+
+    // --- BULK EXPORT GETTER METHODS ---
+    // Yeh methods filters ki values ko SecurityLoggingListView tak pahunchate hain.
+
+    public String getUsernameValue() {
+        return this.securityLoggingFilters.getUsername();
+    }
+
+    public UserAction getActionValue() {
+        return this.securityLoggingFilters.getAction();
+    }
+
+    public java.time.LocalDateTime getDateFromValue() {
+        return this.securityLoggingFilters.getTransactionFromDateTime();
+    }
+
+    public java.time.LocalDateTime getDateToValue() {
+        return this.securityLoggingFilters.getTransactionToDateTime();
+    }
+    // --- BULK EXPORT GETTER METHODS END ---
 }
+
+
+

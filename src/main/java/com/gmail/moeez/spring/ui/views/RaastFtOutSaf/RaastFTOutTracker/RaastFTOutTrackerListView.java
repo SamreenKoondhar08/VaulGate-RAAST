@@ -14,6 +14,7 @@ import com.gmail.moeez.spring.ui.layout.size.Vertical;
 import com.gmail.moeez.spring.ui.util.css.FlexDirection;
 import com.gmail.moeez.spring.ui.views.Home;
 import com.gmail.moeez.spring.ui.views.MainLayout;
+import com.gmail.moeez.spring.ui.views.RaastFtOutSaf.RaastFTInTracker.RaastFTInTrackerFilter;
 import com.gmail.moeez.spring.ui.views.SplitViewFrame;
 import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
@@ -76,6 +77,10 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
     private PaginatedGrid<RaastFTOutTracker> grid;
     private FlexBoxLayout flexBoxLayout;
     private Integer PageSize = 10;
+
+    // Date format for display in Excel bulk download
+    private final SimpleDateFormat EXCEL_DATE_FORMAT = new SimpleDateFormat("M/d/yyyy h:mm:ss a");
+
 
     public RaastFTOutTrackerListView(RaastFTOutTrackerImplementation raastFTOutTrackerImplementation){
         this.raastFTOutTrackerImplementation = raastFTOutTrackerImplementation;
@@ -142,7 +147,7 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
 
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for CURRENT PAGE Download \n");
-            this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+            this.makeExcelFile();
         });
 
         // --- BULK EXPORT/DOWNLOAD  Added by Samreen Koondhar on 05/11/2025----START ---
@@ -179,19 +184,17 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
         serviceNameColumn.setSortProperty("serviceName").setSortable(true).setResizable(true);
 
         ///////// OrigDataElement
+
         Header origDataElementHeader = new Header();
         origDataElementHeader.addClassName("form-header");
         origDataElementHeader.setText(getTranslation("Tracker.OrigDataElement"));
-
-        Grid.Column origDataElementColumn = grid.addColumn(new TextRenderer<RaastFTOutTracker>(
-                        RaastFTOutTracker::getOrigDataElement))
+        Grid.Column origDataElementColumn = this.grid.addColumn(RaastFTOutTracker::getOrigDataElement)
                 .setAutoWidth(true)
                 .setHeader(origDataElementHeader)
-                .setFlexGrow(2)
+                .setFlexGrow(1)
                 .setTextAlign(ColumnTextAlign.START);
-
         origDataElementColumn.setKey("origDataElement");
-        origDataElementColumn.setSortable(false).setResizable(true);
+        origDataElementColumn.setSortProperty("origDataElement").setSortable(true).setResizable(true);
 
 ///////// LogDate
         Header logDateHeader = new Header();
@@ -250,6 +253,7 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
                 Row row = sheet.createRow(++rowNum);
                 row.createCell(index++).setCellValue(raastTracker.getServiceName() != null ? raastTracker.getServiceName() : "NA");
                 row.createCell(index++).setCellValue(raastTracker.getOrigDataElement() != null ? raastTracker.getOrigDataElement() : "NA");
+                // Grid mein getFormattedLogDate() use ho raha hai, toh yahan bhi use kar sakte hain
                 row.createCell(index++).setCellValue(raastTracker.getFormattedLogDate());
             }
 
@@ -311,16 +315,19 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
         Logger.info("Making Excel File for ALL Data Download (RaastFTOutTracker) - ServiceName Filter Applied\n");
 
         try {
-            Date logDateStart = null;
-            Date logDateEnd = null;
+            RaastFTOutTrackerFilter filter = this.raastFTOutTrackerSearchForm.getCurrentFilter();
 
-            String serviceName = this.raastFTOutTrackerSearchForm.getServiceNameValue();
-            String origDataElement = null;
+            Date logDateStart = filter.getLogDateStart();
+            // FIX 1: Agar logDateStart set hai aur logDateEnd nahi hai, toh logDateEnd ko current date set karein.
+            // (Assumed RaastFTOutTrackerFilter mein getLogDateEnd() nahi hai ya hamesha null dega)
+            Date logDateEnd = logDateStart != null ? new Date() : null;
+
+
             List<RaastFTOutTracker> allData = this.raastFTOutTrackerImplementation.findAllRaastOutRecordsForDownload(
                     logDateStart,
-                    logDateEnd,
-                    serviceName,
-                    origDataElement
+                    logDateEnd, // Fixed: null ki jagah conditional new Date() ya null
+                    filter.getServiceName(),
+                    filter.getOrigDataElement()
             );
 
             if (allData.isEmpty()) {
@@ -367,20 +374,29 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
 
                         for (String fieldName : orderedFields) {
                             try {
-                                Field field = findField(clazz, fieldName);
-                                field.setAccessible(true);
-                                Object value = field.get(item);
+                                String cellValue = "NA"; // Default value
 
-                                String cellValue = "";
-                                if (value != null) {
-
-                                    cellValue = value.toString();
+                                // FIX 2: logDate field ko manually format karein kyunki reflection se Date object milega
+                                if (fieldName.equals("logDate")) {
+                                    if (item.getLogDate() != null) {
+                                        cellValue = EXCEL_DATE_FORMAT.format(item.getLogDate());
+                                    }
                                 } else {
-                                    cellValue = "";
+                                    Field field = findField(clazz, fieldName);
+                                    field.setAccessible(true);
+                                    Object value = field.get(item);
+
+                                    if (value != null) {
+                                        cellValue = value.toString();
+                                    }
                                 }
+
                                 row.createCell(colNum++).setCellValue(cellValue);
                             } catch (NoSuchFieldException e) {
                                 row.createCell(colNum++).setCellValue("N/A");
+                            } catch (Exception e) {
+                                Logger.error("Error accessing field " + fieldName + ": " + e.getLocalizedMessage());
+                                row.createCell(colNum++).setCellValue("ERROR");
                             }
                         }
                         // ------------------------------------------------------------------

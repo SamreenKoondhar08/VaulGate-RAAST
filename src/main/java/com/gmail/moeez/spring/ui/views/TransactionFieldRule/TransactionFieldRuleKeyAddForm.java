@@ -154,18 +154,21 @@ public class TransactionFieldRuleKeyAddForm extends FlexBoxLayout {
 		ruleName.setPlaceholder(getTranslation("FRM.TransactionType.Key.ruleName"));
 		ruleName.setRequiredIndicatorVisible(true);
 		ruleName.setReadOnly(this.keyEntity.getId() != null);
+		ruleName.setWidth("100%");
 
 		channelUIComboBox.setPlaceholder(getTranslation("FRM.TransactionType.Key.channelUI"));
 		channelUIComboBox.setRequiredIndicatorVisible(true);
 		channelUIComboBox.setDataProvider(getChannelUIList());
 		channelUIComboBox.setItemLabelGenerator(ChannelUI::getChannelName);
 		channelUIComboBox.setClearButtonVisible(true);
+		channelUIComboBox.setWidth("100%");
 
-		transactionCodeComboBox.setPlaceholder(getTranslation("FRM.TransactionType.Key.respCodes"));
+		transactionCodeComboBox.setPlaceholder(getTranslation("FRM.TransactionFieldRule.Key.txnCodeName"));
 		transactionCodeComboBox.setRequiredIndicatorVisible(true);
 		transactionCodeComboBox.setDataProvider(getTransactionCodeList());
 		transactionCodeComboBox.setItemLabelGenerator(TransactionCode::getTransactionName);
 		transactionCodeComboBox.setClearButtonVisible(true);
+		transactionCodeComboBox.setWidth("100%");
 
 //		description.getStyle().set("maxHeight", "120px");
 //		description.getStyle().set("maxWidth", "150px");

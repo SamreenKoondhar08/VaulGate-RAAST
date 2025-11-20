@@ -473,4 +473,25 @@ public class UserRepositoryImplementation  {
     };
     //endregion
 
+
+
+    // --- BULK EXPORT/DOWNLOAD METHOD Added by Samreen koondhar 06/11/2025----START ---
+
+    public List<User> findAllUsersForDownload(
+            @Param("firstName") String firstName,
+            @Param("lastName") String lastName,
+            @Param("username") String username,
+            @Param("logged") Boolean logged,
+            @Param("status") String status
+    ) {
+        return this.userRepository.findAllUsersForDownload(
+                firstName,
+                lastName,
+                username,
+                logged,
+                status
+        );
+    }
+    // --- BULK EXPORT/DOWNLOAD METHOD Added by Samreen koondhar 06/11/2025----END ---
+
 }

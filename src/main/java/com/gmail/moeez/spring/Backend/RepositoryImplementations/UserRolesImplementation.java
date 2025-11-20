@@ -5,6 +5,7 @@ import com.gmail.moeez.spring.Backend.Models.User.Role;
 import com.gmail.moeez.spring.Backend.Models.User.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -25,4 +26,11 @@ public class UserRolesImplementation {
     };
 
 
+
+    // Bulk Export method ki implementation:
+    public List<Role> findAllRolesForDownload(String roleName) {
+        return this.userRolesRepository.findAllRolesForDownload(roleName);
+    }
 }
+
+

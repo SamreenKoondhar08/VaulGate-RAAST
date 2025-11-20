@@ -295,4 +295,30 @@ public class UsersSearchForm extends FormLayout {
         return (text != null && !text.equals("") )? text : "null";
     }
 
+/// ////// For Bulk Export
+    public String getFirstNameValue() {
+        return firstName.getValue();
+    }
+
+    public String getLastNameValue() {
+        return lastName.getValue();
+    }
+
+    public String getUsernameValue() {
+        return username.getValue();
+    }
+
+    public Boolean getLoggedValue() {
+        EnumCaptions.YesNoBooleanEnum value = logged.getValue();
+        if (value == null) {
+            return null;
+        }
+        return value.getKey().equals("T");
+    }
+
+    public String getStatusValue() {
+        return status.getValue() != null ? status.getValue().getKey() : null;
+    }
+/// //end //
+
 }

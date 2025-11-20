@@ -5,6 +5,7 @@ import com.gmail.moeez.spring.Backend.Models.User.UserAction;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.SecurityLogImplementation;
 import com.gmail.moeez.spring.Configuration.Logging.MyLogger;
 import com.gmail.moeez.spring.Configuration.security.AuthenticaticationAndPermission.Access;
+import com.gmail.moeez.spring.services.BackEndUtility.UserSessionUtility;
 import com.gmail.moeez.spring.ui.components.FlexBoxLayout;
 import com.gmail.moeez.spring.ui.components.MZGrid.MZGrid;
 import com.gmail.moeez.spring.ui.components.MZGrid.PaginatedGrid;
@@ -12,6 +13,7 @@ import com.gmail.moeez.spring.ui.components.detailsdrawer.DetailsDrawer;
 import com.gmail.moeez.spring.ui.components.detailsdrawer.DetailsDrawerHeader;
 import com.gmail.moeez.spring.ui.layout.size.Horizontal;
 import com.gmail.moeez.spring.ui.layout.size.Vertical;
+import com.gmail.moeez.spring.ui.util.LumoStyles; // Isko import karna zaroori hai!
 import com.gmail.moeez.spring.ui.util.UIUtils;
 import com.gmail.moeez.spring.ui.util.css.BoxSizing;
 import com.gmail.moeez.spring.ui.util.css.FlexDirection;
@@ -20,18 +22,19 @@ import com.gmail.moeez.spring.ui.util.css.Overflow;
 import com.gmail.moeez.spring.ui.views.Home;
 import com.gmail.moeez.spring.ui.views.MainLayout;
 import com.gmail.moeez.spring.ui.views.SplitViewFrame;
-import com.gmail.moeez.spring.services.BackEndUtility.UserSessionUtility;
-import com.gmail.moeez.spring.services.EnumCaptions;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.KeyNotifier;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Header;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.data.provider.Query;
-import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
@@ -50,7 +53,13 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Route(value="security-logging", layout = MainLayout.class)
@@ -69,6 +78,23 @@ public class SecurityLoggingListView extends SplitViewFrame implements BeforeEnt
     private Integer PageSize = 10;
     private DetailsDrawer detailsDrawer;
     private DetailsDrawerHeader detailsDrawerHeader;
+
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    private static final Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
+            new LinkedHashMap<String, String>() {{
+                put("username", "SecurityLog.username");
+                put("action", "SecurityLog.action");
+                put("accessName", "SecurityLog.accessName");
+                put("requestIp", "SecurityLog.requestIp");
+                put("logLevel", "SecurityLog.logLevel");
+                put("logTime", "SecurityLog.logTime");
+            }}
+    );
+
+    private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
+    );
 
 
     @Override
@@ -137,21 +163,16 @@ public class SecurityLoggingListView extends SplitViewFrame implements BeforeEnt
     private void showDetails(SecurityLog entity) {
         detailsDrawer.setContent(new SecurityLoggingSliderDetails(entity));
 
-        /// Added by Hiba 17 Nov for logs
         log(entity);
-        ///
         detailsDrawer.show();
-//        secLog(UserAction.VIEW, entity);
     }
 
 
-    ////// Added by Hiba 17 Nov for logs
     public void log(SecurityLog entity){
 
         Logger.info("The SecurityLogging Grid selected , Access Name: "+entity.getAccessName() + "\n");
 
     }
-    /////
 
 
     private Component createSearchForm() {
@@ -161,14 +182,32 @@ public class SecurityLoggingListView extends SplitViewFrame implements BeforeEnt
         return content;
     }
 
+
     private Component createMZGrid(){
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
-        this.mzGrid.getGrid().setRowsDraggable(false);
+//        this.mzGrid.getGrid().setRowsDraggable(false);
+
+
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             makeExcelFile();
-            this.mzGrid.DownloadExcelFileButton.setEnabled(true);
+            this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
+
+
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+            this.handleBulkDownloadClick();
+        });
+
+
+        Component header = this.mzGrid.getTableHeader();
+        if (header instanceof FlexBoxLayout) {
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
         return this.mzGrid;
     }
 
@@ -241,7 +280,7 @@ public class SecurityLoggingListView extends SplitViewFrame implements BeforeEnt
         logTimeHeader.addClassName("form-header");
         logTimeHeader.setText(getTranslation("SecurityLog.logTime"));
         Grid.Column logTime = grid.addColumn(securityLog ->  securityLog.getActivityTime() != null ?
-                UIUtils.getLocalDateTime(securityLog.getActivityTime()) : "NA")
+                        UIUtils.getLocalDateTime(securityLog.getActivityTime()) : "NA")
                 .setAutoWidth(true)
                 .setHeader(logTimeHeader)
                 .setFlexGrow(0)
@@ -276,7 +315,7 @@ public class SecurityLoggingListView extends SplitViewFrame implements BeforeEnt
             headerFont.setBold(true);
             CellStyle headerCellStyle = workbook.createCellStyle();
             headerCellStyle.setFont(headerFont);
-            // Create a Row
+
             Row headerRow = sheet.createRow(0);
 
             for (int initializer = 0; initializer < columns.length; initializer++) {
@@ -303,7 +342,7 @@ public class SecurityLoggingListView extends SplitViewFrame implements BeforeEnt
 
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
-                    new StreamResource("grid.xlsx",  new InputStreamFactory() {
+                    new StreamResource("SecurityLog.xlsx",  new InputStreamFactory() {
                         @Override
                         public InputStream createInputStream() {
                             return new ByteArrayInputStream(bytes);
@@ -327,7 +366,6 @@ public class SecurityLoggingListView extends SplitViewFrame implements BeforeEnt
         try {
             workbook.write(bos);
         }
-        //Very important , never remove or never not use
         finally {
             bos.close();
         }
@@ -336,5 +374,97 @@ public class SecurityLoggingListView extends SplitViewFrame implements BeforeEnt
 
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
+    }
+
+    private void handleBulkDownloadClick() {
+        Logger.info("Starting Bulk Download for all Security Logs with applied filters.\n");
+
+        try {
+
+            String username = this.securityLoggingSearchForm.getUsernameValue();
+            UserAction action = this.securityLoggingSearchForm.getActionValue();
+            LocalDateTime dateFrom = this.securityLoggingSearchForm.getDateFromValue();
+            LocalDateTime dateTo = this.securityLoggingSearchForm.getDateToValue();
+
+            List<SecurityLog> allData = this.securityLogImplementation.findAllForDownload(
+                    username,
+                    action,
+                    dateFrom,
+                    dateTo
+            );
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    XSSFWorkbook workbook = new XSSFWorkbook();
+                    XSSFSheet sheet = workbook.createSheet("SecurityLogs");
+
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+                    CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+
+                    List<String> orderedFields = EXCEL_COLUMNS_ORDER;
+
+                    Row headerRow = sheet.createRow(0);
+                    int colNum = 0;
+
+                    for (String fieldName : orderedFields) {
+                        String userFriendlyName = EXCEL_COLUMNS_MAP.getOrDefault(fieldName, fieldName);
+                        Cell cell = headerRow.createCell(colNum++);
+                        cell.setCellValue(getTranslation(userFriendlyName));
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+                    int rowNum = 1;
+                    for (SecurityLog data : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        colNum = 0;
+
+                        for (String fieldName : orderedFields) {
+                            String cellValue = "NA";
+                            if (fieldName.equals("username")) {
+                                cellValue = data.getUsername() != null ? data.getUsername() : "NA";
+                            } else if (fieldName.equals("action")) {
+                                cellValue = data.getAction() != null ? data.getAction().toString() : "NA";
+                            } else if (fieldName.equals("accessName")) {
+                                cellValue = data.getAccessName() != null ? data.getAccessName() : "NA";
+                            } else if (fieldName.equals("requestIp")) {
+                                cellValue = data.getRequestIp() != null ? data.getRequestIp() : "NA";
+                            } else if (fieldName.equals("logLevel")) {
+                                cellValue = data.getLogLevel() != null ? data.getLogLevel().name() : "NA";
+                            } else if (fieldName.equals("logTime")) {
+                                cellValue = data.getActivityTime() != null ? DATE_TIME_FORMATTER.format(data.getActivityTime()) : "NA";
+                            }
+                            row.createCell(colNum++).setCellValue(cellValue);
+                        }
+                    }
+
+
+                    for (int i = 0; i < orderedFields.size(); i++) {
+                        sheet.autoSizeColumn(i);
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Excel Generation for Security Log Bulk Download: " + ExceptionUtils.getStackTrace(e));
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            this.mzGrid.downloadAllAsExcel("SecurityLogs", excelGenerator::get);
+
+        } catch (Exception e) {
+            Logger.error("Download All button click error (Security Logs List View): " + ExceptionUtils.getStackTrace(e));
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
     }
 }

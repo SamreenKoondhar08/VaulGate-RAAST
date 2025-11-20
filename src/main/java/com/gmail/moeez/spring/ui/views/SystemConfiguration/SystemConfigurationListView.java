@@ -17,6 +17,7 @@ import com.gmail.moeez.spring.ui.layout.size.Vertical;
 import com.gmail.moeez.spring.ui.util.css.FlexDirection;
 import com.gmail.moeez.spring.ui.views.Home;
 import com.gmail.moeez.spring.ui.views.MainLayout;
+import com.gmail.moeez.spring.ui.views.RaastFtOutSaf.RaastFtOutSafFilter;
 import com.gmail.moeez.spring.ui.views.SplitViewFrame;
 import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
@@ -171,14 +172,15 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
     }
 
 
-    private PaginatedGrid createGrid() {
+    private PaginatedGrid<SystemConfig> createGrid() {
         this.grid = new PaginatedGrid<>();
         this.grid.setSelectionMode(Grid.SelectionMode.NONE);
 
+        // Identifier Column (No change)
         Header identifierHeader = new Header();
         identifierHeader.addClassName("form-header");
         identifierHeader.setText(getTranslation("SystemConfig.Identifier"));
-        Grid.Column identifierColumn = this.grid.addColumn(SystemConfig::getIdentifier)
+        Grid.Column<SystemConfig> identifierColumn = this.grid.addColumn(SystemConfig::getIdentifier)
                 .setAutoWidth(true)
                 .setHeader(identifierHeader)
                 .setFlexGrow(1)
@@ -186,11 +188,12 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
         identifierColumn.setKey("identifier");
         identifierColumn.setSortProperty("identifier").setSortable(true).setResizable(true);
 
+        // Value Column (Updated with custom Comparator)
         Header valueHeader = new Header();
         valueHeader.addClassName("form-header");
         valueHeader.setText(getTranslation("SystemConfig.Value"));
 
-        Grid.Column valueColumn = grid.addColumn(new TextRenderer<>(
+        Grid.Column<SystemConfig> valueColumn = grid.addColumn(new TextRenderer<>(
                         systemConfig -> {
                             String value = systemConfig.getValue();
 
@@ -208,8 +211,38 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
                 .setTextAlign(ColumnTextAlign.START);
 
         valueColumn.setKey("value");
-        valueColumn.setSortProperty("value");
+
+        // **IMPORTANT:** Custom Comparator lagaya gaya hai
+        // Yeh Comparator 'getValue()' se String ko lekar usko numeric/boolean order mein sort karega.
+        valueColumn.setComparator(
+                (config1, config2) -> {
+                    String val1 = config1.getValue();
+                    String val2 = config2.getValue();
+
+                    // Sort Order: "1"/"true" (Enabled) pehle aayenge
+                    int sortVal1 = (val1 != null && (val1.equals("1") || val1.equalsIgnoreCase("true"))) ? 1 : 0;
+                    int sortVal2 = (val2 != null && (val2.equals("1") || val2.equalsIgnoreCase("true"))) ? 1 : 0;
+
+                    // Agar dono values 1 ya 0 hain, toh unhe compare karein (jisse 1 > 0 sorting hogi)
+                    if (sortVal1 != sortVal2) {
+                        return Integer.compare(sortVal1, sortVal2);
+                    }
+
+                    // Agar dono values "1" / "true" ya "0" / "false" nahi hain (ya same hain),
+                    // toh unko default String compare se sort karein.
+                    if (val1 != null && val2 != null) {
+                        return val1.compareTo(val2);
+                    } else if (val1 != null) {
+                        return 1;
+                    } else if (val2 != null) {
+                        return -1;
+                    }
+                    return 0; // Dono null
+                }
+        );
+        // setSortProperty ko yahan se hata diya gaya hai taake sirf Comparator use ho
         valueColumn.setSortable(true).setResizable(true);
+
         return grid;
     }
 
@@ -235,11 +268,11 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
 
         try {
 
-            String identifier = this.systemConfigurationSearchForm.getIdentifierValue();
+            SystemConfigurationFilter filter = this.systemConfigurationSearchForm.getCurrentFilter();
 
             List<SystemConfig> allData = this.systemConfigImplementation.findAllSystemRecordsForDownload(
-                    identifier
-            );
+                    filter.getIdentifierFilter());
+
 
             if (allData.isEmpty()) {
                 Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);

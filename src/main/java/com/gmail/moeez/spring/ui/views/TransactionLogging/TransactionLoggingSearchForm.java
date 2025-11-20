@@ -4,7 +4,6 @@ package com.gmail.moeez.spring.ui.views.TransactionLogging;
 import com.gmail.moeez.spring.Backend.GeneralDataProviders.*;
 import com.gmail.moeez.spring.Backend.Models.Biller.BillerConfiguration;
 import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
-import com.gmail.moeez.spring.Backend.Models.IllicoRequestTransactionCodes;
 import com.gmail.moeez.spring.Backend.Models.SwitchRespCodes;
 import com.gmail.moeez.spring.Backend.Models.TransactionCode;
 import com.gmail.moeez.spring.Backend.Models.TransactionLog;
@@ -35,8 +34,6 @@ import com.vaadin.flow.data.provider.DataProvider;
 import com.vaadin.flow.data.provider.SortDirection;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.spring.SpringVaadinSession;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -395,20 +392,25 @@ public class TransactionLoggingSearchForm extends FormLayout {
 //        this.transactionLogFilter.binder.forField(illicoRequestTransactionCodesComboBox)
 //                .bind(TransactionLogFilter::getIllicoRequestTransactionCodes, TransactionLogFilter::setIllicoRequestTransactionCodes);
 
-        this.transactionLogFilter.binder.forField(tranDateFrom).withValidator(
-                TranDateFrom ->(TranDateFrom == null && tranDateTo.getValue() == null)
-                        ? true
-                        : TranDateFrom !=null && tranDateTo.getValue() !=null && !TranDateFrom.isAfter(tranDateTo.getValue()),
-                getTranslation("main.KindlyProvideAppropriateDateLength")
-        ).bind(TransactionLogFilter::getTranDateFromFilter, TransactionLogFilter::setTranDateFromFilter);
+        // TranDateFrom Validator
+        this.transactionLogFilter.binder.forField(tranDateFrom)
+                .asRequired(getTranslation("main.KindlyProvideAppropriateDateLength")) // Khali hone par error
+                .withValidator(
+                        TranDateFrom -> (TranDateFrom == null || tranDateTo.getValue() == null)
+                                ? true
+                                : !TranDateFrom.isAfter(tranDateTo.getValue()),
+                        getTranslation("main.KindlyProvideAppropriateDateLength") // Date order galat hone par error
+                ).bind(TransactionLogFilter::getTranDateFromFilter, TransactionLogFilter::setTranDateFromFilter);
 
-        this.transactionLogFilter.binder.forField(tranDateTo).withValidator(
-                TranDateTo ->(TranDateTo == null && tranDateFrom.getValue() == null)
-                        ? true
-                        : TranDateTo !=null && tranDateFrom.getValue() !=null && !TranDateTo.isBefore(tranDateFrom.getValue()),
-                getTranslation("main.KindlyProvideAppropriateDateLength")
-        ).bind(TransactionLogFilter::getTranDateToFilter, TransactionLogFilter::setTranDateToFilter);
-
+        // TranDateTo Validator
+        this.transactionLogFilter.binder.forField(tranDateTo)
+                .asRequired(getTranslation("main.KindlyProvideAppropriateDateLength")) // Khali hone par error
+                .withValidator(
+                        TranDateTo -> (TranDateTo == null || tranDateFrom.getValue() == null)
+                                ? true
+                                : !TranDateTo.isBefore(tranDateFrom.getValue()),
+                        getTranslation("main.KindlyProvideAppropriateDateLength") // Date order galat hone par error
+                ).bind(TransactionLogFilter::getTranDateToFilter, TransactionLogFilter::setTranDateToFilter);
     }
 
     private void initiateForm(){
@@ -687,4 +689,9 @@ public class TransactionLoggingSearchForm extends FormLayout {
 
     }
 /// end//
+
+
+public TransactionLogFilter getCurrentFilter() {
+    return this.transactionLogFilter;
+}
 }

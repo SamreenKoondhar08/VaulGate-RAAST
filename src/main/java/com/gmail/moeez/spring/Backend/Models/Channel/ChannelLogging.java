@@ -25,6 +25,9 @@ public class ChannelLogging extends BaseEntity<Long> {
             })
     private Long id;
 
+    public ChannelLogging() {
+    }
+
     @Override
     public Long getId() {
         return id;
@@ -37,7 +40,7 @@ public class ChannelLogging extends BaseEntity<Long> {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "UPDATEBY_USERID")
-    private User updateByUser;
+    private User update_user;
 
     @Column(name = "UPDATE_DATETIME")
     private String updateDateTime;
@@ -57,6 +60,66 @@ public class ChannelLogging extends BaseEntity<Long> {
     @Column(name="CHANNEL_ID")
     private String channelId;
 
+
+    ////
+//    @Column(name = "NETNAME")
+//    private String channelName;
+//
+
+//    @Column(name = "NET_TYPE")
+//    private String networkType;
+//
+//
+//    @Column(name = "UIFLAG")
+//    private String ui_flag;
+
+
+//    public String getUi_flag() {
+//        return ui_flag;
+//    }
+//
+//    public void setUi_flag(String ui_flag) {
+//        this.ui_flag = ui_flag;
+//    }
+
+    ////
+//    public String getChannelName() {
+//        return channelName;
+//    }
+//
+//    public void setChannelName(String channelName) {
+//        this.channelName = channelName;
+//    }
+//
+//    public String getNetworkType() {
+//        return networkType;
+//    }
+//
+//    public void setNetworkType(String networkType) {
+//        this.networkType = networkType;
+//    }
+//
+//
+//    public String getIp() {
+//        return ip;
+//    }
+//
+//    public void setIp(String ip) {
+//        this.ip = ip;
+//    }
+//
+//    public String getPort() {
+//        return port;
+//    }
+//
+//    public void setPort(String port) {
+//        this.port = port;
+//    }
+
+    ///
+
+
+
     public String getChannelId() {
         return channelId;
     }
@@ -65,13 +128,12 @@ public class ChannelLogging extends BaseEntity<Long> {
         this.channelId = channelId;
     }
 
-
-    public User getUpdateByUser() {
-        return updateByUser;
+    public User getUpdate_user() {
+        return update_user;
     }
 
-    public void setUpdateByUser(User scrutinyUser) {
-        this.updateByUser = scrutinyUser;
+    public void setUpdate_user(User update_user) {
+        this.update_user = update_user;
     }
 
     public String getUpdateDateTime() {

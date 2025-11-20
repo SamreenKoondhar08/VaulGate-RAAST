@@ -250,7 +250,7 @@ public class ChannelConfigurationLoginListView extends SplitViewFrame implements
         Header channelUserNameHeader = new Header();
         channelUserNameHeader.addClassName("form-header");
         channelUserNameHeader.setText(getTranslation("ChannelConfigurationLogin.UserName"));
-        Grid.Column channelUserName = grid.addColumn(channelLogging -> channelLogging.getUpdateByUser() != null ? channelLogging.getUpdateByUser().getUsername() : "NA")
+        Grid.Column channelUserName = grid.addColumn(channelLogging -> channelLogging.getUpdate_user() != null ? channelLogging.getUpdate_user().getUsername() : "NA")
                 //Grid.Column channelUserName = grid.addColumn(ChannelLogging::getUserName)
                 .setAutoWidth(true)
                 .setHeader(channelUserNameHeader)
@@ -392,7 +392,7 @@ public class ChannelConfigurationLoginListView extends SplitViewFrame implements
                 row.createCell(index++).setCellValue(entity.getNewPort() != null ? entity.getNewPort() : "NA");
                 row.createCell(index++).setCellValue(entity.getOldIp() != null ? entity.getOldIp() : "NA");
                 row.createCell(index++).setCellValue(entity.getOldPort() != null ? entity.getOldPort() : "NA");
-                row.createCell(index++).setCellValue(entity.getUpdateByUser()!= null ?   entity.getUpdateByUser().getUsername(): "NA");
+                row.createCell(index++).setCellValue(entity. getUpdate_user()!= null ?   entity. getUpdate_user().getUsername(): "NA");
                 row.createCell(index++).setCellValue(entity.getUpdateDateTime()!= null ?   entity.getUpdateDateTime(): "NA");
                 row.createCell(index++).setCellValue(entity.getChannelId()!= null ?   entity.getChannelId(): "NA");
 

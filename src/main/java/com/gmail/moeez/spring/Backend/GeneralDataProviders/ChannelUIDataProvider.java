@@ -4,7 +4,6 @@ import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.ChannelUIImplementation;
 import com.vaadin.flow.data.provider.DataProvider;
 
-import java.util.List;
 import java.util.Optional;
 
 public class ChannelUIDataProvider {

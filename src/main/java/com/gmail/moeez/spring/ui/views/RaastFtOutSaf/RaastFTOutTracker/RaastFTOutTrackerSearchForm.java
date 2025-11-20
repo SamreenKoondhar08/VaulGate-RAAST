@@ -9,6 +9,7 @@ import com.gmail.moeez.spring.ui.components.MZGrid.MZGrid;
 import com.gmail.moeez.spring.ui.util.GridSortFields;
 import com.gmail.moeez.spring.ui.util.LumoStyles;
 import com.gmail.moeez.spring.ui.util.UIUtils;
+import com.gmail.moeez.spring.ui.views.RaastFtOutSaf.RaastFTInTracker.RaastFTInTrackerFilter;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.formlayout.FormLayout;
@@ -229,11 +230,9 @@ public class RaastFTOutTrackerSearchForm extends FormLayout {
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }
+    /// //////
 
-    public String getServiceNameValue() {
-        if (this.serviceName != null && this.serviceName.getValue() != null) {
-            return this.serviceName.getValue();
-        }
-        return null;
+    public RaastFTOutTrackerFilter getCurrentFilter() {
+        return this.raastFTOutTrackerFilter;
     }
 }

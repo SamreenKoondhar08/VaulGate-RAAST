@@ -14,6 +14,7 @@ import com.gmail.moeez.spring.ui.layout.size.Horizontal;
 import com.gmail.moeez.spring.ui.layout.size.Vertical;
 import com.gmail.moeez.spring.ui.util.css.FlexDirection;
 import com.gmail.moeez.spring.ui.views.Home;
+import com.gmail.moeez.spring.ui.views.RaastAccessToken.RaastAccessTokenFilter;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -54,6 +55,23 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import java.util.List;
 import org.apache.poi.ss.usermodel.Font;
+
+import com.vaadin.flow.data.provider.Query;
+import com.vaadin.flow.server.InputStreamFactory;
+import com.vaadin.flow.server.StreamRegistration;
+import com.vaadin.flow.server.StreamResource;
+import com.vaadin.flow.server.VaadinSession;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.io.*;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.Comparator;
 /**
  * Created by Samreen Koondhar on 30/09/2025.
  */
@@ -139,7 +157,7 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
 
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for CURRENT PAGE Download \n");
-            this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+            this.makeExcelFile();
         });
 
         // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 04/11/2025----START ---
@@ -339,12 +357,16 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
                 .setTextAlign(ColumnTextAlign.START);
         respCodeColumn.setKey("respcode").setSortProperty("respcode").setSortable(true).setResizable(true);
 
+
+
         // --- Re-Txn Signal Column ---
+
+
         Header reTxnSignalHeader = new Header();
         reTxnSignalHeader.addClassName("form-header");
         reTxnSignalHeader.setText(getTranslation("RaastFtOutSaf.RetransmitSignal"));
 
-        Grid.Column reTxnSignalColumn = this.grid.addColumn(new TextRenderer<>(
+        Grid.Column<RaastFtOutSaf> reTxnSignalColumn = this.grid.addColumn(new TextRenderer<>(
                         raastRecord -> {
                             String signal = raastRecord.getRetransmitSignal();
 
@@ -363,9 +385,16 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
                 .setHeader(reTxnSignalHeader)
                 .setTextAlign(ColumnTextAlign.START);
 
-        reTxnSignalColumn.setKey("retransmitSignal").setSortProperty("retransmitSignal").setSortable(true).setResizable(true);
+        reTxnSignalColumn
+                .setKey("retransmitSignal")
+                .setSortable(true)
+                .setResizable(true)
+                .setComparator(Comparator.comparing(
+                        RaastFtOutSaf::getRetransmitSignal,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                ));
 
-
+////////////////
 
         Header isFirstAttemptHeader = new Header();
         isFirstAttemptHeader.addClassName("form-header");
@@ -586,6 +615,155 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
             return xmlContent;
         }
     }
+
+    private void makeExcelFile() {
+        try {
+            Logger.info("Making Excel File For Download Grid (RaastFtOutSaf - Current Page) \n");
+
+            List<RaastFtOutSaf> list = this.grid.getDataProvider()
+                    .fetch(new Query<>())
+                    .collect(Collectors.toList());
+
+            if (list.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            XSSFWorkbook workbook = new XSSFWorkbook();
+            XSSFSheet sheet = workbook.createSheet("grid");
+
+            // --- Styles Setup ---
+            Font headerFont = workbook.createFont();
+            headerFont.setBold(true);
+            CellStyle headerCellStyle = workbook.createCellStyle();
+            headerCellStyle.setFont(headerFont);
+
+            // ✅ Date Cell Style (Log Date Fix)
+            CellStyle dateCellStyle = workbook.createCellStyle();
+            dateCellStyle.setDataFormat(workbook.createDataFormat().getFormat("yyyy-MM-dd HH:mm:ss"));
+            dateCellStyle.setFont(headerFont);
+
+            // **1. Columns array UPDATED:** Document aur Inquiry Document ko add kiya gaya hai
+            String[] columns = {
+                    getTranslation("RaastFtOutSaf.TxnRefNum"),
+                    getTranslation("RaastFtOutSaf.ServiceName"),
+                    getTranslation("RaastFtOutSaf.Counter"),
+                    getTranslation("RaastFtOutSaf.LogDate"),
+                    // ✅ Naye Columns ADDED
+                    getTranslation("RaastFtOutSaf.Document"),
+                    getTranslation("RaastFtOutSaf.InquiryDocument"),
+                    getTranslation("RaastFtOutSaf.IsDeleted"),
+                    getTranslation("RaastFtOutSaf.RespCode"),
+                    getTranslation("RaastFtOutSaf.RetransmitSignal"),
+                    getTranslation("RaastFtOutSaf.IsFirstAttempt"),
+                    getTranslation("RaastFtOutSaf.IsOnlyReversal"),
+
+            };
+
+            // 2. Header Row (Ismein koi change nahi, bas naye columns bhi include ho jayenge)
+            int rowNum = 0;
+            Row headerRow = sheet.createRow(0);
+
+            for (int initializer = 0; initializer < columns.length; initializer++) {
+                sheet.autoSizeColumn(initializer);
+                Cell cell = headerRow.createCell(initializer);
+                cell.setCellValue(columns[initializer]);
+                cell.setCellStyle(headerCellStyle);
+            }
+
+            // 3. Data Rows
+            for (RaastFtOutSaf raastRecord : list) {
+                int index = 0;
+                Row row = sheet.createRow(++rowNum);
+
+                // 1. TxnRefNum
+                row.createCell(index++).setCellValue(raastRecord.getTxnRefNum() != null ? raastRecord.getTxnRefNum() : "NA");
+
+                // 2. ServiceName
+                row.createCell(index++).setCellValue(raastRecord.getServiceName() != null ? raastRecord.getServiceName() : "NA");
+
+                // 3. Counter
+                row.createCell(index++).setCellValue(raastRecord.getCounter() != null ? raastRecord.getCounter().toString() : "NA");
+
+                // 4. LogDate (Applying Date Fix)
+                Cell dateCell = row.createCell(index++);
+                if (raastRecord.getLogDate() != null) {
+                    dateCell.setCellValue(raastRecord.getLogDate());
+                    dateCell.setCellStyle(dateCellStyle);
+                } else {
+                    dateCell.setCellValue("NA");
+                }
+
+                // ✅ 10. Document (Naya Column Data)
+                row.createCell(index++).setCellValue(raastRecord.getDocument() != null ? raastRecord.getDocument() : "NA");
+
+                // ✅ 11. InquiryDocument (Naya Column Data)
+                row.createCell(index++).setCellValue(raastRecord.getInquiryDocument() != null ? raastRecord.getInquiryDocument() : "NA");
+
+                // 5. IsDeleted (Logic applied)
+                String deleted = raastRecord.getIsDeleted();
+                String isDeletedValue = ("1".equals(deleted) || "Y".equalsIgnoreCase(deleted)) ? getTranslation("main.Yes") :
+                        (("0".equals(deleted) || "N".equalsIgnoreCase(deleted)) ? getTranslation("main.No") : (deleted != null ? deleted : "NA"));
+                row.createCell(index++).setCellValue(isDeletedValue);
+
+                // 6. RespCode
+                row.createCell(index++).setCellValue(raastRecord.getRespcode() != null ? raastRecord.getRespcode() : "NA");
+
+                // 7. RetransmitSignal (Logic applied)
+                String signal = raastRecord.getRetransmitSignal();
+                String signalValue = (signal != null && signal.equals("1")) ? "Yes" :
+                        ((signal != null && signal.equals("0")) ? "No" : (signal != null ? signal : "NA"));
+                row.createCell(index++).setCellValue(signalValue);
+
+                // 8. IsFirstAttempt (Logic applied)
+                String firstAttempt = raastRecord.getIsFirstAttempt();
+                String firstAttemptValue = ("1".equals(firstAttempt) || "Y".equalsIgnoreCase(firstAttempt)) ? getTranslation("main.Yes") :
+                        (("0".equals(firstAttempt) || "N".equalsIgnoreCase(firstAttempt)) ? getTranslation("main.No") : (firstAttempt != null ? firstAttempt : "NA"));
+                row.createCell(index++).setCellValue(firstAttemptValue);
+
+                // 9. IsOnlyReversal (Logic applied)
+                String reversal = raastRecord.getIsOnlyReversal();
+                String reversalValue = ("1".equals(reversal)) ? getTranslation("main.Yes") :
+                        (("0".equals(reversal)) ? getTranslation("main.No") : (reversal != null ? reversal : "NA"));
+                row.createCell(index++).setCellValue(reversalValue);
+
+
+            }
+
+            // Auto size columns (Yeh step automatically naye columns ko bhi adjust kar dega)
+            for (int initializer = 0; initializer < columns.length; initializer++) {
+                sheet.autoSizeColumn(initializer);
+            }
+
+            // 4. Download Trigger
+            byte[] bytes = convertToByteArray(workbook);
+            StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
+                    new StreamResource("Raast_Fund_Transfer_Outbound_SAF.xlsx",  new InputStreamFactory() {
+                        @Override
+                        public InputStream createInputStream() {
+                            return new ByteArrayInputStream(bytes);
+                        }
+                    })
+            );
+            UI.getCurrent().getPage().setLocation(registration.getResourceUri());
+
+        }
+        catch (Exception e) {
+            Logger.error("Error in Downloading File(RaastFtOutSaf - makeExcelFile): \n" + ExceptionUtils.getStackTrace(e));
+        }
+    }
+    // convertToByteArray method wahi rahega, usmein koi change nahi hai
+    private byte[] convertToByteArray(XSSFWorkbook workbook) throws Exception{
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        try {
+            workbook.write(bos);
+        }
+        finally {
+            bos.close();
+        }
+        return bos.toByteArray();
+    }
+
     // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 04/11/2025----START ---
     private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = java.util.Collections.unmodifiableMap(
             new java.util.LinkedHashMap<String, String>() {{
@@ -611,28 +789,18 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
         Logger.info("Making Excel File for ALL Data Download (RaastFtOutSaf) \n");
 
         try {
-            Date logDateStart = null;
-            Date logDateEnd = null;
-
-            String isDeleted = null;
-            String respcode = null;
-            String retransmitSignal = null;
-            String isFirstAttempt = null;
-
-            String txnRefNum = this.raastFtOutSafSearchForm.gettxnRefNumValue();
-            String serviceName = null;
-            String isOnlyReversal = null;
+            RaastFtOutSafFilter filter = this.raastFtOutSafSearchForm.getCurrentFilter();
 
             List<RaastFtOutSaf> allData = this.raastFtOutSafImplementation.findAllRaastRecordsForDownload(
-                    logDateStart,
-                    logDateEnd,
-                    isDeleted,
-                    respcode,
-                    retransmitSignal,
-                    isFirstAttempt,
-                    txnRefNum,
-                    serviceName,
-                    isOnlyReversal
+                    filter.getLogDateStart(),
+                    filter.getLogDateEnd(),
+                    filter.getIsDeleted(),
+                    filter.getRespcode(),
+                    filter.getRetransmitSignal(),
+                    filter.getIsFirstAttempt(),
+                    filter.getTxnRefNum(),
+                    filter.getServiceName(),
+                    filter.getIsOnlyReversal()
             );
 
             if (allData.isEmpty()) {

@@ -1,25 +1,18 @@
 package com.gmail.moeez.spring.ui.views.NotificationsConfig;
 
-import com.gmail.moeez.spring.Backend.Models.AgentPortalWsEntity;
-import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
 import com.gmail.moeez.spring.Backend.Models.Notifications.NotificationsConfig;
 import com.gmail.moeez.spring.Backend.Models.User.UserAction;
-import com.gmail.moeez.spring.Backend.RepositoryImplementations.ChannelUIImplementation;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.Notifications.NotificationsConfigImplementation;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.SecurityLogImplementation;
 import com.gmail.moeez.spring.Configuration.Logging.MyLogger;
-import com.gmail.moeez.spring.services.EnumCaptions;
-import com.gmail.moeez.spring.services.RequestHandler;
 import com.gmail.moeez.spring.ui.components.detailsdrawer.DetailsDrawer;
 import com.gmail.moeez.spring.ui.util.LumoStyles;
 import com.gmail.moeez.spring.ui.util.UIUtils;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.provider.ConfigurableFilterDataProvider;
 import com.vaadin.flow.spring.SpringVaadinSession;
 import org.apache.commons.lang3.exception.ExceptionUtils;

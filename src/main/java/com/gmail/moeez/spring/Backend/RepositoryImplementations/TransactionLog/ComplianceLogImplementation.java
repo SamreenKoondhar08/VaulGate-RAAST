@@ -2,7 +2,6 @@ package com.gmail.moeez.spring.Backend.RepositoryImplementations.TransactionLog;
 
 import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
 import com.gmail.moeez.spring.Backend.Models.ComplianceLog;
-import com.gmail.moeez.spring.Backend.Models.IllicoRequestTransactionCodes;
 import com.gmail.moeez.spring.Backend.Models.MVTransactionLog;
 import com.gmail.moeez.spring.Backend.Models.SwitchRespCodes;
 import com.gmail.moeez.spring.Backend.Repositories.ComplianceLogRepository;
@@ -10,20 +9,14 @@ import com.gmail.moeez.spring.Backend.Repositories.MaterializedViewsRepository.M
 import com.gmail.moeez.spring.services.BackEndUtility.BackEndUtils;
 import com.gmail.moeez.spring.services.OffsetBasedPageRequest;
 import com.gmail.moeez.spring.ui.util.GridSortFields;
-import com.gmail.moeez.spring.ui.views.GooglemapsCustomers.CustomTransactionLogGroupBy;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import javax.management.StandardEmitterMBean;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.logging.Logger;
 
 @Service
 public class ComplianceLogImplementation {

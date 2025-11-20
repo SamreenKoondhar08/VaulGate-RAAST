@@ -1,10 +1,9 @@
 package com.gmail.moeez.spring.Backend.GeneralDataProviders;
 
 import com.gmail.moeez.spring.Backend.Models.Biller.BillerConfiguration;
-import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.Biller.BillerConfigImplementation;
-import com.gmail.moeez.spring.Backend.RepositoryImplementations.ChannelUIImplementation;
 import com.vaadin.flow.data.provider.DataProvider;
+
 
 import java.util.Optional;
 

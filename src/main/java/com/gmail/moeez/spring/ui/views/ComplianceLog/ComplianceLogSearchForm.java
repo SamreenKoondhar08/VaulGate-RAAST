@@ -5,7 +5,6 @@ import com.gmail.moeez.spring.Backend.GeneralDataProviders.*;
 import com.gmail.moeez.spring.Backend.Models.Biller.BillerConfiguration;
 import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
 import com.gmail.moeez.spring.Backend.Models.ComplianceLog;
-import com.gmail.moeez.spring.Backend.Models.IllicoRequestTransactionCodes;
 import com.gmail.moeez.spring.Backend.Models.SwitchRespCodes;
 import com.gmail.moeez.spring.Backend.Models.TransactionCode;
 import com.gmail.moeez.spring.Backend.Models.User.UserAction;
@@ -35,8 +34,6 @@ import com.vaadin.flow.data.provider.DataProvider;
 import com.vaadin.flow.data.provider.SortDirection;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.spring.SpringVaadinSession;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -386,20 +383,25 @@ public class ComplianceLogSearchForm extends FormLayout {
 //        this.complianceLogFilter.binder.forField(illicoRequestTransactionCodesComboBox)
 //                .bind(ComplianceLogFilter::getIllicoRequestTransactionCodes, ComplianceLogFilter::setIllicoRequestTransactionCodes);
 
-        this.complianceLogFilter.binder.forField(tranDateFrom).withValidator(
-                TranDateFrom ->(TranDateFrom == null && tranDateTo.getValue() == null)
-                        ? true
-                        : TranDateFrom !=null && tranDateTo.getValue() !=null && !TranDateFrom.isAfter(tranDateTo.getValue()),
-                getTranslation("main.KindlyProvideAppropriateDateLength")
-        ).bind(ComplianceLogFilter::getTranDateFromFilter, ComplianceLogFilter::setTranDateFromFilter);
+        // TranDateFrom Validator
+        this.complianceLogFilter.binder.forField(tranDateFrom)
+                .asRequired(getTranslation("main.KindlyProvideAppropriateDateLength")) // Khali hone par error
+                .withValidator(
+                        TranDateFrom -> (TranDateFrom == null || tranDateTo.getValue() == null)
+                                ? true
+                                : !TranDateFrom.isAfter(tranDateTo.getValue()),
+                        getTranslation("main.KindlyProvideAppropriateDateLength") // Date order galat hone par error
+                ).bind(ComplianceLogFilter::getTranDateFromFilter, ComplianceLogFilter::setTranDateFromFilter);
 
-        this.complianceLogFilter.binder.forField(tranDateTo).withValidator(
-                TranDateTo ->(TranDateTo == null && tranDateFrom.getValue() == null)
-                        ? true
-                        : TranDateTo !=null && tranDateFrom.getValue() !=null && !TranDateTo.isBefore(tranDateFrom.getValue()),
-                getTranslation("main.KindlyProvideAppropriateDateLength")
-        ).bind(ComplianceLogFilter::getTranDateToFilter, ComplianceLogFilter::setTranDateToFilter);
-
+// TranDateTo Validator
+        this.complianceLogFilter.binder.forField(tranDateTo)
+                .asRequired(getTranslation("main.KindlyProvideAppropriateDateLength")) // Khali hone par error
+                .withValidator(
+                        TranDateTo -> (TranDateTo == null || tranDateFrom.getValue() == null)
+                                ? true
+                                : !TranDateTo.isBefore(tranDateFrom.getValue()),
+                        getTranslation("main.KindlyProvideAppropriateDateLength") // Date order galat hone par error
+                ).bind(ComplianceLogFilter::getTranDateToFilter, ComplianceLogFilter::setTranDateToFilter);
     }
 
     private void initiateForm(){
@@ -672,9 +674,8 @@ public class ComplianceLogSearchForm extends FormLayout {
     }
 
     /// /Added by Samreen Koondhar on 04/11/2025
-    public String getrrnValue() {
-        return rrn.getValue();
-
+    public ComplianceLogFilter getCurrentFilter() {
+        return this.complianceLogFilter;
     }
 /// end//
 

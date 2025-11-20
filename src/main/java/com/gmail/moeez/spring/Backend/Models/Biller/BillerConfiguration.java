@@ -1,13 +1,10 @@
 package com.gmail.moeez.spring.Backend.Models.Biller;
 
-import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
-import com.gmail.moeez.spring.Backend.Models.User.User;
 import com.gmail.moeez.spring.Configuration.persistence.IEntity;
 import org.hibernate.annotations.*;
 
 import javax.persistence.*;
 import javax.persistence.Entity;
-import javax.persistence.ForeignKey;
 import javax.persistence.Table;
 
 /**

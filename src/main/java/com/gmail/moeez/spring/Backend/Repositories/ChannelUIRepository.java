@@ -52,8 +52,6 @@ public interface ChannelUIRepository extends JpaRepository<ChannelUI, Long> {
 //                        @Param("channelIp")String channelIp);
 
 
-
-
     @Query("select channel from ChannelUI channel " +
             "WHERE (:channelIp is null or channel.ip = :channelIp) " +
             "and (:channelPort is null or channel.port = :channelPort) " +
@@ -80,12 +78,17 @@ public interface ChannelUIRepository extends JpaRepository<ChannelUI, Long> {
 
 
 
+    //////////////////////////////////////////////////////////////////
 
 
     @Query("select channel from ChannelUI channel " +
             "WHERE (channel.id=:id)"
     )
-    ChannelUI findById(@Param("id") long id);
+    ChannelUI findByid(@Param("id") long id);
+
+
+    //////////////////////////////////////////////////////////////////
+    ChannelUI findByChannelName(String name);
 
 }
 

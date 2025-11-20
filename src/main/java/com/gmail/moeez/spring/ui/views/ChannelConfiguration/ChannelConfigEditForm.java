@@ -22,7 +22,6 @@ import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.binder.BinderValidationStatus;
 import com.vaadin.flow.data.binder.BindingValidationStatus;
 import com.vaadin.flow.data.provider.ConfigurableFilterDataProvider;
-import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.spring.SpringVaadinSession;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
@@ -47,7 +46,7 @@ public class ChannelConfigEditForm extends FormLayout {
 
     ///////////////////////////////////////
 
-    private ConfigurableFilterDataProvider<ChannelUI,Void, ChannelConfigurationFilter> dp;
+    private ConfigurableFilterDataProvider<ChannelUI,Void,ChannelConfigurationFilter> dp;
 
     private Binder<ChannelUI> binder = new Binder<>(ChannelUI.class);
     private ChannelUI channelUI;
@@ -84,11 +83,20 @@ public class ChannelConfigEditForm extends FormLayout {
         ip.setRequired(true);
         ip.setClearButtonVisible(true);
         ip.setPlaceholder(getTranslation("ChannelConfiguration.Ip"));
+//        ip.setValueChangeMode(ValueChangeMode.EAGER);
+//        ip.addValueChangeListener(event ->{
+//            cancel.setEnabled(true);
+//        });
+
 
         port.setRequired(true);
         port.setRequired(true);
         port.setClearButtonVisible(true);
         port.setPlaceholder(getTranslation("ChannelConfiguration.Port"));
+    //    port.setValueChangeMode(ValueChangeMode.EAGER);
+//        port.addValueChangeListener(event ->{
+//            cancel.setEnabled(true);
+//        });
 
 
     }
@@ -144,6 +152,7 @@ public class ChannelConfigEditForm extends FormLayout {
 
         save.addClickListener(e ->
         {
+
             try {
                 Logger.info("The save button is pressed \n");
                 if (this.binder.isValid()) {
@@ -189,6 +198,7 @@ public class ChannelConfigEditForm extends FormLayout {
         cancel.addClickListener(e -> {
             Logger.info("The reset button is pressed \n");
             this.binder.readBean(this.channelUI);
+
         });
 
         HorizontalLayout actions = new HorizontalLayout();
@@ -220,7 +230,7 @@ public class ChannelConfigEditForm extends FormLayout {
         channelLogging.setNewIp(channelUI.getIp());
         channelLogging.setNewPort(channelUI.getPort());
         channelLogging.setChannelId(channelUI.getChannelId());
-        channelLogging.setUpdateByUser((User) SpringVaadinSession.getCurrent().getAttribute("User"));
+        channelLogging.setUpdate_user((User) SpringVaadinSession.getCurrent().getAttribute("User"));
         channelLogging.setUpdateDateTime(LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMM dd, YYYY HH:mm:ss")));
 
         this.channelUIImplementation.save(channelUI);

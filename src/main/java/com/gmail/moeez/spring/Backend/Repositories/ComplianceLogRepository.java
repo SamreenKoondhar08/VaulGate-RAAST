@@ -1,9 +1,7 @@
 package com.gmail.moeez.spring.Backend.Repositories;
 
 import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
-import com.gmail.moeez.spring.Backend.Models.IllicoRequestTransactionCodes;
 import com.gmail.moeez.spring.Backend.Models.SwitchRespCodes;
-import com.gmail.moeez.spring.Backend.Models.TransactionCode;
 import com.gmail.moeez.spring.Backend.Models.ComplianceLog;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

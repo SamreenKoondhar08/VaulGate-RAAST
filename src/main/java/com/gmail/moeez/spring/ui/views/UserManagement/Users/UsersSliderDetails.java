@@ -244,7 +244,7 @@ public class UsersSliderDetails extends Div {
 
 		CustomListItem status = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
 				entity.getStatus() != null
-						?   getTranslation(EnumCaptions.ActiveInactiveEnum.valueOfKey(String.valueOf(entity.getStatus())).getName())
+						?   getTranslation(EnumCaptions.UIUserStatusEnum.valueOfKey(String.valueOf(entity.getStatus())).getName()) // <--- Yahan ActiveInactiveEnum ko UIUserStatusEnum se badal diya gaya hai
 						: "NA"
 				, getTranslation("User.status")
 		);

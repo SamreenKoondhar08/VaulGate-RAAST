@@ -2,6 +2,8 @@ package com.gmail.moeez.spring.ui.views.RaastFtOutSaf.RaastFTInTracker;
 
 
 import com.gmail.moeez.spring.Backend.Models.RaastFtOutSaf.RaastFTInTracker;
+import com.gmail.moeez.spring.Backend.Models.RaastFtOutSaf.RaastFTOutTracker;
+import com.gmail.moeez.spring.Backend.Models.RaastFtOutSaf.RaastFtOutSaf;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.RaastFtOutSafImplementation.RaastFTInTrackerImplementation;
 import com.gmail.moeez.spring.Backend.Models.User.UserAction;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.SecurityLogImplementation;
@@ -148,7 +150,7 @@ public class RaastFTInTrackerListView extends SplitViewFrame implements BeforeEn
 
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for CURRENT PAGE Download \n");
-            this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+            this.makeExcelFile();
         });
 
         // --- BULK EXPORT/DOWNLOAD  Added by Samreen Koondhar on 05/11/2025----START ---
@@ -183,41 +185,34 @@ public class RaastFTInTrackerListView extends SplitViewFrame implements BeforeEn
         serviceNameColumn.setKey("serviceName");
         serviceNameColumn.setSortProperty("serviceName").setSortable(true).setResizable(true);
 
+        /// /OrigDataElement
+
         Header origDataElementHeader = new Header();
         origDataElementHeader.addClassName("form-header");
         origDataElementHeader.setText(getTranslation("Tracker.OrigDataElement"));
-
-        Grid.Column origDataElementColumn = grid.addColumn(new TextRenderer<RaastFTInTracker>(
-                        RaastFTInTracker::getOrigDataElement))
+        Grid.Column origDataElementColumn = this.grid.addColumn(RaastFTInTracker::getOrigDataElement)
                 .setAutoWidth(true)
                 .setHeader(origDataElementHeader)
-                .setFlexGrow(2)
+                .setFlexGrow(1)
                 .setTextAlign(ColumnTextAlign.START);
-
         origDataElementColumn.setKey("origDataElement");
-        origDataElementColumn.setSortable(false).setResizable(true);
+        origDataElementColumn.setSortProperty("origDataElement").setSortable(true).setResizable(true);
 
+        // --- Log Date Column ---
         Header logDateHeader = new Header();
         logDateHeader.addClassName("form-header");
         logDateHeader.setText(getTranslation("Tracker.LogDate"));
-
-
-        Grid.Column logDateColumn = grid.addColumn(new TextRenderer<RaastFTInTracker>(
-                        raastTracker -> {
-                            Date logDate = raastTracker.getLogDate();
-                            if (logDate != null) {
-                                return dateFormat.format(logDate);
-                            }
-                            return "";
-                        }))
+        Grid.Column<RaastFTInTracker> logDateColumn = this.grid.addColumn(
+                        item -> dateFormat.format(item.getLogDate())
+                )
                 .setAutoWidth(true)
                 .setHeader(logDateHeader)
-                .setFlexGrow(2)
                 .setTextAlign(ColumnTextAlign.START);
 
-        logDateColumn.setKey("logDate");
-        logDateColumn.setSortProperty("logDate");
-        logDateColumn.setSortable(true).setResizable(true);
+        logDateColumn.setKey("logDate")
+                .setSortProperty("logDate")
+                .setSortable(true)
+                .setResizable(true);
 
 
         return grid;
@@ -311,7 +306,8 @@ public class RaastFTInTrackerListView extends SplitViewFrame implements BeforeEn
     private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
             new LinkedHashMap<String, String>() {{
                 put("serviceName", "Service Name");
-                put("origMsgElement", "Original Message Element");
+                // FIX 1: field name changed from "origMsgElement" to "origDataElement"
+                put("origDataElement", "Original Message Element");
                 put("logDate", "Log Date");
             }}
     );
@@ -325,16 +321,19 @@ public class RaastFTInTrackerListView extends SplitViewFrame implements BeforeEn
         Logger.info("Making Excel File for ALL Data Download (RaastFTInTracker) - Filter Applied\n");
 
         try {
-            Date logDateStart = null;
-            Date logDateEnd = null;
+            RaastFTInTrackerFilter filter = this.raastFTInTrackerSearchForm.getCurrentFilter();
 
-            String serviceName = this.raastFTInTrackerSearchForm.getServiceNameValue();
-            String origDataElement = null;
+            Date logDateStart = filter.getLogDateStart();
+            // FIX 2 (Refined): Agar logDateStart set hai, toh logDateEnd ko current date set karein (taake date range complete ho).
+            Date logDateEnd = logDateStart != null ? new Date() : null;
+
+            // Agar koi filter nahi laga hai (logDateStart aur logDateEnd dono null honge), toh sab data download hoga.
+            // Agar logDateStart set hai (aur logDateEnd = new Date() set ho chuka hai), toh range filter hoga.
             List<RaastFTInTracker> allData = this.raastFTInTrackerImplementation.findAllRaastInRecordsForDownload(
                     logDateStart,
                     logDateEnd,
-                    serviceName,
-                    origDataElement
+                    filter.getServiceName(),
+                    filter.getOrigDataElement()
             );
 
             if (allData.isEmpty()) {

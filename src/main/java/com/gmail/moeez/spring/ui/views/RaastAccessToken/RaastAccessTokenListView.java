@@ -190,29 +190,23 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
         this.grid = new PaginatedGrid<>();
         this.grid.setSelectionMode(Grid.SelectionMode.NONE);
 
-
+        // 1. ENTITY
         addColumn(RaastAccessToken::getEntity, getTranslation("AccessToken.Entity"), "entity", 1, ColumnTextAlign.START, true);
 
-
+        // 2. TOKEN (Clickable/View Detail)
         addClickableTextViewDetailColumn(RaastAccessToken::getToken, getTranslation("AccessToken.Token"), "token", 3, ColumnTextAlign.START, false);
 
-
+        // 3. CREATED_DATE
         addDateColumn(RaastAccessToken::getCreatedDate, getTranslation("AccessToken.CreatedDate"), "createdDate", 1);
 
-        Grid.Column<RaastAccessToken> createdDateTimeColumn = grid.addColumn(new TextRenderer<>(
-                        token -> formatLongDateTime(token.getCreatedDate(), token.getCreatedTime())))
-                .setAutoWidth(true)
-                .setHeader(createHeader(getTranslation("AccessToken.CreatedTime")))
-                .setFlexGrow(2)
-                .setTextAlign(ColumnTextAlign.START);
-        createdDateTimeColumn.setKey("createdDateTime");
-        createdDateTimeColumn.setSortProperty("createdDate").setSortable(true).setResizable(true);
 
+        // 4. EXPIRY_IN_SEC
         addColumn(RaastAccessToken::getExpiryInSec, getTranslation("AccessToken.ExpiryInSec"), "expiryInSec", 1, ColumnTextAlign.END, true);
 
-
+        // 5. REFRESH_TOKEN (Clickable/View Detail)
         addClickableTextViewDetailColumn(RaastAccessToken::getRefreshToken, getTranslation("AccessToken.RefreshToken"), "refreshToken", 3, ColumnTextAlign.START, false);
 
+        // 6. IS_EXPIRED (Using a custom Comparator)
         Grid.Column<RaastAccessToken> isExpiredColumn = grid.addColumn(new TextRenderer<>(
                         token -> token.getIsExpired() != null && token.getIsExpired() == 1 ? getTranslation("status.Yes") : getTranslation("status.No")))
                 .setAutoWidth(true)
@@ -220,10 +214,22 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
                 .setFlexGrow(1)
                 .setTextAlign(ColumnTextAlign.CENTER);
         isExpiredColumn.setKey("isExpired");
-        isExpiredColumn.setSortProperty("isExpired").setSortable(true).setResizable(true);
 
+
+        isExpiredColumn.setComparator(
+                // Null check aur comparison logic
+                (token1, token2) -> {
+                    Integer val1 = token1.getIsExpired() != null ? token1.getIsExpired() : 0;
+                    Integer val2 = token2.getIsExpired() != null ? token2.getIsExpired() : 0;
+                    return val1.compareTo(val2);
+                }
+        ).setSortable(true).setResizable(true);
+
+
+        // 7. REFRESH_TOKEN_EXPIRY
         addColumn(RaastAccessToken::getRefreshTokenExpiry, getTranslation("AccessToken.RefreshTokenExpiry"), "refreshTokenExpiry", 1, ColumnTextAlign.END, true);
 
+        // 8. USER_TYPE
         addColumn(RaastAccessToken::getUserType, getTranslation("AccessToken.UserType"), "userType", 1, ColumnTextAlign.START, true);
 
         return grid;

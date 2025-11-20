@@ -18,7 +18,7 @@ public interface SecurityLogRepository extends JpaRepository<SecurityLog, Long> 
 
     @Query("select entity from SecurityLog entity "
             + " WHERE" +
-            " (:username is null or entity.username = :username)"
+            " (:username is null or UPPER(entity.username) LIKE UPPER(CONCAT('%', :username, '%')))" // 💡 FIX Applied Here
             + "and (:action is null or entity.action = :action)"
             + "and (:DateFrom is null  or entity.logTime >= :DateFrom)"
             + "and (:DateTo is null  or entity.logTime <= :DateTo)"
@@ -35,7 +35,7 @@ public interface SecurityLogRepository extends JpaRepository<SecurityLog, Long> 
 
     @Query("select count(entity) from SecurityLog entity "
             + " WHERE" +
-            " (:username is null or entity.username = :username)"
+            " (:username is null or UPPER(entity.username) LIKE UPPER(CONCAT('%', :username, '%')))" // 💡 FIX Applied Here
             + "and (:action is null or entity.action = :action)"
             + "and (:DateFrom is null  or entity.logTime >= :DateFrom)"
             + "and (:DateTo is null  or entity.logTime <= :DateTo)"
@@ -48,6 +48,21 @@ public interface SecurityLogRepository extends JpaRepository<SecurityLog, Long> 
             @Param("DateTo") LocalDateTime DateTo
     );
 
+    // --- BULK EXPORT/DOWNLOAD METHOD Added by Samreen koondhar 06/11/2025----START ---
 
+    @Query("select entity from SecurityLog entity "
+            + " WHERE" +
+            " (:username is null or UPPER(entity.username) LIKE UPPER(CONCAT('%', :username, '%')))" // 💡 FIX Applied Here
+            + "and (:action is null or entity.action = :action)"
+            + "and (:DateFrom is null  or entity.logTime >= :DateFrom)"
+            + "and (:DateTo is null  or entity.logTime <= :DateTo)"
+            + "order by entity.id desc "
+    )List<SecurityLog> findAllForDownload(
+            @Param("username") String username,
+            @Param("action") UserAction action,
+            @Param("DateFrom") LocalDateTime DateFrom,
+            @Param("DateTo") LocalDateTime DateTo
+    );
+    // --- BULK EXPORT/DOWNLOAD METHOD Added by Samreen koondhar 06/11/2025----END ---
 
 }

@@ -2,7 +2,6 @@ package com.gmail.moeez.spring.Backend.RepositoryImplementations.FraudRepository
 
 import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
 import com.gmail.moeez.spring.Backend.Models.Fraud.*;
-import com.gmail.moeez.spring.Backend.Models.SwitchRespCodes;
 import com.gmail.moeez.spring.Backend.Models.TransactionCode;
 import com.gmail.moeez.spring.Backend.Repositories.FraudRepository.*;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.*;
@@ -10,18 +9,12 @@ import com.gmail.moeez.spring.ui.util.GridSortFields;
 import com.gmail.moeez.spring.services.BackEndUtility.BackEndUtils;
 import com.gmail.moeez.spring.services.OffsetBasedPageRequest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 
-import javax.persistence.criteria.CriteriaBuilder;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
