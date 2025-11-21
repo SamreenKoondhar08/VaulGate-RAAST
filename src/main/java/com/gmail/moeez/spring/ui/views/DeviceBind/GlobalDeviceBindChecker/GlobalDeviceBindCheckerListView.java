@@ -116,7 +116,7 @@ import java.util.Optional;
 
         @Override
         public void beforeEnter(BeforeEnterEvent beforeEnterEvent) {
-            if (!UserSessionUtility.checkUserHasPermission(Access.VDN_DEVICE_BIND_CHECKER_VIEW)) {
+            if (!UserSessionUtility.checkUserHasPermission(Access.VDN_RAAST_ACCESS_TOKEN_SESSION)) {
                 beforeEnterEvent.forwardTo(Home.class);
                 Notification.show(getTranslation("main.Permissiondenied"), 30000, Notification.Position.BOTTOM_END);
             }

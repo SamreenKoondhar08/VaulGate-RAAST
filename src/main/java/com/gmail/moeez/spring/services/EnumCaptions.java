@@ -98,10 +98,10 @@ public class EnumCaptions {
         //      Huzaifa Elahi Customer Device Session History 20/06/25
 
         ///////////////////////// Huzaifa Added on 15/5/2024 - Start  //////////////////////////////
-        DeviceBind(VaadinIcon.USER_CHECK,  DeviceBindListView.class ,"DeviceBind.Title", Access.VDN_DEVICE_BIND_LIST_VIEW,"Device Bind Maker"),
-        GlobalDeviceBind(VaadinIcon.USER_CHECK,  GlobalDeviceBindCheckerListView.class ,"DeviceBind.GlobalChecker", Access.VDN_GLOBAL_DEVICE_BIND_CHECKER,"Global Device Bind Checker"),
-        DeviceBindChecker(VaadinIcon.USER_CHECK,  DeviceBindCheckerView.class ,"DeviceBind.CheckerTitle", Access.VDN_DEVICE_BIND_CHECKER_VIEW,"Device Bind Checker"),
-        DeviceDeleteChecker(VaadinIcon.USER_CHECK,  DeviceDeleteCheckerView.class ,"DeviceBind.DeleteTitle", Access.VDN_DEVICE_BIND_DELETE_VIEW,"Device Delete"),
+//        DeviceBind(VaadinIcon.USER_CHECK,  DeviceBindListView.class ,"DeviceBind.Title", Access.VDN_DEVICE_BIND_LIST_VIEW,"Device Bind Maker"),
+//        GlobalDeviceBind(VaadinIcon.USER_CHECK,  GlobalDeviceBindCheckerListView.class ,"DeviceBind.GlobalChecker", Access.VDN_GLOBAL_DEVICE_BIND_CHECKER,"Global Device Bind Checker"),
+//        DeviceBindChecker(VaadinIcon.USER_CHECK,  DeviceBindCheckerView.class ,"DeviceBind.CheckerTitle", Access.VDN_DEVICE_BIND_CHECKER_VIEW,"Device Bind Checker"),
+//        DeviceDeleteChecker(VaadinIcon.USER_CHECK,  DeviceDeleteCheckerView.class ,"DeviceBind.DeleteTitle", Access.VDN_DEVICE_BIND_DELETE_VIEW,"Device Delete"),
 
         //////////////////////////// Babar Added on 14/9/2022 - End  /////////////////////////////
 
