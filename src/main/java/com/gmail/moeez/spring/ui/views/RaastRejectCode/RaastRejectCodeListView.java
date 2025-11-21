@@ -1,6 +1,5 @@
 package com.gmail.moeez.spring.ui.views.RaastRejectCode;
 
-
 import com.gmail.moeez.spring.Backend.Models.RaastRejectCode.RaastRejectCode;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.RaastRejectCodeImplementation.RaastRejectCodeImplementation;
 import com.gmail.moeez.spring.Backend.Models.User.UserAction;
@@ -11,33 +10,28 @@ import com.gmail.moeez.spring.services.BackEndUtility.UserSessionUtility;
 import com.gmail.moeez.spring.ui.components.FlexBoxLayout;
 import com.gmail.moeez.spring.ui.components.MZGrid.MZGrid;
 import com.gmail.moeez.spring.ui.components.MZGrid.PaginatedGrid;
-import com.gmail.moeez.spring.ui.components.detailsdrawer.DetailsDrawer;
-import com.gmail.moeez.spring.ui.components.detailsdrawer.DetailsDrawerHeader;
 import com.gmail.moeez.spring.ui.layout.size.Horizontal;
 import com.gmail.moeez.spring.ui.layout.size.Vertical;
-import com.gmail.moeez.spring.ui.util.css.BoxSizing;
 import com.gmail.moeez.spring.ui.util.css.FlexDirection;
 import com.gmail.moeez.spring.ui.views.Home;
 import com.gmail.moeez.spring.ui.views.MainLayout;
 import com.gmail.moeez.spring.ui.views.SplitViewFrame;
 import com.vaadin.flow.component.*;
-import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Header;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.tabs.Tab;
-import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.data.provider.ConfigurableFilterDataProvider;
-import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.spring.SpringVaadinSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.server.InputStreamFactory;
 import com.vaadin.flow.server.StreamRegistration;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
-import com.vaadin.flow.spring.SpringVaadinSession;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -45,57 +39,41 @@ import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.beans.factory.annotation.Autowired;
-
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.util.List;
 import java.util.stream.Collectors;
-// --- BULK EXPORT/DOWNLOAD  Added by Samreen koondhar on 05/11/2025 ---
+import com.vaadin.flow.function.ValueProvider;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import org.apache.poi.ss.usermodel.Font;
-import org.apache.poi.ss.usermodel.Row;
+
+// --- BULK EXPORT/DOWNLOAD Zaroori Imports Added by Samreen koondhar on 05/11/2025 ---
+import com.vaadin.flow.component.button.ButtonVariant;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.function.Supplier;
 // end ------------------------------------------------------------------
-
 
 @Route(value="raastrejectcode", layout = MainLayout.class)
 public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnterObserver, KeyNotifier {
 
     protected MyLogger Logger = MyLogger.getLogger(RaastRejectCodeListView.class);
-    private Notification notification = new Notification();
+    private final Notification notification = new Notification();
+
     private RaastRejectCodeSearchForm raastRejectCodeSearchForm;
     private ConfigurableFilterDataProvider<RaastRejectCode, Void, RaastRejectCodeFilter> dp;
+
     @Autowired
-    private RaastRejectCodeImplementation raastRejectCodeImplementation;
+    private final RaastRejectCodeImplementation raastRejectCodeImplementation;
 
     private MZGrid mzGrid;
     private PaginatedGrid<RaastRejectCode> grid;
     private FlexBoxLayout flexBoxLayout;
-    private Integer PageSize = 10;
-    private RaastRejectCode selectedRaastRejectCode;
-
-    private DetailsDrawer detailsDrawer;
-    private DetailsDrawerHeader detailsDrawerHeader;
-    private Tabs tabs;
-    private Tab detailsTab;
-
+    private final Integer PageSize = 10;
+    private RaastRejectCode selectedRaastRejectCode; // Ye variable ab sirf Grid selection ke liye use ho sakta hai, click event ke liye nahi
 
     public RaastRejectCodeListView(RaastRejectCodeImplementation raastRejectCodeImplementation){
         this.raastRejectCodeImplementation = raastRejectCodeImplementation;
@@ -113,7 +91,7 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
     @Override
     protected void onAttach(AttachEvent attachEvent) {
         Logger.info("Raast Reject Code Search Page Started \n");
-        UI.getCurrent().getPage().setTitle(getTranslation("RaastRejectCode"));
+        UI.getCurrent().getPage().setTitle(getTranslation("RaastRejectCodes"));
         try {
             notification.setDuration(1000);
             notification.setPosition(Notification.Position.BOTTOM_START);
@@ -122,7 +100,7 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
             createMainInstructions();
             secLog(UserAction.VIEW_PAGE, "Page Started");
         }catch(Exception e){
-            Logger.error("Error in attaching view(" + RaastRejectCodeListView.class + "): \n" + ExceptionUtils.getStackTrace(e));
+            Logger.error("Error in onAttach: \n" + ExceptionUtils.getStackTrace(e));
         }
     }
 
@@ -137,44 +115,17 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
 
     private void createMainInstructions(){
         setViewContent(createContent());
-        setViewDetails(createDetailsDrawer());
-        this.detailsDrawer.hide();
+        // Details Drawer logic has been removed
     }
-
-    private DetailsDrawer createDetailsDrawer() {
-        this.detailsDrawer = new DetailsDrawer(DetailsDrawer.Position.RIGHT);
-
-        this.detailsTab = new Tab(getTranslation("main.Details"));
-        this.detailsTab.addClassNames("tab-bar__heading");
-
-        this.tabs = new Tabs(this.detailsTab);
-
-        this.tabs.addSelectedChangeListener(e -> {
-            if (this.tabs.getSelectedTab().equals(this.detailsTab) && this.selectedRaastRejectCode != null) {
-                this.detailsDrawer.setContent(new RaastRejectCodeSliderDetails(this.selectedRaastRejectCode));
-            }
-        });
-
-        this.detailsDrawerHeader = new DetailsDrawerHeader(getTranslation("RaastRejectCode"), this.tabs);
-        this.detailsDrawerHeader.addCloseListener(buttonClickEvent -> {
-            this.detailsDrawer.hide();
-        });
-
-        this.detailsDrawer.setHeader(this.detailsDrawerHeader);
-        return this.detailsDrawer;
-    }
-
 
     private Component createContent(){
-        this.raastRejectCodeSearchForm = new RaastRejectCodeSearchForm(this.raastRejectCodeImplementation,this.dp);
+        this.raastRejectCodeSearchForm = new RaastRejectCodeSearchForm(this.raastRejectCodeImplementation, this.dp);
 
-        this.mzGrid = new MZGrid(createGrid(), this.PageSize);
-        this.mzGrid.getMZGridWithHeader().setVisible(false);
-
-
-        this.raastRejectCodeSearchForm.setMzGrid(this.mzGrid);
         Button searchButton = this.raastRejectCodeSearchForm.getSearchButton();
+        Button resetButton = this.raastRejectCodeSearchForm.getResetButton();
+
         Component mzGridComponent = createMZGrid();
+
         if (searchButton != null) {
             searchButton.addClickListener(e -> {
                 this.mzGrid.getMZGridWithHeader().setVisible(true);
@@ -182,17 +133,15 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
             });
         }
 
-        Button resetButton = this.raastRejectCodeSearchForm.getResetButton();
         if (resetButton != null) {
             resetButton.addClickListener(e -> {
                 this.mzGrid.getMZGridWithHeader().setVisible(false);
-
             });
         }
 
-        flexBoxLayout = new FlexBoxLayout(createSearchForm(), this.mzGrid);
+        this.raastRejectCodeSearchForm.setMzGrid(this.mzGrid);
+        flexBoxLayout = new FlexBoxLayout(createSearchForm(), mzGridComponent);
         flexBoxLayout.setFlexDirection(FlexDirection.COLUMN);
-        flexBoxLayout.setBoxSizing(BoxSizing.BORDER_BOX);
         flexBoxLayout.setPadding(Horizontal.RESPONSIVE_X, Vertical.RESPONSIVE_X);
         return flexBoxLayout;
     }
@@ -203,18 +152,15 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
         return content;
     }
 
-    // RaastRejectCodeListView.java mein createMZGrid method
     private Component createMZGrid(){
-        if (this.mzGrid == null) {
-            this.grid = createGrid();
-            this.mzGrid = new MZGrid(this.grid, this.PageSize);
-        }
-
+        this.mzGrid = new MZGrid(createGrid(), this.PageSize);
+        this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
+        this.mzGrid.setExcelFileName(getTranslation("RaastRejectCodes"));
+
 
         String originalFileName = getTranslation("raastrejectcode");
 
-        // Ya jo translation key aap use kar rahe hain
         String cleanedFileName = originalFileName.replaceAll("[^a-zA-Z0-9\\s]", "_");
         cleanedFileName = cleanedFileName.replaceAll("_{2,}", "_")
                 .replaceAll("^_|_$", "");
@@ -225,19 +171,26 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
 
         this.mzGrid.setExcelFileName(cleanedFileName);
 
+
+        // Download Current Page Button Logic
+        this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
+            Logger.info("Making Excel File for Download (Current Page) \n");
+            makeExcelFile();
+            this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+        });
+
         // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----START ---
         Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
         downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         downloadAllButton.addClassName("custom-download-button");
 
         downloadAllButton.addClickListener(event -> {
-            this.handleRaastRejectCodeBulkDownload(); // Naya method call
+            this.handleRaastRejectCodeBulkDownload();
         });
 
         Component header = this.mzGrid.getTableHeader();
 
         if (header instanceof FlexBoxLayout) {
-
             ((FlexBoxLayout) header).add(downloadAllButton);
         }
         // ----END ---
@@ -245,74 +198,75 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
         return this.mzGrid;
     }
 
+    private PaginatedGrid<RaastRejectCode> createGrid() {
+        this.grid = new PaginatedGrid<>();
+        // Single selection mode rakha gaya hai
+        this.grid.setSelectionMode(Grid.SelectionMode.SINGLE);
 
-    private void showDetails(RaastRejectCode raastRejectCode) {
-        this.detailsDrawer.setContent(new RaastRejectCodeSliderDetails(raastRejectCode));
-        this.detailsDrawer.show();
-        secLog(UserAction.VIEW, raastRejectCode);
+        // Row Click Listener ko poora hata diya gaya hai.
+        // Ab row click par koi action nahi hoga (no notification, no detail view).
+        // Selection phir bhi kaam karegi agar aapko selected item ki zaroorat ho.
+        // this.grid.addItemClickListener(event -> { ... }) removed.
+
+
+        // 1. SystemRespCode
+        addColumn(
+                rejectCode -> rejectCode.getSystemRespCode() != null ? rejectCode.getSystemRespCode() : "NA",
+                getTranslation("RaastRejectCode.SystemRespCode"),
+                "systemRespCode",
+                1,
+                ColumnTextAlign.START,
+                true
+        );
+
+        // 2. Code
+        addColumn(
+                rejectCode -> rejectCode.getCode() != null ? rejectCode.getCode() : "NA",
+                getTranslation("RaastRejectCode.Code"),
+                "code",
+                1,
+                ColumnTextAlign.START,
+                true
+        );
+
+        // 3. Description
+        addColumn(
+                rejectCode -> rejectCode.getDescription() != null ? rejectCode.getDescription() : "NA",
+                getTranslation("RaastRejectCode.Description"),
+                "description",
+                2,
+                ColumnTextAlign.START,
+                true
+        );
+
+
+        return grid;
     }
 
+    private Header createHeader(String translationKey) {
+        Header header = new Header();
+        header.addClassName("form-header");
+        header.setText(translationKey);
+        return header;
+    }
 
-
-    private PaginatedGrid createGrid() {
-        PaginatedGrid<RaastRejectCode> newGrid = new PaginatedGrid<>();
-        newGrid.setSelectionMode(Grid.SelectionMode.SINGLE);
-
-        newGrid.addItemClickListener(event -> {
-            this.selectedRaastRejectCode = event.getItem();
-
-            if (this.selectedRaastRejectCode != null && UserSessionUtility.checkUserHasPermission(Access.VDN_RAAST_REJECT_CODE_VIEW)) {
-                showDetails(this.selectedRaastRejectCode);
-            }
-        });
-
-        Header systemRespCodeHeader = new Header();
-        systemRespCodeHeader.addClassName("form-header");
-        systemRespCodeHeader.setText(getTranslation("RaastRejectCode.SystemRespCode"));
-        Grid.Column systemRespCodeColumn = newGrid.addColumn(
-                        rejectCode -> rejectCode.getSystemRespCode() != null ? rejectCode.getSystemRespCode() : "NA"
-                )
+    private <T> void addColumn(ValueProvider<RaastRejectCode, T> valueProvider, String headerTextKey, String property, int flexGrow, ColumnTextAlign align, boolean sortable) {
+        Grid.Column<RaastRejectCode> column = grid.addColumn(valueProvider)
                 .setAutoWidth(true)
-                .setHeader(systemRespCodeHeader)
-                .setFlexGrow(1)
-                .setTextAlign(ColumnTextAlign.START);
-        systemRespCodeColumn.setKey("systemRespCode");
-        systemRespCodeColumn.setSortProperty("systemRespCode").setSortable(true).setResizable(true);
-
-        Header codeHeader = new Header();
-        codeHeader.addClassName("form-header");
-        codeHeader.setText(getTranslation("RaastRejectCode.Code"));
-        Grid.Column codeColumn = newGrid.addColumn(
-                        rejectCode -> rejectCode.getCode() != null ? rejectCode.getCode() : "NA"
-                )
-                .setAutoWidth(true)
-                .setHeader(codeHeader)
-                .setFlexGrow(1)
-                .setTextAlign(ColumnTextAlign.START);
-        codeColumn.setKey("code");
-        codeColumn.setSortProperty("code").setSortable(true).setResizable(true);
-
-        Header descriptionHeader = new Header();
-        descriptionHeader.addClassName("form-header");
-        descriptionHeader.setText(getTranslation("RaastRejectCode.Description"));
-        Grid.Column descriptionColumn = newGrid.addColumn(
-                        rejectCode -> rejectCode.getDescription() != null ? rejectCode.getDescription() : "NA"
-                )
-                .setAutoWidth(true)
-                .setHeader(descriptionHeader)
-                .setFlexGrow(2)
-                .setTextAlign(ColumnTextAlign.START);
-        descriptionColumn.setKey("description");
-        descriptionColumn.setSortProperty("description").setSortable(true).setResizable(true);
-
-
-        return newGrid;
+                .setHeader(createHeader(headerTextKey))
+                .setFlexGrow(flexGrow)
+                .setTextAlign(align);
+        column.setKey(property);
+        if (sortable) {
+            column.setSortProperty(property).setSortable(true).setResizable(true);
+        }
     }
 
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }
 
+    // makeExcelFile method (Current Page Download)
     private void makeExcelFile() {
         try {
             Logger.info("Making Excel File For Download Grid(RaastRejectCodeListView) \n");
@@ -322,10 +276,54 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
                     .collect(Collectors.toList());
 
             XSSFWorkbook workbook = new XSSFWorkbook();
-            String originalName = getTranslation("Raast_Reject_Code");
-            String worksheetAndFileName = originalName.isEmpty() ? "Raast_Reject_Code" : originalName;
+            String originalName = getTranslation("RaastRejectCodes");
+            String worksheetAndFileName = originalName.isEmpty() ? "RaastRejectCodes" : originalName;
             XSSFSheet sheet = workbook.createSheet(worksheetAndFileName);
             String downloadFileName = worksheetAndFileName + ".xlsx";
+
+            // --- HEADER CREATION ---
+            Font headerFont = workbook.createFont();
+            headerFont.setBold(true);
+
+            CellStyle headerCellStyle = workbook.createCellStyle();
+            headerCellStyle.setFont(headerFont);
+
+            List<String> orderedFields = EXCEL_COLUMNS_ORDER;
+
+            Row headerRow = sheet.createRow(0);
+            int headerColIndex = 0;
+            for (String fieldName : orderedFields) {
+                String userFriendlyName = EXCEL_COLUMNS_MAP.getOrDefault(fieldName, fieldName);
+
+                Cell cell = headerRow.createCell(headerColIndex++);
+                cell.setCellValue(userFriendlyName);
+                cell.setCellStyle(headerCellStyle);
+            }
+            // --- DATA FILLING ---
+            int rowNum = 1;
+            for (RaastRejectCode item : list) {
+                Row row = sheet.createRow(rowNum++);
+                int dataColIndex = 0;
+
+                Class<?> clazz = item.getClass();
+
+                for (String fieldName : orderedFields) {
+
+                    Field field = findField(clazz, fieldName);
+                    field.setAccessible(true);
+                    Object value = field.get(item);
+
+                    if (value != null) {
+                        row.createCell(dataColIndex++).setCellValue(value.toString());
+                    } else {
+                        row.createCell(dataColIndex++).setCellValue("NA");
+                    }
+                }
+            }
+            // Auto size columns
+            for (int i = 0; i < orderedFields.size(); i++) {
+                sheet.autoSizeColumn(i);
+            }
 
 
             byte[] bytes = convertToByteArray(workbook);
@@ -350,6 +348,7 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
             Logger.error("Error in Downloading File(RaastRejectCodeListView): \n" + ExceptionUtils.getStackTrace(e));
         }
     }
+
 
     private byte[] convertToByteArray(XSSFWorkbook workbook) throws Exception{
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
@@ -377,8 +376,6 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
     }
 
 
-
-    // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----START ---
     private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
             new LinkedHashMap<String, String>() {{
                 put("systemRespCode", "System Response Code");
@@ -390,8 +387,10 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
     private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
             new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
     );
+
+    // handleRaastRejectCodeBulkDownload method (Download All)
     private void handleRaastRejectCodeBulkDownload() {
-        Logger.info("Making Excel File for ALL Data Download (RaastRejectCode) \n");
+        Logger.info("Making Excel File for ALL Data Download (RaastRejectCodes) \n");
 
         try {
 
@@ -404,7 +403,6 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
             );
 
 
-
             if (allData.isEmpty()) {
                 Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
                 return;
@@ -414,7 +412,7 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
                 try {
                     ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
                     Workbook workbook = new XSSFWorkbook();
-                    Sheet sheet = workbook.createSheet("Raast_Reject_Codes");
+                    Sheet sheet = workbook.createSheet("RaastRejectCodes");
 
                     // --- BOLD STYLE CREATION ---
                     Font headerFont = workbook.createFont();
@@ -452,7 +450,7 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
                             if (value != null) {
                                 row.createCell(dataColIndex++).setCellValue(value.toString());
                             } else {
-                                row.createCell(dataColIndex++).setCellValue("");
+                                row.createCell(dataColIndex++).setCellValue("NA");
                             }
                         }
                     }

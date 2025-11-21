@@ -31,19 +31,19 @@ import java.util.stream.Stream;
 
 public class RaastRejectCodeSearchForm extends FormLayout {
 
-    private MyLogger Logger = MyLogger.getLogger(RaastRejectCodeSearchForm.class);
+    private final MyLogger Logger = MyLogger.getLogger(RaastRejectCodeSearchForm.class);
 
     private ConfigurableFilterDataProvider<RaastRejectCode, Void, RaastRejectCodeFilter> dp;
-    private RaastRejectCodeFilter raastRejectCodeFilter = new RaastRejectCodeFilter();
+    private final RaastRejectCodeFilter raastRejectCodeFilter = new RaastRejectCodeFilter();
 
     private MZGrid mzGrid;
-    private Integer PageSize = 10;
+    private final Integer PageSize = 10;
 
-    private RaastRejectCodeImplementation raastRejectCodeImplementation;
+    private final RaastRejectCodeImplementation raastRejectCodeImplementation;
 
-    private TextField systemRespCodeField;
-    private TextField codeField;
-    private TextField descriptionField;
+    private final TextField systemRespCodeField = new TextField();
+    private final TextField codeField = new TextField();
+    private final TextField descriptionField = new TextField();
 
     private Button search;
     private Button cancel;
@@ -61,7 +61,6 @@ public class RaastRejectCodeSearchForm extends FormLayout {
     }
 
     private void initiateFormFields(){
-        this.systemRespCodeField = new TextField();
         this.systemRespCodeField.setPlaceholder(getTranslation("RaastRejectCode.SystemRespCode"));
         this.systemRespCodeField.setValueChangeMode(ValueChangeMode.EAGER);
         this.systemRespCodeField.addValueChangeListener(event ->{
@@ -69,7 +68,6 @@ public class RaastRejectCodeSearchForm extends FormLayout {
             cancel.setEnabled(true);
         });
 
-        this.codeField = new TextField();
         this.codeField.setPlaceholder(getTranslation("RaastRejectCode.Code"));
         this.codeField.setValueChangeMode(ValueChangeMode.EAGER);
         this.codeField.addValueChangeListener(event ->{
@@ -77,7 +75,6 @@ public class RaastRejectCodeSearchForm extends FormLayout {
             cancel.setEnabled(true);
         });
 
-        this.descriptionField = new TextField();
         this.descriptionField.setPlaceholder(getTranslation("RaastRejectCode.Description"));
         this.descriptionField.setValueChangeMode(ValueChangeMode.EAGER);
         this.descriptionField.addValueChangeListener(event ->{
@@ -109,12 +106,8 @@ public class RaastRejectCodeSearchForm extends FormLayout {
                         ResponsiveStep.LabelsPosition.TOP));
 
 
-        HorizontalLayout fieldsLayout = new HorizontalLayout(systemRespCodeField, codeField, descriptionField);
-        fieldsLayout.setWidthFull();
-        fieldsLayout.setSpacing(true);
-
-
-        this.add(fieldsLayout, 3);
+        // RaastFtOutSafSearchForm ki tarah fields ko directly FormLayout mein add kiya.
+        this.add(systemRespCodeField, codeField, descriptionField);
 
         this.addClassName("custom-form");
 
@@ -131,23 +124,17 @@ public class RaastRejectCodeSearchForm extends FormLayout {
 
         search.addClickListener(e -> {
             try {
-                if(systemRespCodeField.isEmpty() && codeField.isEmpty() && descriptionField.isEmpty())
-                {
-                    Logger.info("The RaastRejectCodeSearchForm page started and search via wild search \n");
-                }
-                else
-                {
-                    Logger.info("The RaastRejectCodeSearchForm page started and search: systemRespCode=" + textGenerator(systemRespCodeField.getValue())
-                            + ", code=" + textGenerator(codeField.getValue())
-                            + ", description=" + textGenerator(descriptionField.getValue()) + "\n");
-                }
+                // RaastFtOutSafSearchForm ki tarah writeBeanIfValid ka use.
+                this.raastRejectCodeFilter.getBinder().writeBeanIfValid(this.raastRejectCodeFilter);
+
+                Logger.info("RaastRejectCodeSearchForm search button pressed. Filter: " + raastRejectCodeFilter.toString() + "\n");
 
                 if (this.raastRejectCodeFilter.getBinder().isValid()) {
                     if(this.dp != null){
                         this.dp.setFilter(this.raastRejectCodeFilter);
-                        this.mzGrid.getGrid().getDataProvider().refreshAll();
                         // Grid ko visible karein jab search successful ho
                         this.mzGrid.getMZGridWithHeader().setVisible(true);
+                        this.mzGrid.getGrid().getDataProvider().refreshAll();
                     }
                     else {
                         this.dp = getGridDataProvider();
@@ -167,6 +154,7 @@ public class RaastRejectCodeSearchForm extends FormLayout {
                             .map(BindingValidationStatus::getMessage)
                             .map(Optional::get).distinct()
                             .collect(Collectors.joining(", "));
+                    // Error notification yahan add ki ja sakti hai agar zaroori ho.
                 }
                 Thread.sleep(3000);
 
@@ -183,16 +171,21 @@ public class RaastRejectCodeSearchForm extends FormLayout {
         cancel.addClickListener(e -> {
             Logger.info("The reset button is pressed \n");
 
-            this.raastRejectCodeFilter.getBinder().readBean(null);
-
-            Stream.of(systemRespCodeField, codeField, descriptionField).forEach(TextField::clear);
-
+            // RaastFtOutSafSearchForm ki tarah fields ko null set karke readBean kiya.
             this.raastRejectCodeFilter.setSystemRespCodeFilter(null);
             this.raastRejectCodeFilter.setCodeFilter(null);
             this.raastRejectCodeFilter.setDescriptionFilter(null);
 
+            // Binder ko filter object se refresh kar diya.
+            this.raastRejectCodeFilter.getBinder().readBean(this.raastRejectCodeFilter);
+
+            // Input fields ko bhi manually clear karna RaastFtOutSafSearchForm mein zaroori nahi tha, lekin ismein rakha hai
+            // taake visual consistency rahe (agar readBean se clear na ho).
+            Stream.of(systemRespCodeField, codeField, descriptionField).forEach(TextField::clear);
+
+
             if(this.dp != null) {
-                this.dp.refreshAll();
+                this.dp.setFilter(this.raastRejectCodeFilter); // Filter update
             }
 
             if(this.mzGrid != null) {
@@ -200,6 +193,9 @@ public class RaastRejectCodeSearchForm extends FormLayout {
                 this.mzGrid.getMZGridWithHeader().setVisible(false);
                 cancel.setEnabled(false);
                 this.mzGrid.getNoRecordsBox().setVisible(false);
+                if (this.dp != null) { // Agar data provider set hai toh grid ko refresh kar dein.
+                    this.mzGrid.getGrid().getDataProvider().refreshAll();
+                }
             }
         });
 
@@ -212,14 +208,7 @@ public class RaastRejectCodeSearchForm extends FormLayout {
     @Override
     protected void onAttach(AttachEvent attachEvent) {
         super.onAttach(attachEvent);
-
-        if(this.dp == null) {
-            // Agar aap Grid ko shuru mein hide karna chahte hain, toh yahan click() nahi karna chahiye.
-            // Lekin, agar aap wild search se data load karna chahte hain (jaisa ke RaastMessageLog mein nahi tha,
-            // lekin RaastRejectCodeListView mein aap ne pehle is tarah ka behavior chaha tha) toh yeh line rakhiye.
-            // Behtar hai isay remove kar dein agar aap Grid ko sirf Search par dikhana chahte hain.
-            // search.click(); // COMMENTED OUT: Taake page load par Grid show na ho.
-        }
+        // Page load par Grid show na ho isliye search.click() hata diya gaya hai.
     }
 
 
@@ -234,7 +223,7 @@ public class RaastRejectCodeSearchForm extends FormLayout {
                                     this.raastRejectCodeImplementation.findRaastRejectCodesForSearch(
                                             query.getOffset(),
                                             query.getLimit(),
-                                            query.getSortOrders().stream().map(sortOrder->new GridSortFields(sortOrder.getSorted(),sortOrder.getDirection().equals(SortDirection.DESCENDING))).collect(Collectors.toList()), // SortDirection.DESCENDING kiya gaya jaisa ki PACSConfig mein tha.
+                                            query.getSortOrders().stream().map(sortOrder->new GridSortFields(sortOrder.getSorted(),sortOrder.getDirection().equals(SortDirection.DESCENDING))).collect(Collectors.toList()),
                                             filter.map(RaastRejectCodeFilter::getSystemRespCodeFilter).orElse(null),
                                             filter.map(RaastRejectCodeFilter::getCodeFilter).orElse(null),
                                             filter.map(RaastRejectCodeFilter::getDescriptionFilter).orElse(null)
@@ -259,7 +248,8 @@ public class RaastRejectCodeSearchForm extends FormLayout {
         return this.dp;
     }
 
-    // ➡️ FIX: Getters for buttons (ListView ko access dene ke liye)
+    // --- Getters and Setters ---
+
     public Button getSearchButton() {
         return search;
     }
@@ -268,7 +258,6 @@ public class RaastRejectCodeSearchForm extends FormLayout {
         return cancel;
     }
 
-    // Agar aap ListView mein getResetButton() use kar rahe hain toh yeh method bhi rakhein:
     public Button getResetButton() {
         return cancel;
     }
@@ -302,6 +291,8 @@ public class RaastRejectCodeSearchForm extends FormLayout {
 
     /// //BulkExport added by Samreen Koondhar
     public RaastRejectCodeFilter getCurrentFilter() {
+        // Binder se values ko current filter object mein write karna zaroori hai bulk download se pehle.
+        this.raastRejectCodeFilter.getBinder().writeBeanIfValid(this.raastRejectCodeFilter);
         return this.raastRejectCodeFilter;
     }
 }

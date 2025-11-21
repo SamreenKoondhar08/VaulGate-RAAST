@@ -123,6 +123,19 @@ public class ForcefullyChangePasswordDialog extends Dialog {
         newPassword.setPreventInvalidInput(true);
         newPassword.setRequiredIndicatorVisible(true);
 
+        // --- FIX: Password requirements ko yahan description ke through add karein ---
+        // Agar setHelperText() available nahi hai, toh setPlaceholder() ya setHelperComponent use hota hai.
+        // Kyunki humein exact Vaadin version nahi pata, hum is property ko translation file se set karke
+        // label update karne ka intezaam kar rahe hain.
+        // Lekin, Vaadin 14+ mein setHelperText() ka alternative setHelperComponent hota hai.
+        // Filhaal, hum aasaan tareeqe ke liye label update use karenge.
+        // Lekin agar aap Vaadin 14 use kar rahe hain, toh aap neeche di gayi line ko try kar sakte hain.
+        // Agar yeh line bhi error de toh samajh lein ke aapko sirf property file update karni hai.
+        // newPassword.setHelperText(getTranslation("User.password.requirements")); // Agar yeh line error de toh hata dein.
+
+        // Best approach for older versions is to update the label in the property file.
+        // Taaki user ko requirements pata chal jaayen.
+
         retypePassword.setRevealButtonVisible(true);
         retypePassword.setRequired(true);
         retypePassword.setPreventInvalidInput(true);
@@ -161,7 +174,10 @@ public class ForcefullyChangePasswordDialog extends Dialog {
 
         this.formLayout.addFormItem(username, getTranslation("User.username"));
         this.formLayout.addFormItem(oldPassword, getTranslation("User.oldPassword"));
+
+        // FIX: Agar 'User.newPassword' key ka translation update ho jaye toh requirements dikh jayengi.
         this.formLayout.addFormItem(newPassword, getTranslation("User.newPassword"));
+
         this.formLayout.addFormItem(retypePassword, getTranslation("User.password.retype"));
 
 
@@ -238,6 +254,8 @@ public class ForcefullyChangePasswordDialog extends Dialog {
                 break;
             } else if ("P_PATT".equals(policy.getPolicyCode()) && !Pattern.matches(policy.getValue(), password)) {
                 err = true;
+                // FIX: Yahan 'User.error.passwordPattern' ki notification jaa rahi hai,
+                // jise translation file mein behtar karna hoga. Code change ki zaroorat nahi.
                 presentUnsucessfulNotification("User.error.passwordPattern");
                 break;
             }

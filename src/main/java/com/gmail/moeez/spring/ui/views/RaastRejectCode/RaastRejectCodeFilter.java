@@ -1,3 +1,4 @@
+
 package com.gmail.moeez.spring.ui.views.RaastRejectCode;
 
 import com.vaadin.flow.data.binder.Binder;
@@ -5,18 +6,19 @@ import com.vaadin.flow.data.binder.Binder;
 /**
  * Created by Samreen Koondhar on 23/10/2025.
  */
+
 public class RaastRejectCodeFilter {
 
     private String systemRespCodeFilter = null;
     private String codeFilter = null;
     private String descriptionFilter = null;
 
+
     public Binder<RaastRejectCodeFilter> binder = null;
 
     public RaastRejectCodeFilter() {
         this.binder = new Binder<>();
     }
-
 
     // --- Getters and Setters ---
 
