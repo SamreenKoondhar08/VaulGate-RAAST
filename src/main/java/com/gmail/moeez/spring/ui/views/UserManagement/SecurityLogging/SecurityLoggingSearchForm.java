@@ -129,7 +129,6 @@ public class SecurityLoggingSearchForm extends FormLayout {
         this.securityLoggingFilters.binder.forField(action)
                 .bind(SecurityLoggingFilters::getAction, SecurityLoggingFilters::setAction);
 
-        // --- Date Range Validation (Yeh sahi hai, isko nahi chherenge) ---
         this.securityLoggingFilters.binder.forField(tranDateFrom).withValidator(
                 TranDateFrom -> {
                     if (tranDateTo.getValue() == null) {
@@ -150,37 +149,12 @@ public class SecurityLoggingSearchForm extends FormLayout {
                 getTranslation("main.KindlyProvideAppropriateDateLength")
         ).bind(SecurityLoggingFilters::getTranDateToFilter, SecurityLoggingFilters::setTranDateToFilter);
 
-
-        // --- FIX: Conditional Time Validation ko hata dena hai ---
-
-        // Validation for tranTimeFrom: Agar Date From bhari hai, toh Time From bhi zaroori hai (REMOVE/COMMENT OUT)
         this.securityLoggingFilters.binder.forField(tranTimeFrom)
-                /*.withValidator( // <-- Yeh line comment out kar di
-                        TranTimeFrom -> {
-                            // Agar tranDateFrom khali hai, toh time optional hai (valid)
-                            if (tranDateFrom.getValue() == null) {
-                                return true;
-                            }
-                            // Agar tranDateFrom bhara hai, toh time zaroori hai
-                            return TranTimeFrom != null;
-                        },
-                        getTranslation("main.TimeRequiredWithDateFrom") // Naya translation key use karein ya hardcode
-                )*/
+
                 .bind(SecurityLoggingFilters::getTranTimeFromFilter, SecurityLoggingFilters::setTranTimeFromFilter);
 
-        // Validation for tranTimeTo: Agar Date To bhari hai, toh Time To bhi zaroori hai (REMOVE/COMMENT OUT)
         this.securityLoggingFilters.binder.forField(tranTimeTo)
-                /*.withValidator( // <-- Yeh line comment out kar di
-                        TranTimeTo -> {
-                            // Agar tranDateTo khali hai, toh time optional hai (valid)
-                            if (tranDateTo.getValue() == null) {
-                                return true;
-                            }
-                            // Agar tranDateTo bhara hai, toh time zaroori hai
-                            return TranTimeTo != null;
-                        },
-                        getTranslation("main.TimeRequiredWithDateTo")
-                )*/
+
                 .bind(SecurityLoggingFilters::getTranTimeToFilter, SecurityLoggingFilters::setTranTimeToFilter);
 
     }
@@ -358,7 +332,6 @@ public class SecurityLoggingSearchForm extends FormLayout {
 
 
     // --- BULK EXPORT GETTER METHODS ---
-    // Yeh methods filters ki values ko SecurityLoggingListView tak pahunchate hain.
 
     public String getUsernameValue() {
         return this.securityLoggingFilters.getUsername();

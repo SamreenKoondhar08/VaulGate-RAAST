@@ -95,7 +95,7 @@ public class MZGrid extends FlexBoxLayout{
 
     public TextField makeNumberOfRecordsInput() {
         this.numberOfRecordsInput = new TextField();
-        final int MAX_RECORDS = 200;
+        final int MAX_RECORDS = 100;
 
         this.numberOfRecordsInput.addKeyPressListener(Key.ENTER, e -> {
             if (this.numberOfRecordsInput.getValue().isEmpty()) {

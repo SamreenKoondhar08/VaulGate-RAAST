@@ -73,7 +73,7 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
     private PaginatedGrid<RaastRejectCode> grid;
     private FlexBoxLayout flexBoxLayout;
     private final Integer PageSize = 10;
-    private RaastRejectCode selectedRaastRejectCode; // Ye variable ab sirf Grid selection ke liye use ho sakta hai, click event ke liye nahi
+    private RaastRejectCode selectedRaastRejectCode;
 
     public RaastRejectCodeListView(RaastRejectCodeImplementation raastRejectCodeImplementation){
         this.raastRejectCodeImplementation = raastRejectCodeImplementation;
@@ -115,7 +115,6 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
 
     private void createMainInstructions(){
         setViewContent(createContent());
-        // Details Drawer logic has been removed
     }
 
     private Component createContent(){
@@ -171,8 +170,6 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
 
         this.mzGrid.setExcelFileName(cleanedFileName);
 
-
-        // Download Current Page Button Logic
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for Download (Current Page) \n");
             makeExcelFile();
@@ -200,13 +197,9 @@ public class RaastRejectCodeListView extends SplitViewFrame implements BeforeEnt
 
     private PaginatedGrid<RaastRejectCode> createGrid() {
         this.grid = new PaginatedGrid<>();
-        // Single selection mode rakha gaya hai
         this.grid.setSelectionMode(Grid.SelectionMode.SINGLE);
 
-        // Row Click Listener ko poora hata diya gaya hai.
-        // Ab row click par koi action nahi hoga (no notification, no detail view).
-        // Selection phir bhi kaam karegi agar aapko selected item ki zaroorat ho.
-        // this.grid.addItemClickListener(event -> { ... }) removed.
+
 
 
         // 1. SystemRespCode

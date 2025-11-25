@@ -96,4 +96,8 @@ public class PACSConfigurationImplementation {
         );
     }
     // end --------------------------------------------------------------------------------
+
+    public PACSConfiguration findByReqType(String reqType) {
+        return this.pacsConfigurationRepository.findByReqType(reqType);
+    }
 }

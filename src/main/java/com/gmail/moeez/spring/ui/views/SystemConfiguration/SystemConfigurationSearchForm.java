@@ -141,14 +141,11 @@ public class SystemConfigurationSearchForm extends FormLayout {
 
         cancel.addClickListener(e -> {
             Logger.info("The reset button is pressed \n");
-
-            // Identifier field ko reset karta hai
             this.systemConfigurationFilter.binder.readBean(null);
 
-            // FIX: Data Provider ka filter clear karein aur grid ko refresh karein
             if(this.dp != null){
-                this.dp.setFilter(null); // Filter ko null set kiya
-                this.mzGrid.getGrid().getDataProvider().refreshAll(); // Grid aur 'No. of Records' ko update kiya
+                this.dp.setFilter(null);
+                this.mzGrid.getGrid().getDataProvider().refreshAll();
             }
 
             if(this.mzGrid != null) {

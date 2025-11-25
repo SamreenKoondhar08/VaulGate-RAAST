@@ -70,4 +70,6 @@ public interface PACSConfigurationRepository extends JpaRepository<PACSConfigura
             @Param("isEnabled") Integer isEnabled,
             @Param("actionRevert") Integer actionRevert);
     // end ------------------------------------------------------------------------
+
+    PACSConfiguration findByReqType(String reqType);
 }

@@ -93,7 +93,7 @@ public class CustomerSecurityQuestionsListView extends SplitViewFrame implements
 
     @Override
     public void beforeEnter(BeforeEnterEvent beforeEnterEvent) {
-        if(!UserSessionUtility.checkUserHasPermission(Access.VDN_CUSTOMER_SECURITY_QUESTIONS)){
+        if(!UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW)){
             beforeEnterEvent.forwardTo(Home.class);
             Notification.show(getTranslation("main.Permissiondenied"), 30000,Notification.Position.BOTTOM_END);
         }
@@ -222,8 +222,8 @@ public class CustomerSecurityQuestionsListView extends SplitViewFrame implements
             Logger.info("Click event triggered for item: " + e.getItem());
             this.selectedEntity = e.getItem();
             Logger.info("before if");
-            if(UserSessionUtility.checkUserHasPermission(Access.VDN_CUSTOMER_SECURITY_QUESTIONS_LIST)) {
-                Logger.info(UserSessionUtility.checkUserHasPermission(Access.VDN_CUSTOMER_SECURITY_QUESTIONS_LIST) + "in if has permission");
+            if(UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW)) {
+                Logger.info(UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW) + "in if has permission");
                 setViewDetails(createDetailsDrawer());
                 showDetails(e.getItem());
 

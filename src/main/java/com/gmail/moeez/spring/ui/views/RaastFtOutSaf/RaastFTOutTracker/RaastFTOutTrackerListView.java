@@ -78,9 +78,9 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
     private FlexBoxLayout flexBoxLayout;
     private Integer PageSize = 10;
 
-    // Date format for display in Excel bulk download
-    private final SimpleDateFormat EXCEL_DATE_FORMAT = new SimpleDateFormat("M/d/yyyy h:mm:ss a");
+    private final SimpleDateFormat GRID_DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
 
+    private final SimpleDateFormat EXCEL_DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
 
     public RaastFTOutTrackerListView(RaastFTOutTrackerImplementation raastFTOutTrackerImplementation){
         this.raastFTOutTrackerImplementation = raastFTOutTrackerImplementation;
@@ -147,7 +147,7 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
 
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for CURRENT PAGE Download \n");
-            this.makeExcelFile();
+            this.handleExcelDownloadClick();
         });
 
         // --- BULK EXPORT/DOWNLOAD  Added by Samreen Koondhar on 05/11/2025----START ---
@@ -166,6 +166,23 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
         }
         return this.mzGrid;
     }
+
+
+    private void handleExcelDownloadClick() {
+
+        this.makeExcelFile();
+        if (this.mzGrid != null) {
+
+            this.mzGrid.getDownloadExcelFileButton().getUI().ifPresent(ui -> {
+                ui.access(() -> {
+
+                    this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+                });
+            });
+        }
+    }
+
+
     private PaginatedGrid createGrid() {
         this.grid = new PaginatedGrid<>();
         this.grid.setSelectionMode(Grid.SelectionMode.NONE);
@@ -196,11 +213,15 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
         origDataElementColumn.setKey("origDataElement");
         origDataElementColumn.setSortProperty("origDataElement").setSortable(true).setResizable(true);
 
+
 ///////// LogDate
         Header logDateHeader = new Header();
         logDateHeader.addClassName("form-header");
         logDateHeader.setText(getTranslation("Tracker.LogDate"));
-        Grid.Column logDateColumn = grid.addColumn(RaastFTOutTracker::getFormattedLogDate)
+
+        Grid.Column logDateColumn = grid.addColumn(
+                        item -> item.getLogDate() != null ? GRID_DATE_FORMAT.format(item.getLogDate()) : "N/A"
+                )
                 .setAutoWidth(true)
                 .setHeader(logDateHeader)
                 .setFlexGrow(2)
@@ -209,7 +230,6 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
         logDateColumn.setKey("logDate");
         logDateColumn.setSortProperty("logDate");
         logDateColumn.setSortable(true).setResizable(true);
-
 
 
         return grid;
@@ -253,8 +273,8 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
                 Row row = sheet.createRow(++rowNum);
                 row.createCell(index++).setCellValue(raastTracker.getServiceName() != null ? raastTracker.getServiceName() : "NA");
                 row.createCell(index++).setCellValue(raastTracker.getOrigDataElement() != null ? raastTracker.getOrigDataElement() : "NA");
-                // Grid mein getFormattedLogDate() use ho raha hai, toh yahan bhi use kar sakte hain
-                row.createCell(index++).setCellValue(raastTracker.getFormattedLogDate());
+                // New code in makeExcelFile()
+                row.createCell(index++).setCellValue(raastTracker.getLogDate() != null ? GRID_DATE_FORMAT.format(raastTracker.getLogDate()) : "NA");
             }
 
             for (int initializer = 0; initializer < columns.length; initializer++) {
@@ -318,14 +338,12 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
             RaastFTOutTrackerFilter filter = this.raastFTOutTrackerSearchForm.getCurrentFilter();
 
             Date logDateStart = filter.getLogDateStart();
-            // FIX 1: Agar logDateStart set hai aur logDateEnd nahi hai, toh logDateEnd ko current date set karein.
-            // (Assumed RaastFTOutTrackerFilter mein getLogDateEnd() nahi hai ya hamesha null dega)
             Date logDateEnd = logDateStart != null ? new Date() : null;
 
 
             List<RaastFTOutTracker> allData = this.raastFTOutTrackerImplementation.findAllRaastOutRecordsForDownload(
                     logDateStart,
-                    logDateEnd, // Fixed: null ki jagah conditional new Date() ya null
+                    logDateEnd,
                     filter.getServiceName(),
                     filter.getOrigDataElement()
             );
@@ -376,7 +394,6 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
                             try {
                                 String cellValue = "NA"; // Default value
 
-                                // FIX 2: logDate field ko manually format karein kyunki reflection se Date object milega
                                 if (fieldName.equals("logDate")) {
                                     if (item.getLogDate() != null) {
                                         cellValue = EXCEL_DATE_FORMAT.format(item.getLogDate());

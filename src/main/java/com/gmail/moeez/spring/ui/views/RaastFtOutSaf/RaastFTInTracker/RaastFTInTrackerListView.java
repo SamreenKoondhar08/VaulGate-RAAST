@@ -83,7 +83,7 @@ public class RaastFTInTrackerListView extends SplitViewFrame implements BeforeEn
     private FlexBoxLayout flexBoxLayout;
     private final Integer PageSize = 10;
 
-    private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+    private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
     public RaastFTInTrackerListView(RaastFTInTrackerImplementation raastFTInTrackerImplementation){
         this.raastFTInTrackerImplementation = raastFTInTrackerImplementation;
@@ -150,7 +150,8 @@ public class RaastFTInTrackerListView extends SplitViewFrame implements BeforeEn
 
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for CURRENT PAGE Download \n");
-            this.makeExcelFile();
+
+            this.handleExcelDownloadClick();
         });
 
         // --- BULK EXPORT/DOWNLOAD  Added by Samreen Koondhar on 05/11/2025----START ---
@@ -169,6 +170,25 @@ public class RaastFTInTrackerListView extends SplitViewFrame implements BeforeEn
         }
         return this.mzGrid;
     }
+
+
+
+    ///////////////////new function
+    private void handleExcelDownloadClick() {
+
+        this.makeExcelFile();
+        if (this.mzGrid != null) {
+
+            this.mzGrid.getDownloadExcelFileButton().getUI().ifPresent(ui -> {
+                ui.access(() -> {
+
+                    this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+                });
+            });
+        }
+    }
+    //////////////////////////////////
+
 
     private PaginatedGrid createGrid() {
         this.grid = new PaginatedGrid<>();
@@ -324,12 +344,9 @@ public class RaastFTInTrackerListView extends SplitViewFrame implements BeforeEn
             RaastFTInTrackerFilter filter = this.raastFTInTrackerSearchForm.getCurrentFilter();
 
             Date logDateStart = filter.getLogDateStart();
-            // FIX 2 (Refined): Agar logDateStart set hai, toh logDateEnd ko current date set karein (taake date range complete ho).
             Date logDateEnd = logDateStart != null ? new Date() : null;
 
-            // Agar koi filter nahi laga hai (logDateStart aur logDateEnd dono null honge), toh sab data download hoga.
-            // Agar logDateStart set hai (aur logDateEnd = new Date() set ho chuka hai), toh range filter hoga.
-            List<RaastFTInTracker> allData = this.raastFTInTrackerImplementation.findAllRaastInRecordsForDownload(
+           List<RaastFTInTracker> allData = this.raastFTInTrackerImplementation.findAllRaastInRecordsForDownload(
                     logDateStart,
                     logDateEnd,
                     filter.getServiceName(),
@@ -383,7 +400,7 @@ public class RaastFTInTrackerListView extends SplitViewFrame implements BeforeEn
 
                                     if (item.getLogDate() != null) {
 
-                                        cellValue = new SimpleDateFormat("M/d/yyyy h:mm:ss a").format(item.getLogDate());
+                                        cellValue = new SimpleDateFormat("yyyy-MM-dd").format(item.getLogDate());
                                     }
 
                                 } else {

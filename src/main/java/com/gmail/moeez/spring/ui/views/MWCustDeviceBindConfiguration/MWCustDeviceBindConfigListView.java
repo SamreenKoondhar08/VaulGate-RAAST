@@ -90,7 +90,7 @@ public class MWCustDeviceBindConfigListView extends SplitViewFrame implements Be
 
     @Override
     public void beforeEnter(BeforeEnterEvent beforeEnterEvent) {
-        if(!UserSessionUtility.checkUserHasPermission(Access.VDN_MW_CUST_DEVICE_BIND_CONFIG_LIST)){
+        if(!UserSessionUtility.checkUserHasPermission(Access.VDN_SMS_LOG_VIEW)){
             beforeEnterEvent.forwardTo(Home.class);
             Notification.show(getTranslation("main.Permissiondenied"), 30000,Notification.Position.BOTTOM_END);
         }

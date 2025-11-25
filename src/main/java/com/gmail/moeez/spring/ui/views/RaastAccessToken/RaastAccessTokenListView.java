@@ -137,7 +137,7 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
     }
 
     private Component createContent(){
-        // Assuming RaastAccessTokenSearchForm ka constructor yehi hai
+
         this.raastAccessTokenSearchForm = new RaastAccessTokenSearchForm(this.raastAccessTokenImplementation, this.dp);
 
         flexBoxLayout = new FlexBoxLayout(createSearchForm(), createMZGrid());
@@ -159,7 +159,7 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
         this.mzGrid.getGrid().setRowsDraggable(false);
         this.mzGrid.setExcelFileName(getTranslation("Raast_Access_Token"));
 
-        // Download Current Page Button Logic
+
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for Download (Current Page) \n");
             // Call the fixed method here
@@ -186,6 +186,7 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
         return this.mzGrid;
     }
 
+
     private PaginatedGrid<RaastAccessToken> createGrid() {
         this.grid = new PaginatedGrid<>();
         this.grid.setSelectionMode(Grid.SelectionMode.NONE);
@@ -198,15 +199,12 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
 
         // 3. CREATED_DATE
         addDateColumn(RaastAccessToken::getCreatedDate, getTranslation("AccessToken.CreatedDate"), "createdDate", 1);
+        addTimeColumn(RaastAccessToken::getCreatedTime, getTranslation("AccessToken.CreatedTime"), "createdTime", 1);
 
 
-        // 4. EXPIRY_IN_SEC
         addColumn(RaastAccessToken::getExpiryInSec, getTranslation("AccessToken.ExpiryInSec"), "expiryInSec", 1, ColumnTextAlign.END, true);
 
-        // 5. REFRESH_TOKEN (Clickable/View Detail)
         addClickableTextViewDetailColumn(RaastAccessToken::getRefreshToken, getTranslation("AccessToken.RefreshToken"), "refreshToken", 3, ColumnTextAlign.START, false);
-
-        // 6. IS_EXPIRED (Using a custom Comparator)
         Grid.Column<RaastAccessToken> isExpiredColumn = grid.addColumn(new TextRenderer<>(
                         token -> token.getIsExpired() != null && token.getIsExpired() == 1 ? getTranslation("status.Yes") : getTranslation("status.No")))
                 .setAutoWidth(true)
@@ -217,19 +215,15 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
 
 
         isExpiredColumn.setComparator(
-                // Null check aur comparison logic
+
                 (token1, token2) -> {
                     Integer val1 = token1.getIsExpired() != null ? token1.getIsExpired() : 0;
                     Integer val2 = token2.getIsExpired() != null ? token2.getIsExpired() : 0;
                     return val1.compareTo(val2);
                 }
         ).setSortable(true).setResizable(true);
-
-
-        // 7. REFRESH_TOKEN_EXPIRY
         addColumn(RaastAccessToken::getRefreshTokenExpiry, getTranslation("AccessToken.RefreshTokenExpiry"), "refreshTokenExpiry", 1, ColumnTextAlign.END, true);
 
-        // 8. USER_TYPE
         addColumn(RaastAccessToken::getUserType, getTranslation("AccessToken.UserType"), "userType", 1, ColumnTextAlign.START, true);
 
         return grid;
@@ -291,9 +285,32 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
         column.setSortProperty(key).setSortable(true).setResizable(true);
     }
 
-    /**
-     * Fix: Ensured columns match Grid, especially CreatedTime, ExpiryInSec, and RefreshTokenExpiry are correctly formatted as Strings.
-     */
+
+    private void addTimeColumn(ValueProvider<RaastAccessToken, Long> valueProvider, String headerText, String key, int flexGrow) {
+        Grid.Column<RaastAccessToken> column = grid.addColumn(new TextRenderer<>(
+                        token -> formatLongDateTime(null, valueProvider.apply(token))))
+                .setAutoWidth(true)
+                .setHeader(createHeader(headerText))
+                .setFlexGrow(flexGrow)
+                .setTextAlign(ColumnTextAlign.START);
+
+        column.setKey(key);
+
+
+        column.setComparator(
+                (token1, token2) -> {
+                    Long val1 = valueProvider.apply(token1);
+                    Long val2 = valueProvider.apply(token2);
+
+                    val1 = val1 != null ? val1 : 0L;
+                    val2 = val2 != null ? val2 : 0L;
+
+                    return val1.compareTo(val2);
+                }
+        ).setSortable(true).setResizable(true);
+        // --------------------------------------------------------
+    }
+
     private void makeExcelFile() {
         try {
             Logger.info("Making Excel File For Download Grid(RaastAccessTokenListView) \n");

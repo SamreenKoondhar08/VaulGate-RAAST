@@ -38,7 +38,7 @@ public class RaastAccessTokenSearchForm extends FormLayout {
     private final MyLogger Logger = MyLogger.getLogger(RaastAccessTokenSearchForm.class);
 
     private ConfigurableFilterDataProvider<RaastAccessToken, Void, RaastAccessTokenFilter> dp;
-    // Yeh object form fields se bind hota hai aur current filters rakhta hai.
+
     private final RaastAccessTokenFilter raastAccessTokenFilter = new RaastAccessTokenFilter();
 
     private MZGrid mzGrid;
@@ -95,12 +95,11 @@ public class RaastAccessTokenSearchForm extends FormLayout {
     }
 
     private void initiateBinder(){
-        // Existing Date Range Validator (checks Start is before End)
+
         Validator<LocalDate> dateRangeValidator = (date, context) -> {
             LocalDate startDate = createdDateStart.getValue();
             LocalDate endDate = createdDateEnd.getValue();
 
-            // Only check for range if both are present.
             if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
                 return ValidationResult.error(getTranslation("main.KindlyProvideAppropriateDateRange"));
             }
@@ -108,12 +107,10 @@ public class RaastAccessTokenSearchForm extends FormLayout {
             return ValidationResult.ok();
         };
 
-        // FIX: Naya Start Date Pair Validator
         Validator<LocalDate> startDatePairValidator = (date, context) -> {
             LocalDate startDate = createdDateStart.getValue();
             LocalDate endDate = createdDateEnd.getValue();
 
-            // Check if End Date is present, but Start Date is missing
             if (endDate != null && startDate == null) {
 
                 return ValidationResult.error(getTranslation("AccessToken.CreatedDateStart") + " " + getTranslation("main.IsRequired"));
@@ -127,7 +124,6 @@ public class RaastAccessTokenSearchForm extends FormLayout {
             LocalDate startDate = createdDateStart.getValue();
             LocalDate endDate = createdDateEnd.getValue();
 
-            // Check if Start Date is present, but End Date is missing
             if (startDate != null && endDate == null) {
                 return ValidationResult.error(getTranslation("AccessToken.CreatedDateEnd") + " " + getTranslation("main.IsRequired"));
             }
@@ -189,15 +185,10 @@ public class RaastAccessTokenSearchForm extends FormLayout {
 
         save.addClickListener(e -> {
             try {
-                // Log Removed: --- [SEARCH START] --- Save button clicked. Starting validation check.
                 boolean isFormValid = this.raastAccessTokenFilter.binder.writeBeanIfValid(this.raastAccessTokenFilter);
-
-                // Log Removed: Binder validation result (isFormValid)
-                // Log Restored to original intent, but with correct description
                 Logger.info("The RaastAccessTokenSearchForm executed with filters: " + this.raastAccessTokenFilter.toString() + "\n");
 
                 if (isFormValid) {
-                    // Log Removed: SUCCESS: Filters after bind
 
                     this.raastAccessTokenFilter.setCreatedTimeStart(null);
                     this.raastAccessTokenFilter.setCreatedTimeEnd(null);
@@ -221,20 +212,19 @@ public class RaastAccessTokenSearchForm extends FormLayout {
                             .map(BindingValidationStatus::getMessage)
                             .map(Optional::get).distinct()
                             .collect(Collectors.joining(", "));
-                    // Log Restored to ERROR level
+
                     this.Logger.error("Search form validation error: " + errorText);
                 }
 
 
             }catch(Exception ex){
-                // Log Restored to ERROR level
+
                 this.Logger.error("Error search: \n" + ExceptionUtils.getStackTrace(ex));
             }
             finally{
                 save.setEnabled(true);
                 cancel.getElement().executeJs("this.disabled = false");
                 cancel.setEnabled(true);
-                // Log Removed: --- [SEARCH END] --- Search process finished.
             }
         });
 
@@ -325,14 +315,9 @@ public class RaastAccessTokenSearchForm extends FormLayout {
     }
 
     // --- BULK DOWNLOAD METHOD Added by Samreen koondhar on 05/11/2025 ---
-    /**
-     * Bulk download feature ke liye current filter object provide karta hai.
-     * Binding ki wajah se, raastAccessTokenFilter object mein hamesha latest valid values hongi.
-     * @return RaastAccessTokenFilter object containing current search criteria.
-     */
+
     public RaastAccessTokenFilter getCurrentFilter() {
-        // Validation check zaruri nahi, kyunki button click se pehle humein waapis write-back nahi karna
-        // aur reset button bhi filter ko reset kar deta hai.
+
         return this.raastAccessTokenFilter;
     }
     // end ------------------------------------------------------------------

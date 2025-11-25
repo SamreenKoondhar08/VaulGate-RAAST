@@ -308,18 +308,13 @@ public class RaastFtOutSafSearchForm extends FormLayout {
                         query -> {
                             Optional<RaastFtOutSafFilter> filter = query.getFilter();
 
-                            // NOTE: 🛑 The actual fix for the date criteria issue must be applied inside
-                            // the 'findRaastRecordsForSearch' method in RaastFtOutSafImplementation.java.
-                            // The date filter (logDateStart/logDateEnd) must be combined with the
-                            // 'isRetransmitCandidate' (Show Failed Inquiries) filter using a logical AND operator.
-
                             List<RaastFtOutSaf> raastFtOutSafList =
                                     this.raastFtOutSafImplementation.findRaastRecordsForSearch(
                                             query.getOffset(),
                                             query.getLimit(),
                                             query.getSortOrders().stream().map(sortOrder->new GridSortFields(sortOrder.getSorted(),sortOrder.getDirection().equals(SortDirection.ASCENDING))).collect(Collectors.toList()),
-                                            filter.map(RaastFtOutSafFilter::getLogDateStart).orElse(null), // Start Date (Bheja ja raha hai)
-                                            filter.map(RaastFtOutSafFilter::getLogDateEnd).orElse(null),   // End Date (Bheja ja raha hai)
+                                            filter.map(RaastFtOutSafFilter::getLogDateStart).orElse(null),
+                                            filter.map(RaastFtOutSafFilter::getLogDateEnd).orElse(null),
                                             filter.map(RaastFtOutSafFilter::getIsDeleted).orElse(null),
                                             filter.map(RaastFtOutSafFilter::getRespcode).orElse(null),
                                             filter.map(RaastFtOutSafFilter::getRetransmitSignal).orElse(null),
@@ -327,7 +322,7 @@ public class RaastFtOutSafSearchForm extends FormLayout {
                                             filter.map(RaastFtOutSafFilter::getTxnRefNum).orElse(null),
                                             filter.map(RaastFtOutSafFilter::getServiceName).orElse(null),
                                             filter.map(RaastFtOutSafFilter::getIsOnlyReversal).orElse(null),
-                                            filter.map(RaastFtOutSafFilter::getIsRetransmitCandidate).orElse(false) // Failed Inquiries flag (Bheja ja raha hai)
+                                            filter.map(RaastFtOutSafFilter::getIsRetransmitCandidate).orElse(false)
                                     );
 
                             this.mzGrid.updateGrid(raastFtOutSafList);
@@ -337,8 +332,8 @@ public class RaastFtOutSafSearchForm extends FormLayout {
                         query -> {
                             Optional<RaastFtOutSafFilter> filter = query.getFilter();
                             return this.raastFtOutSafImplementation.countRaastRecordsForSearch(
-                                    filter.map(RaastFtOutSafFilter::getLogDateStart).orElse(null), // Start Date (Bheja ja raha hai)
-                                    filter.map(RaastFtOutSafFilter::getLogDateEnd).orElse(null),   // End Date (Bheja ja raha hai)
+                                    filter.map(RaastFtOutSafFilter::getLogDateStart).orElse(null),
+                                    filter.map(RaastFtOutSafFilter::getLogDateEnd).orElse(null),
                                     filter.map(RaastFtOutSafFilter::getIsDeleted).orElse(null),
                                     filter.map(RaastFtOutSafFilter::getRespcode).orElse(null),
                                     filter.map(RaastFtOutSafFilter::getRetransmitSignal).orElse(null),
@@ -347,7 +342,7 @@ public class RaastFtOutSafSearchForm extends FormLayout {
                                     filter.map(RaastFtOutSafFilter::getServiceName).orElse(null),
                                     filter.map(RaastFtOutSafFilter::getIsOnlyReversal).orElse(null),
 
-                                    filter.map(RaastFtOutSafFilter::getIsRetransmitCandidate).orElse(false) // Failed Inquiries flag (Bheja ja raha hai)
+                                    filter.map(RaastFtOutSafFilter::getIsRetransmitCandidate).orElse(false)
                             );
                         });
 

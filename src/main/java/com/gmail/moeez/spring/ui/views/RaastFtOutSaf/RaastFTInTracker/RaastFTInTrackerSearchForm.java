@@ -110,9 +110,8 @@ public class RaastFTInTrackerSearchForm extends FormLayout {
 
         save.addClickListener(e -> {
             try {
-                // *** FIX: writeBeanIfValid() call added to push field values to the filter object ***
                 boolean isFormValid = this.raastFTInTrackerFilter.binder.writeBeanIfValid(this.raastFTInTrackerFilter);
-                // ***********************************************************************************
+
 
                 Logger.info("The RaastFTInTrackerSearchForm page started with filters: " + this.raastFTInTrackerFilter.toString() + "\n");
 

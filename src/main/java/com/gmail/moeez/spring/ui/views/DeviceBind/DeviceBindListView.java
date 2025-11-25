@@ -618,7 +618,7 @@
                 this.selectedCmsCustomer = e.getItem();
 
 
-                if (UserSessionUtility.checkUserHasPermission(Access.VDN_MW_CUSTOMER_VIEW)) {
+                if (UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW)) {
                     showDetails(e.getItem());
                 }
             });

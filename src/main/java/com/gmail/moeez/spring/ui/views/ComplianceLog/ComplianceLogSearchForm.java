@@ -108,66 +108,66 @@ public class ComplianceLogSearchForm extends FormLayout {
 
     private void initiateFormFields(){
 
-        rrn.setPlaceholder(getTranslation("ComplianceLog.rrn"));
-        rrn.setRequiredIndicatorVisible(true);
-        rrn.setValueChangeMode(ValueChangeMode.EAGER);
+        this.rrn.setPlaceholder(getTranslation("ComplianceLog.rrn"));
+//        rrn.setRequiredIndicatorVisible(true); // Hata diya
+        this.rrn.setValueChangeMode(ValueChangeMode.EAGER);
 
-        rrn.addValueChangeListener(event ->{
+        this.rrn.addValueChangeListener(event ->{
             this.complianceLogFilter.setRrnFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
-        origDataElement.setPlaceholder(getTranslation("ComplianceLog.origDataElement"));
-        origDataElement.setRequiredIndicatorVisible(true);
-        origDataElement.setValueChangeMode(ValueChangeMode.EAGER);
+        this.origDataElement.setPlaceholder(getTranslation("ComplianceLog.origDataElement"));
+//        origDataElement.setRequiredIndicatorVisible(true); // Hata diya
+        this.origDataElement.setValueChangeMode(ValueChangeMode.EAGER);
 
-        origDataElement.addValueChangeListener(event ->{
+        this.origDataElement.addValueChangeListener(event ->{
             this.complianceLogFilter.setOrigDataElement(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
-//        apiName.setPlaceholder(getTranslation("ComplianceLog.apiName"));
-//        apiName.setRequiredIndicatorVisible(true);
-//        apiName.setValueChangeMode(ValueChangeMode.EAGER);
+//        this.apiName.setPlaceholder(getTranslation("ComplianceLog.apiName"));
+//        this.apiName.setRequiredIndicatorVisible(true);
+//        this.apiName.setValueChangeMode(ValueChangeMode.EAGER);
 //
-//        apiName.addValueChangeListener(event ->{
+//        this.apiName.addValueChangeListener(event ->{
 //            this.complianceLogFilter.setApiNameFilter(event.getValue());
-//            cancel.setEnabled(true);
+//            this.cancel.setEnabled(true);
 //        });
 
-//        serviceName.setPlaceholder(getTranslation("ComplianceLog.serviceName"));
-//        serviceName.setRequiredIndicatorVisible(true);
-//        serviceName.addValueChangeListener(event ->{
+//        this.serviceName.setPlaceholder(getTranslation("ComplianceLog.serviceName"));
+//        this.serviceName.setRequiredIndicatorVisible(true);
+//        this.serviceName.addValueChangeListener(event ->{
 //            this.complianceLogFilter.setServiceNameFilter(event.getValue());
 //        });
 
-        destinationMobile.setPlaceholder(getTranslation("ComplianceLog.destMobileNumber"));
-        destinationMobile.setRequiredIndicatorVisible(true);
-        destinationMobile.setValueChangeMode(ValueChangeMode.EAGER);
+        this.destinationMobile.setPlaceholder(getTranslation("ComplianceLog.destMobileNumber"));
+//        destinationMobile.setRequiredIndicatorVisible(true); // Hata diya
+        this.destinationMobile.setValueChangeMode(ValueChangeMode.EAGER);
 
-        destinationMobile.addValueChangeListener(event ->{
+        this.destinationMobile.addValueChangeListener(event ->{
             this.complianceLogFilter.setDestinationMobileFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
-        transactionTypeComboBox.setPageSize(this.PageSize);
-        transactionTypeComboBox.setDataProvider(getTransactionTypeDataProvider());
-        transactionTypeComboBox.setItemLabelGenerator(transactionCode -> transactionCode.getServiceName());
-        transactionTypeComboBox.setClearButtonVisible(true);
-        transactionTypeComboBox.setPlaceholder(getTranslation("ComplianceLog.transactionType"));
-        transactionTypeComboBox.addValueChangeListener(event ->{
+        this.transactionTypeComboBox.setPageSize(this.PageSize);
+        this.transactionTypeComboBox.setDataProvider(getTransactionTypeDataProvider());
+        this.transactionTypeComboBox.setItemLabelGenerator(transactionCode -> transactionCode.getServiceName());
+        this.transactionTypeComboBox.setClearButtonVisible(true);
+        this.transactionTypeComboBox.setPlaceholder(getTranslation("ComplianceLog.transactionType"));
+        this.transactionTypeComboBox.addValueChangeListener(event ->{
             this.complianceLogFilter.setTransactionCode(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
-        channelUIComboBox.setPageSize(this.PageSize);
-        channelUIComboBox.setDataProvider(getChannelDataProvider());
-        channelUIComboBox.setItemLabelGenerator(channelUI -> channelUI.getChannelName());
-        channelUIComboBox.setClearButtonVisible(true);
-        channelUIComboBox.setPlaceholder(getTranslation("ComplianceLog.channel"));
-        channelUIComboBox.addValueChangeListener(event ->{
+        this.channelUIComboBox.setPageSize(this.PageSize);
+        this.channelUIComboBox.setDataProvider(getChannelDataProvider());
+        this.channelUIComboBox.setItemLabelGenerator(channelUI -> channelUI.getChannelName());
+        this.channelUIComboBox.setClearButtonVisible(true);
+        this.channelUIComboBox.setPlaceholder(getTranslation("ComplianceLog.channel"));
+        this.channelUIComboBox.addValueChangeListener(event ->{
             this.complianceLogFilter.setChannelUIFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
 
@@ -177,7 +177,7 @@ public class ComplianceLogSearchForm extends FormLayout {
         this.isFinancialComboBox.setPlaceholder(getTranslation("ComplianceLog.isFinancial"));
         this.isFinancialComboBox.addValueChangeListener(event -> {
             this.complianceLogFilter.setIsFinancialFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
         this.currencyEnumComboBox.setDataProvider(DataProvider.ofCollection(EnumCaptions.CurrencyEnum.listOfValues()));
@@ -186,71 +186,71 @@ public class ComplianceLogSearchForm extends FormLayout {
         this.currencyEnumComboBox.setPlaceholder(getTranslation("ComplianceLog.TranCurrency"));
         this.currencyEnumComboBox.addValueChangeListener(event -> {
             this.complianceLogFilter.setTranCurrencyFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
-        ;
+        // ; (Yeh extra semicolon tha, hata diya)
 //        respCode.setItems(getSwitchRespCodes());
-        respCode.setPageSize(this.PageSize);
-        respCode.setDataProvider(getSwitchRespCodesDataProvider());
-        respCode.setItemLabelGenerator(SwitchRespCodes::toString);
-        respCode.setClearButtonVisible(true);
-        respCode.setPlaceholder(getTranslation("ComplianceLog.respCode"));
-        respCode.addValueChangeListener(event ->{
+        this.respCode.setPageSize(this.PageSize);
+        this.respCode.setDataProvider(getSwitchRespCodesDataProvider());
+        this.respCode.setItemLabelGenerator(SwitchRespCodes::toString);
+        this.respCode.setClearButtonVisible(true);
+        this.respCode.setPlaceholder(getTranslation("ComplianceLog.respCode"));
+        this.respCode.addValueChangeListener(event ->{
             this.complianceLogFilter.setRespCodeFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
-        billerConfigurationComboBox.setPageSize(this.PageSize);
-        billerConfigurationComboBox.setDataProvider(getBillerConfigurationDataProvider());
-        billerConfigurationComboBox.setItemLabelGenerator(BillerConfiguration::getBillerName);
-        billerConfigurationComboBox.setClearButtonVisible(true);
-        billerConfigurationComboBox.setPlaceholder(getTranslation("ComplianceLog.biller"));
-        billerConfigurationComboBox.addValueChangeListener(event ->{
+        this.billerConfigurationComboBox.setPageSize(this.PageSize);
+        this.billerConfigurationComboBox.setDataProvider(getBillerConfigurationDataProvider());
+        this.billerConfigurationComboBox.setItemLabelGenerator(BillerConfiguration::getBillerName);
+        this.billerConfigurationComboBox.setClearButtonVisible(true);
+        this.billerConfigurationComboBox.setPlaceholder(getTranslation("ComplianceLog.biller"));
+        this.billerConfigurationComboBox.addValueChangeListener(event ->{
             this.complianceLogFilter.setBillerConfigurationFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
 
-        stan.setPlaceholder(getTranslation("ComplianceLog.stan"));
-        stan.setRequiredIndicatorVisible(true);
-        stan.setRequired(true);
-        stan.setValueChangeMode(ValueChangeMode.EAGER);
+        this.stan.setPlaceholder(getTranslation("ComplianceLog.stan"));
+//        stan.setRequiredIndicatorVisible(true); // Hata diya
+//        stan.setRequired(true); // Hata diya
+        this.stan.setValueChangeMode(ValueChangeMode.EAGER);
 
-        stan.addValueChangeListener(event ->{
+        this.stan.addValueChangeListener(event ->{
             this.complianceLogFilter.setStanFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
 
-        cnic.setPlaceholder(getTranslation("ComplianceLog.cnic"));
-        cnic.setRequiredIndicatorVisible(true);
-        cnic.setRequired(true);
-        cnic.setValueChangeMode(ValueChangeMode.EAGER);
+        this.cnic.setPlaceholder(getTranslation("ComplianceLog.cnic"));
+//        cnic.setRequiredIndicatorVisible(true); // Hata diya
+//        cnic.setRequired(true); // Hata diya
+        this.cnic.setValueChangeMode(ValueChangeMode.EAGER);
 
-        cnic.addValueChangeListener(event ->{
+        this.cnic.addValueChangeListener(event ->{
             this.complianceLogFilter.setCnicFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
 
-        cardNumber.setPlaceholder(getTranslation("ComplianceLog.cardNumber"));
-        cardNumber.setRequiredIndicatorVisible(true);
-        cardNumber.setRequired(true);
-        cardNumber.setValueChangeMode(ValueChangeMode.EAGER);
+        this.cardNumber.setPlaceholder(getTranslation("ComplianceLog.cardNumber"));
+//        cardNumber.setRequiredIndicatorVisible(true); // Hata diya
+//        cardNumber.setRequired(true); // Hata diya
+        this.cardNumber.setValueChangeMode(ValueChangeMode.EAGER);
 
-        cardNumber.addValueChangeListener(event ->{
+        this.cardNumber.addValueChangeListener(event ->{
             this.complianceLogFilter.setCardNumberFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
-        consumerNumber.setPlaceholder(getTranslation("ComplianceLog.consumerNumber"));
-        consumerNumber.setRequiredIndicatorVisible(true);
-        consumerNumber.setValueChangeMode(ValueChangeMode.EAGER);
+        this.consumerNumber.setPlaceholder(getTranslation("ComplianceLog.consumerNumber"));
+//        consumerNumber.setRequiredIndicatorVisible(true); // Hata diya
+        this.consumerNumber.setValueChangeMode(ValueChangeMode.EAGER);
 
-        consumerNumber.addValueChangeListener(event ->{
+        this.consumerNumber.addValueChangeListener(event ->{
             this.complianceLogFilter.setConsumerNumberFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
 //        fileRefNumber.setPlaceholder(getTranslation("ComplianceLog.fileRefNumber"));
@@ -261,71 +261,70 @@ public class ComplianceLogSearchForm extends FormLayout {
 //        });
 
 
-        accountNumber.setPlaceholder(getTranslation("ComplianceLog.accountNumber"));
-        accountNumber.setRequiredIndicatorVisible(true);
-        accountNumber.setRequired(true);
-        accountNumber.setValueChangeMode(ValueChangeMode.EAGER);
+        this.accountNumber.setPlaceholder(getTranslation("ComplianceLog.accountNumber"));
+//        accountNumber.setRequiredIndicatorVisible(true); // Hata diya
+//        accountNumber.setRequired(true); // Hata diya
+        this.accountNumber.setValueChangeMode(ValueChangeMode.EAGER);
 
-        accountNumber.addValueChangeListener(event ->{
+        this.accountNumber.addValueChangeListener(event ->{
             this.complianceLogFilter.setAccountNumberFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
 
-        mobileNumber.setPlaceholder(getTranslation("ComplianceLog.mobileNumber"));
-        mobileNumber.setRequiredIndicatorVisible(true);
-        mobileNumber.setRequired(true);
-        mobileNumber.setValueChangeMode(ValueChangeMode.EAGER);
+        this.mobileNumber.setPlaceholder(getTranslation("ComplianceLog.mobileNumber"));
+//        mobileNumber.setRequiredIndicatorVisible(true); // Hata diya
+//        mobileNumber.setRequired(true); // Hata diya
+        this.mobileNumber.setValueChangeMode(ValueChangeMode.EAGER);
 
-        mobileNumber.addValueChangeListener(event ->{
+        this.mobileNumber.addValueChangeListener(event ->{
             this.complianceLogFilter.setMobileNumberFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
 
-        tranDateFrom.setPlaceholder(getTranslation("ComplianceLog.FromDate"));
-        tranDateFrom.setClearButtonVisible(true);
-        tranDateFrom.setRequired(true);
-        tranDateFrom.setRequiredIndicatorVisible(true);
-        tranDateFrom.addValueChangeListener(event ->{
+        this.tranDateFrom.setPlaceholder(getTranslation("ComplianceLog.FromDate"));
+        this.tranDateFrom.setClearButtonVisible(true);
+        this.tranDateFrom.setRequired(true); // Mandatory
+        this.tranDateFrom.setRequiredIndicatorVisible(true); // Mandatory
+        this.tranDateFrom.addValueChangeListener(event ->{
             this.complianceLogFilter.setTranDateFromFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
-        tranTimeFrom.setPlaceholder(getTranslation("ComplianceLog.FromTime"));
-        tranTimeFrom.setClearButtonVisible(true);
+        this.tranTimeFrom.setPlaceholder(getTranslation("ComplianceLog.FromTime"));
+        this.tranTimeFrom.setClearButtonVisible(true);
 //        tranTimeFrom.setValue("00:00:00");
 //        tranTimeFrom.setPattern("([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-9]|[0-5][0-9]):([0-9]|[0-5][0-9])$");
 //        tranTimeFrom.setPreventInvalidInput(true);
-        tranTimeFrom.addValueChangeListener(event ->{
+        this.tranTimeFrom.addValueChangeListener(event ->{
             this.complianceLogFilter.setTranTimeFromFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
 
-        tranDateTo.setClearButtonVisible(true);
-        tranDateTo.setRequired(true);
-        tranDateTo.setRequiredIndicatorVisible(true);
-        tranDateTo.setPlaceholder(getTranslation("ComplianceLog.ToDate"));
-        tranDateTo.addValueChangeListener(event ->{
+        this.tranDateTo.setClearButtonVisible(true);
+        this.tranDateTo.setRequired(true); // Mandatory
+        this.tranDateTo.setRequiredIndicatorVisible(true); // Mandatory
+        this.tranDateTo.setPlaceholder(getTranslation("ComplianceLog.ToDate"));
+        this.tranDateTo.addValueChangeListener(event ->{
             this.complianceLogFilter.setTranDateToFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
 //        tranTimeTo.setClearButtonVisible(true);
-        tranTimeTo.setPlaceholder(getTranslation("ComplianceLog.ToTime"));
-        tranTimeTo.setClearButtonVisible(true);
+        this.tranTimeTo.setPlaceholder(getTranslation("ComplianceLog.ToTime"));
+        this.tranTimeTo.setClearButtonVisible(true);
 //        tranTimeTo.setValue("00:00:00");
 //        tranTimeTo.setPattern("([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-9]|[0-5][0-9]):([0-9]|[0-5][0-9])$");
 //        tranTimeTo.setPreventInvalidInput(true);
-        tranTimeTo.addValueChangeListener(event ->{
+        this.tranTimeTo.addValueChangeListener(event ->{
 //            this.complianceLogFilter.setTranTimeToFilter(event.getValue());
             this.complianceLogFilter.setTranTimeToFilter(event.getValue());
-            cancel.setEnabled(true);
+            this.cancel.setEnabled(true);
         });
 
     }
-
     private void initiateBinder(){
         this.complianceLogFilter.binder.forField(rrn)
                 .bind(ComplianceLogFilter::getRrnFilter, ComplianceLogFilter::setRrnFilter);

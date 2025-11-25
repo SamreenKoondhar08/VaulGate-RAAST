@@ -638,12 +638,10 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
             CellStyle headerCellStyle = workbook.createCellStyle();
             headerCellStyle.setFont(headerFont);
 
-            // ✅ Date Cell Style (Log Date Fix)
             CellStyle dateCellStyle = workbook.createCellStyle();
             dateCellStyle.setDataFormat(workbook.createDataFormat().getFormat("yyyy-MM-dd HH:mm:ss"));
             dateCellStyle.setFont(headerFont);
 
-            // **1. Columns array UPDATED:** Document aur Inquiry Document ko add kiya gaya hai
             String[] columns = {
                     getTranslation("RaastFtOutSaf.TxnRefNum"),
                     getTranslation("RaastFtOutSaf.ServiceName"),
@@ -660,7 +658,6 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
 
             };
 
-            // 2. Header Row (Ismein koi change nahi, bas naye columns bhi include ho jayenge)
             int rowNum = 0;
             Row headerRow = sheet.createRow(0);
 
@@ -730,7 +727,6 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
 
             }
 
-            // Auto size columns (Yeh step automatically naye columns ko bhi adjust kar dega)
             for (int initializer = 0; initializer < columns.length; initializer++) {
                 sheet.autoSizeColumn(initializer);
             }
@@ -752,7 +748,6 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
             Logger.error("Error in Downloading File(RaastFtOutSaf - makeExcelFile): \n" + ExceptionUtils.getStackTrace(e));
         }
     }
-    // convertToByteArray method wahi rahega, usmein koi change nahi hai
     private byte[] convertToByteArray(XSSFWorkbook workbook) throws Exception{
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         try {

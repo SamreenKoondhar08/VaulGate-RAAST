@@ -93,7 +93,7 @@ public class DeviceBindLogsListView extends SplitViewFrame implements BeforeEnte
 
     @Override
     public void beforeEnter(BeforeEnterEvent beforeEnterEvent) {
-        if(!UserSessionUtility.checkUserHasPermission(Access.VDN_MW_CUST_DEVICE_BIND_LOG)){
+        if(!UserSessionUtility.checkUserHasPermission(Access.VDN_SMS_LOG_VIEW)){
             beforeEnterEvent.forwardTo(Home.class);
             Notification.show(getTranslation("main.Permissiondenied"), 30000,Notification.Position.BOTTOM_END);
         }

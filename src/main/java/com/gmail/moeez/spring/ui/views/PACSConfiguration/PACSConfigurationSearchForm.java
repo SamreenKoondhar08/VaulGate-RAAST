@@ -49,8 +49,8 @@ public class PACSConfigurationSearchForm extends FormLayout {
     private TextField origMsgType = new TextField();
     private TextField tranStatus = new TextField();
     private TextField reasonCode = new TextField();
-    private ComboBox<String> isEnabled = new ComboBox<>(); // 1=Enable, 0=Disable, null=All
-    private ComboBox<String> actionRevert = new ComboBox<>(); // 1=Yes, 0=No, null=All
+    private ComboBox<String> isEnabled = new ComboBox<>();
+    private ComboBox<String> actionRevert = new ComboBox<>();
 
     private Button search;
     private Button cancel;

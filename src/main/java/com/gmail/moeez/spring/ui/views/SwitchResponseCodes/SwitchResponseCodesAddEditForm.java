@@ -44,9 +44,9 @@ public class SwitchResponseCodesAddEditForm extends FormLayout {
 
     TextField displayName = new TextField();
     TextField title = new TextField();
-    // TextField frenchTitle = new TextField(); // <-- REMOVED
+    // TextField frenchTitle = new TextField();
     TextArea description = new TextArea();
-    // TextArea FrenchDescription = new TextArea(); // <-- REMOVED
+    // TextArea FrenchDescription = new TextArea();
 
 
     public SwitchResponseCodesAddEditForm(SwitchRespCodes switchRespCodes, SwitchRespCodesImplementation switchRespCodesImplementation) {

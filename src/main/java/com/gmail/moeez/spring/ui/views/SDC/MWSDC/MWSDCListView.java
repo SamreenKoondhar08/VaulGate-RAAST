@@ -80,7 +80,7 @@ public class MWSDCListView extends SplitViewFrame implements BeforeEnterObserver
 
     @Override
     public void beforeEnter(BeforeEnterEvent beforeEnterEvent) {
-        if (!UserSessionUtility.checkUserHasPermission(Access.VDN_MW_SDC_LIST)) {
+        if (!UserSessionUtility.checkUserHasPermission(Access.VDN_SMS_LOG_VIEW)) {
             beforeEnterEvent.forwardTo(Home.class);
             Notification.show(getTranslation("main.Permissiondenied"), 30000, Notification.Position.BOTTOM_END);
         }
@@ -183,7 +183,7 @@ public class MWSDCListView extends SplitViewFrame implements BeforeEnterObserver
         this.grid.addItemClickListener(e -> {
             this.selectedMWSDC = e.getItem();
 
-            if (UserSessionUtility.checkUserHasPermission(Access.VDN_MW_SDC_VIEW)) {
+            if (UserSessionUtility.checkUserHasPermission(Access.VDN_SMS_LOG_VIEW)) {
                 showDetails(e.getItem());
             }
         });

@@ -91,7 +91,7 @@ public class MWCustomerListView extends SplitViewFrame implements BeforeEnterObs
 
     @Override
     public void beforeEnter(BeforeEnterEvent beforeEnterEvent) {
-        if (!UserSessionUtility.checkUserHasPermission(Access.VDN_MW_CUSTOMER_LIST)) {
+        if (!UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW)) {
             beforeEnterEvent.forwardTo(Home.class);
             Notification.show(getTranslation("main.Permissiondenied"), 30000, Notification.Position.BOTTOM_END);
         }
@@ -200,11 +200,11 @@ public class MWCustomerListView extends SplitViewFrame implements BeforeEnterObs
         this.grid.addItemClickListener(e -> {
             this.selectedCmsCustomer = e.getItem();
 
-            if (UserSessionUtility.checkUserHasPermission(Access.VDN_MW_CUSTOMER_VIEW)) {
+            if (UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW)) {
                 showDetails(e.getItem());
             }
-            if(UserSessionUtility.checkUserHasPermission(Access.VDN_CUSTOMER_SECURITY_QUESTIONS_LIST)) {
-                Logger.info(UserSessionUtility.checkUserHasPermission(Access.VDN_CUSTOMER_SECURITY_QUESTIONS_LIST) + "in if has permission");
+            if(UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW)) {
+                Logger.info(UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW) + "in if has permission");
 
             }
         });
@@ -258,7 +258,7 @@ public class MWCustomerListView extends SplitViewFrame implements BeforeEnterObs
                 .setTextAlign(ColumnTextAlign.END);
         editIcon.setWidth("100px");
         editIcon.setKey("editIcon").setResizable(true);
-        editIcon.setVisible(UserSessionUtility.checkUserHasPermission(Access.VDN_MW_CUSTOMER_STATUS));
+        editIcon.setVisible(UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW));
 
 //        Header statusHeader = new Header();
 //        statusHeader.addClassName("form-header");

@@ -331,7 +331,6 @@ public class UserAddEditForm extends SplitViewFrame implements BeforeEnterObserv
         save.addClickListener(e -> {
             try {
                 if (this.binder.isValid()) {
-                    // ... (success logic remains the same) ...
 
                     this.binder.writeBean(this.user);
 
@@ -341,12 +340,10 @@ public class UserAddEditForm extends SplitViewFrame implements BeforeEnterObserv
                         insertObjectUser(this.user);
                     }
 
-                    // Note: Successful save ke baad, UI navigate ho jayega,
-                    // isliye button enable karne ki zaroorat nahi.
+
                 }
                 else {
-                    // Validation fail hone par button ko dobara enable karein
-                    save.setEnabled(true); // <--- FIX 1
+                    save.setEnabled(true);
 
                     BinderValidationStatus<User> validate = this.binder.validate();
                     String errorText = validate.getFieldValidationStatuses()
@@ -359,9 +356,7 @@ public class UserAddEditForm extends SplitViewFrame implements BeforeEnterObserv
                 }
 //
             }catch(Exception ex){
-                // Exception aane par button ko dobara enable karein
-                save.setEnabled(true); // <--- FIX 2
-
+                save.setEnabled(true);
                 this.binder.readBean(this.user);
                 presentUnsucessfulNotification(ex);
                 this.Logger.error("Error save/Update: \n" + ExceptionUtils.getStackTrace(ex));

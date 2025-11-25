@@ -89,7 +89,7 @@ public class SecurityQuestionsListView extends SplitViewFrame implements BeforeE
 
     @Override
     public void beforeEnter(BeforeEnterEvent beforeEnterEvent) {
-        if(!UserSessionUtility.checkUserHasPermission(Access.VDN_SECURITY_QUESTIONS_LIST)){
+        if(!UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW)){
             beforeEnterEvent.forwardTo(Home.class);
             Notification.show(getTranslation("main.Permissiondenied"), 30000,Notification.Position.BOTTOM_END);
         }
@@ -218,7 +218,7 @@ public class SecurityQuestionsListView extends SplitViewFrame implements BeforeE
         this.grid.addItemClickListener(e -> {
             this.selectedEntity = e.getItem();
 
-            if(UserSessionUtility.checkUserHasPermission(Access.VDN_SECURITY_QUESTIONS_VIEW)) {
+            if(UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW)) {
                 setViewDetails(createDetailsDrawer());
                 showDetails(e.getItem());
 

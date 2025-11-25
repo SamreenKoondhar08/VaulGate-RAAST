@@ -83,7 +83,7 @@ public class CustomerSendPINHistoryList extends SplitViewFrame implements Before
 	@Override
 	public void beforeEnter(BeforeEnterEvent beforeEnterEvent) {
 //        if(!(UserSessionUtility.checkUserHasPermission(Access.VDN_USER_CREATE) || UserSessionUtility.checkUserHasPermission(Access.VDN_USER_EDIT))){
-		if(!(UserSessionUtility.checkUserHasPermission(Access.VDN_CUSTOMER_SEND_PIN_HISTORY_LIST) )){
+		if(!(UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW) )){
 			beforeEnterEvent.forwardTo(Home.class);
 			Notification.show(getTranslation("main.Permissiondenied"), 30000,Notification.Position.BOTTOM_END);
 		}
@@ -239,7 +239,7 @@ public class CustomerSendPINHistoryList extends SplitViewFrame implements Before
 		secretQuestionSendDate.setSortProperty("pinSendDate");
 		secretQuestionSendDate.setSortable(true).setResizable(true);
 
-		if(UserSessionUtility.checkUserHasPermission(Access.VDN_CUSTOMER_SEND_PIN_HISTORY_DOWNLOAD)) {
+		if(UserSessionUtility.checkUserHasPermission(Access.VDN_SMS_LOG_VIEW)) {
 			Header fileDownloadHeader = new Header();
 			fileDownloadHeader.addClassName("form-header");
 			fileDownloadHeader.setText(getTranslation("CustomerSendPINHistory.file"));

@@ -60,13 +60,13 @@ public class MWCustomerSliderDetails extends Div {
 		viewAllDetailsButtonBox.getContent().setSpacing(Bottom.XS);
 		viewAllDetailsButtonBox.setPrefix(viewAllDetailsButton);
 		Logger.error("viewAllDetailsButton before");
-		if (UserSessionUtility.checkUserHasPermission(Access.VDN_CUSTOMER_SEND_SECURITY_QUESTIONS_HISTORY)){
+		if (UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW)){
 			Logger.error("in if ");
-			Logger.error(String.valueOf((UserSessionUtility.checkUserHasPermission(Access.VDN_CUSTOMER_SEND_SECURITY_QUESTIONS_HISTORY))));
+			Logger.error(String.valueOf((UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW))));
 			div.add(viewAllDetailsButtonBox);
 		}
 		else{
-			Logger.error(String.valueOf(UserSessionUtility.checkUserHasPermission(Access.VDN_CUSTOMER_SEND_SECURITY_QUESTIONS_HISTORY)) + "in else");
+			Logger.error(String.valueOf(UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW)) + "in else");
 		}
 
 

@@ -65,9 +65,9 @@ public class EnumCaptions {
         /**
          * Security Questions Menu
          */
-        SecurityQuestionsView(VaadinIcon.QUESTION_CIRCLE, SecurityQuestionsListView.class,"main.SecurityQuestions", Access.VDN_SECURITY_QUESTIONS_LIST,"Security Questions"),
-        CustomerSecurityQuestionsView(VaadinIcon.QUESTION_CIRCLE_O, CustomerSecurityQuestionsListView.class,"main.CustomerSecurityQuestions", Access.VDN_CUSTOMER_SECURITY_QUESTIONS_LIST,"Customer Security Questions"),
-
+//        SecurityQuestionsView(VaadinIcon.QUESTION_CIRCLE, SecurityQuestionsListView.class,"main.SecurityQuestions", Access.VDN_SECURITY_QUESTIONS_LIST,"Security Questions"),
+//        CustomerSecurityQuestionsView(VaadinIcon.QUESTION_CIRCLE_O, CustomerSecurityQuestionsListView.class,"main.CustomerSecurityQuestions", Access.VDN_CUSTOMER_SECURITY_QUESTIONS_LIST,"Customer Security Questions"),
+//
 
 
 
@@ -84,17 +84,17 @@ public class EnumCaptions {
         ///////////////////////// Samreen Koondhar Added on 00/00/2025 - End  //////////////////////////////
 
         //        Moeez Updated, Dated: August 27th 2021, Subject: VT-RAW-202108261
-        Customers(VaadinIcon.USER_CHECK,  MWCustomerListView.class ,"main.MWCustomer", Access.VDN_MW_CUSTOMER_LIST,"MWCustomer"),
+//        Customers(VaadinIcon.USER_CHECK,  MWCustomerListView.class ,"main.MWCustomer", Access.VDN_MW_CUSTOMER_LIST,"MWCustomer"),
 
 
         ///////////////////////// Babar Added on 14/9/2022 - Start  //////////////////////////////
 
 
 
-        CustomersSession(VaadinIcon.USER, MWCustomerSessionListView.class ,"main.MWCustomerSession", Access.VDN_MW_CUSTOMER_SESSION_LIST,"Customers Session"),
+        CustomersSession(VaadinIcon.USER, MWCustomerSessionListView.class ,"main.MWCustomerSession", Access.VDN_SMS_LOG_VIEW,"Customers Session"),
 
         //      Huzaifa Elahi Customer Device Session History 20/06/25
-        CustomersDeviceHistory(VaadinIcon.USER, MWCustomerDeviceHistoryListView.class ,"main.MWCustomerDeviceHistory", Access.VDN_MW_CUSTOMER_DEVICE_HISTORY,"Customers Session"),
+        CustomersDeviceHistory(VaadinIcon.USER, MWCustomerDeviceHistoryListView.class ,"main.MWCustomerDeviceHistory", Access.VDN_SMS_LOG_VIEW,"Customers Session"),
         //      Huzaifa Elahi Customer Device Session History 20/06/25
 
         ///////////////////////// Huzaifa Added on 15/5/2024 - Start  //////////////////////////////
@@ -109,7 +109,7 @@ public class EnumCaptions {
         ///////////////////////// Babar Added on 16/9/2022 - Start  //////////////////////////////
 
 
-        CustomersActivityLogging(VaadinIcon.USER, MWCustomerActivityLoggingListView.class ,"main.MWCustomerActivityLogging", Access.VDN_MW_CUSTOMER_SESSION_LIST,"Customer Activity Logging"),
+        CustomersActivityLogging(VaadinIcon.USER, MWCustomerActivityLoggingListView.class ,"main.MWCustomerActivityLogging", Access.VDN_SMS_LOG_VIEW,"Customer Activity Logging"),
 
         ///////////////////////// Babar Added on 16/9/2022 - End  //////////////////////////////
 
@@ -117,29 +117,29 @@ public class EnumCaptions {
         ///////////////////////// Babar Added on 19/9/2022 - Start  //////////////////////////////
 
 
-        CustomersActivityLogout(VaadinIcon.USER, MWCustomerActivityLogoutListView.class ,"main.MWCustomerActivityLogout", Access.VDN_MW_CUSTOMER_SESSION_LIST,"Customer Activity Logout"),
+        CustomersActivityLogout(VaadinIcon.USER, MWCustomerActivityLogoutListView.class ,"main.MWCustomerActivityLogout", Access.VDN_SMS_LOG_VIEW,"Customer Activity Logout"),
 
         ///////////////////////// Babar Added on 19/9/2022 - Start  //////////////////////////////
 
 
-        Merchants(VaadinIcon.SHOP, MWMerchantsListView.class ,"main.MWMerchant", Access.VDN_MW_MERCHANT_LIST,"MWMerchant"),
+//        Merchants(VaadinIcon.SHOP, MWMerchantsListView.class ,"main.MWMerchant", Access.VDN_MW_MERCHANT_LIST,"MWMerchant"),
 
-        MerchantsSession(VaadinIcon.REFRESH, MWMerchantsSessionListView.class ,"main.MWMerchantSession", Access.VDN_MW_MERCHANT_SESSION_LIST,"MWMerchantSession"),
+        MerchantsSession(VaadinIcon.REFRESH, MWMerchantsSessionListView.class ,"main.MWMerchantSession", Access.VDN_SMS_LOG_VIEW,"MWMerchantSession"),
 
 
         ///////////////////////// Babar Added on 19/9/2022 - Start  //////////////////////////////
 
-        MerchantsActivityLogout(VaadinIcon.USER, MWMerchantActivityLogoutListView.class ,"main.MerchantActivityLogout", Access.VDN_MW_CUSTOMER_SESSION_LIST,"Customer Activity Logout"),
+        MerchantsActivityLogout(VaadinIcon.USER, MWMerchantActivityLogoutListView.class ,"main.MerchantActivityLogout", Access.VDN_SMS_LOG_VIEW,"Customer Activity Logout"),
 
         ///////////////////////// Babar Added on 19/9/2022 - Start  //////////////////////////////
 
-        SDC(VaadinIcon.MONEY_DEPOSIT, MWSDCListView.class ,"main.SDC", Access.VDN_MW_SDC_LIST,"MWSDC"),
-        SDCSession(VaadinIcon.ARROW_UP, MWSDCSessionListView.class ,"main.MWSDCSession", Access.VDN_MW_SDC_SESSION_LIST,"MWSDCSession"),
+        SDC(VaadinIcon.MONEY_DEPOSIT, MWSDCListView.class ,"main.SDC", Access.VDN_SMS_LOG_VIEW,"MWSDC"),
+        SDCSession(VaadinIcon.ARROW_UP, MWSDCSessionListView.class ,"main.MWSDCSession", Access.VDN_SMS_LOG_VIEW,"MWSDCSession"),
 
         ///////////////////////// Babar Added on 19/9/2022 - Start  //////////////////////////////
 
 
-        SDCActivityLogout(VaadinIcon.ARROW_UP, SdcActivityLogoutListView.class ,"main.MWSDCLogout", Access.VDN_MW_SDC_LIST,"SDCActivityLogout"),
+        SDCActivityLogout(VaadinIcon.ARROW_UP, SdcActivityLogoutListView.class ,"main.MWSDCLogout", Access.VDN_SMS_LOG_VIEW,"SDCActivityLogout"),
 
 
         ///////////////////////// Babar Added on 19/9/2022 - End  //////////////////////////////
@@ -151,7 +151,7 @@ public class EnumCaptions {
         RoleManagementListView(VaadinIcon.USER_CARD,  UserRolesListView.class ,"main.Roles",Access.VDN_USER_ROLE_LIST, "Roles"),
         SecurityLoggingListView(VaadinIcon.USER_HEART,  SecurityLoggingListView.class ,"main.SecurityLogging", Access.VDN_SECURITY_LOGGING_LIST, "Security Logging"),
 
-        SendCustomerPIN(VaadinIcon.SHOP, CustomerSendPINHistoryList.class ,"main.SendCustomerPin", Access.VDN_CUSTOMER_SEND_PIN_HISTORY_LIST,"SendCustomerPin"),
+//        SendCustomerPIN(VaadinIcon.SHOP, CustomerSendPINHistoryList.class ,"main.SendCustomerPin", Access.VDN_CUSTOMER_SEND_PIN_HISTORY_LIST,"SendCustomerPin"),
 
         ///// Logs Menu ////
 
@@ -166,7 +166,8 @@ public class EnumCaptions {
 
         CustomerNoficationsConfigListView(VaadinIcon.CUBE, CustomerNotificationsConfigListView.class ,"main.CustomerNotificationsConfig", Access.VDN_CUSTOMER_NOTIFICATIONS_CONFIG_LIST,"CustomerNotificationsConfig"),
 //        fatima
-        CustDeviceBindLogsListView(VaadinIcon.SHOP, DeviceBindLogsListView.class ,"main.DeviceBindLogs", Access.VDN_MW_CUST_DEVICE_BIND_LOG_LIST,"MWCustDeviceBindLogs"),
+//        CustDeviceBindLogsListView(VaadinIcon.SHOP, DeviceBindLogsListView.class ,"main.DeviceBindLogs", Access.VDN_MW_CUST_DEVICE_BIND_LOG_LIST,"MWCustDeviceBindLogs"),
+//
         CustDeviceLogsListView(VaadinIcon.SHOP, DeviceLogsListView.class ,"main.DeviceLogs", Access.VDN_MW_CUST_DEVICE_LOG,"MWCustDeviceLogs"),
 
         ///////////////////////// Hritik Added on 14-JUNE-20223 - Start ////////////////////////
@@ -182,8 +183,9 @@ public class EnumCaptions {
 
         CustomerConfigurationListView(VaadinIcon.ENVELOPE, CustomerConfigListView.class ,"main.CustomerConfig", Access.VDN_CUSTOMER_CONFIG_LIST,"CustomerConfig"),
         SessionConfigurationListView(VaadinIcon.ENVELOPE, SessionConfigListView.class ,"main.SessionConfig", Access.VDN_SESSION_CONFIG_LIST,"SessionConfig"),
-        CustDeviceBindConfigurationListView(VaadinIcon.ENVELOPE, MWCustDeviceBindConfigListView.class ,"main.deviceBindConfig", Access.VDN_MW_CUST_DEVICE_BIND_CONFIG_LIST,"DeviceBindConfig"),
-        ///////////////////////// Fatima Added on 20/6/25 - End ////////////////////////
+
+//        CustDeviceBindConfigurationListView(VaadinIcon.ENVELOPE, MWCustDeviceBindConfigListView.class ,"main.deviceBindConfig", Access.VDN_MW_CUST_DEVICE_BIND_CONFIG_LIST,"DeviceBindConfig"),
+//        ///////////////////////// Fatima Added on 20/6/25 - End ////////////////////////
 
         AdvertismentConfigListView(VaadinIcon.CLIPBOARD, AdvertisementConfigListView.class ,"main.AdvertisementConfig", Access.VDN_ADVERTISEMENT_CONFIG_LIST,"AdvertisementConfig"),
 
@@ -193,7 +195,7 @@ public class EnumCaptions {
         ActiveTransactionLogListView(VaadinIcon.INSTITUTION,  ActiveTransactionMonitoringListView.class ,"main.ActiveTransactions", Access.VDN_ACTIVETRANSACTION_LOG_LIST,"ActiveTransactionLog"),
         /// ///////////////// Compliance Log Added by Samreen Koondhar on 8/10/2025//////////////////////////////
         ComplianceLogListView(VaadinIcon.CLIPBOARD_TEXT, com.gmail.moeez.spring.ui.views.ComplianceLog.ComplianceLogListView.class, "main.ComplianceLog", Access.VDN_COMPLIANCE_LOG_LIST, "ComplianceLog"), // <-- Yeh naya item add ho gaya hai
-        GoogleMapsCustomersView(VaadinIcon.BOOK,  GooglemapsCustomersView.class ,"main.CustomersMaps", Access.VDN_APPUSERS_GOOGLEMAPS_LIST,"GooglemapsCustomers"),
+//        GoogleMapsCustomersView(VaadinIcon.BOOK,  GooglemapsCustomersView.class ,"main.CustomersMaps", Access.VDN_APPUSERS_GOOGLEMAPS_LIST,"GooglemapsCustomers"),
 
         ///////////////////////// Babar Added on 26/9/2022 - Start  //////////////////////////////
 
@@ -203,7 +205,7 @@ public class EnumCaptions {
 
         ///////////////////////// Huzaifa Added on 9/29/20222 - Start ////////////////////////
 
-        ChannelConfigurationLoginListView(VaadinIcon.GLOBE_WIRE, com.gmail.moeez.spring.ui.views.ChannelConfigurationLogin.ChannelConfigurationLoginListView.class, "main.ChannelConfigurationLogin", Access.VDN_CHANNELS_CONFIGURATION_LOGIN_LIST, "ChannelConfigurationLogin"),
+        ChannelConfigurationLoginListView(VaadinIcon.GLOBE_WIRE, com.gmail.moeez.spring.ui.views.ChannelConfigurationLogin.ChannelConfigurationLoginListView.class, "main.ChannelConfigurationLogin", Access.VDN_SMS_LOG_VIEW, "ChannelConfigurationLogin"),
 
         ///////////////////////// Huzaifa Added on 9/29/20222 - End ////////////////////////
 

@@ -377,19 +377,20 @@ public class UsersListView extends SplitViewFrame implements BeforeEnterObserver
         lastLoginDateHeader.addClassName("form-header");
         lastLoginDateHeader.setText(getTranslation("User.lastLoginDateTime"));
         Grid.Column lastLoginDate = grid.addColumn(user ->  user.getLastLoginDateTime() != null  ? user.getLastLoginDateTime().format(
-                DateTimeFormatter.ofPattern(
-                        "MMM dd, YYYY HH:mm:ss",
-                        SpringVaadinSession.getCurrent().getAttribute("language") != null
-                                ? ((Locale)SpringVaadinSession.getCurrent().getAttribute("language"))
-                                : Locale.ENGLISH
-                )
-        ) : "NA")
+                        DateTimeFormatter.ofPattern(
+                                "MMM dd, YYYY HH:mm:ss",
+                                SpringVaadinSession.getCurrent().getAttribute("language") != null
+                                        ? ((Locale)SpringVaadinSession.getCurrent().getAttribute("language"))
+                                        : Locale.ENGLISH
+                        )
+                ) : "NA")
                 .setAutoWidth(true)
                 .setHeader(lastLoginDateHeader)
                 .setFlexGrow(0)
                 .setTextAlign(ColumnTextAlign.END);
         lastLoginDate.setKey("lastLoginDate");
-        lastLoginDate.setSortProperty("lastLoginDate").setSortable(true).setResizable(true);
+
+        lastLoginDate.setSortProperty("lastLoginDateTime").setSortable(true).setResizable(true);
 
         Header createdDateTimeHeader = new Header();
         createdDateTimeHeader.addClassName("form-header");
@@ -430,7 +431,7 @@ public class UsersListView extends SplitViewFrame implements BeforeEnterObserver
                 .setFlexGrow(0)
                 .setTextAlign(ColumnTextAlign.END);
         userRole.setKey("roleName");
-        userRole.setSortProperty("roleName").setSortable(true).setResizable(true);
+        userRole.setSortProperty("roleName").setSortable(false).setResizable(true);
         //endregion
         return grid;
     }
@@ -586,6 +587,7 @@ public class UsersListView extends SplitViewFrame implements BeforeEnterObserver
                 put("createdDateTime", "User.createdDateTime");
                 put("creatorUser", "User.creatorUser");
                 put("userRoleHeader", "User.userRoleHeader");
+
             }}
     );
 

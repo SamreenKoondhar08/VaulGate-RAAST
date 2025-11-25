@@ -344,12 +344,10 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
         try {
             Logger.info("Making Simple Excel File For Download Grid (UserRolesListView) \n");
 
-            // Grid ke data provider se saara data fetch karein
             List<Role> roles = grid.getDataProvider()
                     .fetch(new Query<>())
                     .collect(Collectors.toList());
 
-            // Agar data nahi hai
             if (roles.isEmpty()) {
                 Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
                 return;
@@ -357,15 +355,11 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
 
             Workbook workbook = new XSSFWorkbook();
             Sheet sheet = workbook.createSheet("Roles");
-
-            // --- Column Names Define Karein ---
             String[] columns = {
                     getTranslation("Role.roleName"),
                     getTranslation("Role.status"),
                     getTranslation("Role.creatorUser")
             };
-
-            // --- Header Style aur Row Banaayein ---
             Font headerFont = workbook.createFont();
             headerFont.setBold(true);
             CellStyle headerCellStyle = workbook.createCellStyle();
@@ -378,8 +372,6 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
                 cell.setCellValue(columnName);
                 cell.setCellStyle(headerCellStyle);
             }
-
-            // --- Data Rows Daalein aur Status Convert Karein ---
             int rowNum = 1;
 
             for (Role role : roles) {
@@ -389,10 +381,8 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
                 // 1. Role Name
                 row.createCell(colNum++).setCellValue(role.getName() != null ? role.getName() : "NA");
 
-                // 2. Status (Important: Yahan Conversion ho rahi hai)
                 String statusValue;
                 if (role.getStatus() != null) {
-                    // Bulk export waali logic yahan use ho rahi hai
                     statusValue = getTranslation(EnumCaptions.ActiveInactiveEnum.valueOfKey(role.getStatus()).getName());
                 } else {
                     statusValue = "NA";
@@ -403,12 +393,9 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
                 row.createCell(colNum++).setCellValue(role.getCreatorUser() != null ? role.getCreatorUser().getUsername() : "NA");
             }
 
-            // --- Columns Auto-Size Karein ---
             for (int i = 0; i < columns.length; i++) {
                 sheet.autoSizeColumn(i);
             }
-
-            // --- File Download Ke Liye Stream Banayein ---
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
                     new StreamResource(this.mzGrid.getExcelFileName() + ".xlsx",  new InputStreamFactory() { // mzGrid.getExcelFileName() use kiya
@@ -426,8 +413,6 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
             Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
         }
     }
-
-    // convertToByteArray method wahi rahega jo aapne diya hai
     private byte[] convertToByteArray(Workbook workbook) throws Exception{
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         try {
@@ -442,10 +427,6 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }
 
-
-
-
-    // --- BULK EXPORT GETTER METHODS  Added by Samreen Koondhar on 06/11/2025---
     private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
             new LinkedHashMap<String, String>() {{
                 put("name", "Role.roleName");

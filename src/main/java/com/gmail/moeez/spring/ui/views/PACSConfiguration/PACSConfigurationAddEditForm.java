@@ -73,6 +73,8 @@ public class PACSConfigurationAddEditForm extends FormLayout {
         reqType.setRequiredIndicatorVisible(true);
         reqType.setWidthFull();
 
+
+
         origMsgType.setPlaceholder(getTranslation("PACSConfig.OrigMsgType"));
         origMsgType.setRequiredIndicatorVisible(true);
         origMsgType.setWidthFull();
@@ -186,14 +188,43 @@ public class PACSConfigurationAddEditForm extends FormLayout {
         cancel.addClassName("custom-secondary-button");
         save.setDisableOnClick(true);
 
-
         save.addClickListener(e ->
         {
             try {
                 Logger.info("The save button is pressed \n");
                 if (this.binder.isValid()) {
+
                     this.binder.writeBean(this.pacsConfig);
                     excludeNewLineCharacters(reasonDesc.getValue());
+
+
+                    String currentReqType = this.pacsConfig.getReqType();
+
+
+                    PACSConfiguration existingConfig = pacsConfigurationImplementation.findByReqType(currentReqType);
+
+                    boolean isDuplicate = false;
+
+                    if (existingConfig != null) {
+                        if (hasId) {
+                            if (!existingConfig.getId().equals(this.pacsConfig.getId())) {
+                                isDuplicate = true;
+                            }
+                        } else {
+
+                            isDuplicate = true;
+                        }
+                    }
+
+                    if (isDuplicate) {
+                        presentUnsucessfulNotification(new Exception("Request Type '" + currentReqType + "'It already exists. Please use a unique Request Type."));
+                        Logger.info("Error: Unique Request Type violation for: " + currentReqType + "\n");
+                        save.setEnabled(true);
+                        return;
+                    }
+
+
+
                     if(hasId) {
                         updateObject(this.pacsConfig);
                     }else{
@@ -209,6 +240,7 @@ public class PACSConfigurationAddEditForm extends FormLayout {
                         this.dp.refreshAll();
                     }
                 }
+
                 else {
                     BinderValidationStatus<PACSConfiguration> validate = this.binder.validate();
                     String errorText = validate.getFieldValidationStatuses()

@@ -89,7 +89,7 @@ public class MWMerchantsSessionListView extends SplitViewFrame implements Before
 
     @Override
     public void beforeEnter(BeforeEnterEvent beforeEnterEvent) {
-        if (!UserSessionUtility.checkUserHasPermission(Access.VDN_MW_MERCHANT_SESSION_LIST)) {
+        if (!UserSessionUtility.checkUserHasPermission(Access.VDN_SMS_LOG_VIEW)) {
             beforeEnterEvent.forwardTo(Home.class);
             Notification.show(getTranslation("main.Permissiondenied"), 30000, Notification.Position.BOTTOM_END);
         }
@@ -193,7 +193,7 @@ public class MWMerchantsSessionListView extends SplitViewFrame implements Before
         this.grid.addItemClickListener(e -> {
             this.selectedMWMerchant = e.getItem();
 
-            if (UserSessionUtility.checkUserHasPermission(Access.VDN_MW_MERCHANT_SESSION_VIEW)) {
+            if (UserSessionUtility.checkUserHasPermission(Access.VDN_SMS_LOG_VIEW)) {
                 showDetails(e.getItem());
             }
         });
@@ -301,7 +301,7 @@ public class MWMerchantsSessionListView extends SplitViewFrame implements Before
                 .setTextAlign(ColumnTextAlign.END);
         LoggoutSession.setWidth("100px");
         LoggoutSession.setKey("logoutSession").setResizable(true);
-        LoggoutSession.setVisible(UserSessionUtility.checkUserHasPermission(Access.VDN_MW_MERCHANT_SESSION_LOGOUT));
+        LoggoutSession.setVisible(UserSessionUtility.checkUserHasPermission(Access.VDN_SMS_LOG_VIEW));
 
 
         return grid;

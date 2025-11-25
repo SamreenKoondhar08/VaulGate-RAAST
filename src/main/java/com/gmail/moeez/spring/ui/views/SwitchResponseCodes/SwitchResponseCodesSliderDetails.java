@@ -44,7 +44,7 @@ public class SwitchResponseCodesSliderDetails extends Div {
         div.add(codes);
 
         CustomListItem displayName = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
-                textGenerator(switchRespCodes.getDisplayName()), getTranslation("SwitchResponseCodes.DisplayName"));
+                textGenerator(switchRespCodes.getDisplayName()), getTranslation("SwitchResponseCodes.Description"));
         displayName.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
         displayName.getContent().setSpacing(Bottom.XS);
         displayName.getContent().setFlexWrap(FlexWrap.WRAP);

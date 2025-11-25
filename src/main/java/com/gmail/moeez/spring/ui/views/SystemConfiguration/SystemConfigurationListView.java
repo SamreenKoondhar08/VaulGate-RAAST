@@ -25,31 +25,44 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Header;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.data.provider.ConfigurableFilterDataProvider;
+import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.InputStreamFactory;
+import com.vaadin.flow.server.StreamRegistration;
+import com.vaadin.flow.server.StreamResource;
+import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.spring.SpringVaadinSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.vaadin.flow.data.renderer.TextRenderer;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 
-// --- BULK EXPORT/DOWNLOAD  Added by Samreen koondhar on 05/11/2025 ---
+// --- BULK EXPORT/DOWNLOAD Added by Samreen koondhar on 05/11/2025 ---
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
+import java.text.SimpleDateFormat; // Assuming SimpleDateFormat is used for date formats
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 // end ------------------------------------------------------------------
 
 
@@ -58,7 +71,6 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
 
     protected MyLogger Logger = MyLogger.getLogger(SystemConfigurationListView.class);
     private Notification notification = new Notification();
-    // SystemConfigSearchForm ko is class mein define karna hoga, ya phir isko Service Implementation se alag class mein move karna hoga
     private SystemConfigurationSearchForm systemConfigurationSearchForm;
     private ConfigurableFilterDataProvider<SystemConfig, Void, SystemConfigurationFilter> dp;
     @Autowired
@@ -68,6 +80,8 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
     private PaginatedGrid<SystemConfig> grid;
     private FlexBoxLayout flexBoxLayout;
     private Integer PageSize = 10;
+
+    private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
     public SystemConfigurationListView(SystemConfigImplementation systemConfigImplementation){
         this.systemConfigImplementation = systemConfigImplementation;
@@ -113,8 +127,6 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
 
     private Component createContent(){
         flexBoxLayout = new FlexBoxLayout(createSearchForm(), createMZGrid());
-        // SystemConfigurationSearchForm mein 'getIdentifierValue()' method ke liye
-        // humein is class ki zarurat padegi. Maine isko assume kiya hai.
         this.systemConfigurationSearchForm.setMzGrid(this.mzGrid);
         flexBoxLayout.setFlexDirection(FlexDirection.COLUMN);
         flexBoxLayout.setPadding(Horizontal.RESPONSIVE_X, Vertical.RESPONSIVE_X);
@@ -122,7 +134,6 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
     }
 
     private Component createSearchForm() {
-        // Assuming SystemConfigurationSearchForm ka constructor is tarah hai
         this.systemConfigurationSearchForm = new SystemConfigurationSearchForm(this.systemConfigImplementation, this.dp);
         FlexBoxLayout content = new FlexBoxLayout(this.systemConfigurationSearchForm);
         content.setPadding(Horizontal.XS, Vertical.S);
@@ -149,6 +160,7 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
 
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for Download \n");
+            this.makeExcelFile();
             this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
 
@@ -212,24 +224,18 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
 
         valueColumn.setKey("value");
 
-        // **IMPORTANT:** Custom Comparator lagaya gaya hai
-        // Yeh Comparator 'getValue()' se String ko lekar usko numeric/boolean order mein sort karega.
         valueColumn.setComparator(
                 (config1, config2) -> {
                     String val1 = config1.getValue();
                     String val2 = config2.getValue();
 
-                    // Sort Order: "1"/"true" (Enabled) pehle aayenge
                     int sortVal1 = (val1 != null && (val1.equals("1") || val1.equalsIgnoreCase("true"))) ? 1 : 0;
                     int sortVal2 = (val2 != null && (val2.equals("1") || val2.equalsIgnoreCase("true"))) ? 1 : 0;
 
-                    // Agar dono values 1 ya 0 hain, toh unhe compare karein (jisse 1 > 0 sorting hogi)
                     if (sortVal1 != sortVal2) {
                         return Integer.compare(sortVal1, sortVal2);
                     }
 
-                    // Agar dono values "1" / "true" ya "0" / "false" nahi hain (ya same hain),
-                    // toh unko default String compare se sort karein.
                     if (val1 != null && val2 != null) {
                         return val1.compareTo(val2);
                     } else if (val1 != null) {
@@ -237,10 +243,9 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
                     } else if (val2 != null) {
                         return -1;
                     }
-                    return 0; // Dono null
+                    return 0;
                 }
         );
-        // setSortProperty ko yahan se hata diya gaya hai taake sirf Comparator use ho
         valueColumn.setSortable(true).setResizable(true);
 
         return grid;
@@ -249,6 +254,103 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }
+
+    // --- NEW/FIXED makeExcelFile() METHOD FOR CURRENT PAGE DOWNLOAD ---
+    private void makeExcelFile() {
+        try {
+            Logger.info("Making Excel File For Download Grid(SystemConfigurationListView) \n");
+            List<SystemConfig> list = grid.getDataProvider()
+                    .fetch(new Query<>())
+                    .collect(Collectors.toList());
+
+            XSSFWorkbook workbook = new XSSFWorkbook();
+
+            XSSFSheet sheet = workbook.createSheet("System_Config_Page");
+
+            String[] columns = {
+                    getTranslation("SystemConfig.Identifier"),
+                    getTranslation("SystemConfig.Value"),
+            };
+
+
+            int rowNum = 0;
+            Font headerFont = workbook.createFont();
+            headerFont.setBold(true);
+            CellStyle headerCellStyle = workbook.createCellStyle();
+            headerCellStyle.setFont(headerFont);
+            Row headerRow = sheet.createRow(0);
+
+            for (int initializer = 0; initializer < columns.length; initializer++) {
+                sheet.autoSizeColumn(initializer);
+                Cell cell = headerRow.createCell(initializer);
+                cell.setCellValue(columns[initializer]);
+                cell.setCellStyle(headerCellStyle);
+            }
+
+            for (SystemConfig config : list) {
+                int index = 0;
+                Row row = sheet.createRow(++rowNum);
+
+                // Identifier Column
+                row.createCell(index++).setCellValue(config.getIdentifier() != null ? config.getIdentifier() : "NA");
+
+                // Value Column (Enabled/Disabled Conversion)
+                String rawValue = config.getValue();
+                String displayValue;
+
+                if (rawValue != null) {
+                    if (rawValue.equals("1") || rawValue.equalsIgnoreCase("true")) {
+                        displayValue = getTranslation("main.Enabled");
+                    } else if (rawValue.equals("0") || rawValue.equalsIgnoreCase("false")) {
+                        displayValue = getTranslation("main.Disabled");
+                    } else {
+                        displayValue = rawValue;
+                    }
+                } else {
+                    displayValue = "NA";
+                }
+                row.createCell(index++).setCellValue(displayValue);
+
+            }
+
+            for (int initializer = 0; initializer < columns.length; initializer++) {
+                sheet.autoSizeColumn(initializer);
+            }
+
+            byte[] bytes = convertToByteArray(workbook);
+            StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
+                    new StreamResource(this.mzGrid.getExcelFileName() + ".xlsx",  new InputStreamFactory() {
+                        @Override
+                        public InputStream createInputStream() {
+                            return new ByteArrayInputStream(bytes);
+                        }
+                    })
+            );
+            UI.getCurrent().getPage().setLocation(registration.getResourceUri());
+
+        }
+        catch (FileNotFoundException e) {
+            Logger.error("Error in Downloading File(SystemConfigurationListView): \n" + ExceptionUtils.getStackTrace(e));
+        } catch (IOException e) {
+            Logger.error("Error in Downloading File(SystemConfigurationListView): \n" + ExceptionUtils.getStackTrace(e));
+        }
+        catch (Exception e) {
+            Logger.error("Error in Downloading File(SystemConfigurationListView): \n" + ExceptionUtils.getStackTrace(e));
+        }
+    }
+
+    private byte[] convertToByteArray(XSSFWorkbook workbook) throws Exception{
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        try {
+            workbook.write(bos);
+        }
+        finally {
+            bos.close();
+        }
+        return bos.toByteArray();
+    }
+    // --- END makeExcelFile() METHOD ---
+
 
     // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----START ---
     private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
@@ -316,13 +418,30 @@ public class SystemConfigurationListView extends SplitViewFrame implements Befor
 
                             Field field = findField(clazz, fieldName);
                             field.setAccessible(true);
-                            Object value = field.get(item);
+                            Object rawValue = field.get(item);
 
-                            if (value != null) {
-                                row.createCell(dataColIndex++).setCellValue(value.toString());
-                            } else {
-                                row.createCell(dataColIndex++).setCellValue("");
+                            String displayValue = "";
+
+                            if (rawValue != null) {
+
+                                // --- FIXED LOGIC: 'Value' field ki 1/0 conversion ---
+                                if (fieldName.equals("value")) {
+                                    String strValue = rawValue.toString();
+
+                                    if (strValue.equals("1") || strValue.equalsIgnoreCase("true")) {
+                                        displayValue = getTranslation("main.Enabled");
+                                    } else if (strValue.equals("0") || strValue.equalsIgnoreCase("false")) {
+                                        displayValue = getTranslation("main.Disabled");
+                                    } else {
+                                        displayValue = strValue;
+                                    }
+                                } else {
+                                    displayValue = rawValue.toString();
+                                }
+                                // ----------------------------------------------------
                             }
+
+                            row.createCell(dataColIndex++).setCellValue(displayValue);
                         }
                     }
 

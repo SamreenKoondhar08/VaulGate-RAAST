@@ -1327,7 +1327,7 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
 // IS_ALIAS_REGISTERED
         Header isAliasRegisteredHeader = new Header();
         isAliasRegisteredHeader.addClassName("form-header");
-        isAliasRegisteredHeader.setText(getTranslation("TransactionLog.isAliasRegistered")); // Translation key change karein
+        isAliasRegisteredHeader.setText(getTranslation("TransactionLog.isAliasRegistered"));
         Grid.Column isAliasRegistered = grid.addColumn(transactionLog -> transactionLog.getIsAliasRegistered() != null ? transactionLog.getIsAliasRegistered() : "NA")
                 .setAutoWidth(true)
                 .setHeader(isAliasRegisteredHeader)
@@ -1341,7 +1341,7 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
 // IS_ALIAS_DEFAULT
         Header isAliasDefaultHeader = new Header();
         isAliasDefaultHeader.addClassName("form-header");
-        isAliasDefaultHeader.setText(getTranslation("TransactionLog.isAliasDefault")); // Translation key change karein
+        isAliasDefaultHeader.setText(getTranslation("TransactionLog.isAliasDefault"));
         Grid.Column isAliasDefault = grid.addColumn(transactionLog -> transactionLog.getIsAliasDefault() != null ? transactionLog.getIsAliasDefault() : "NA")
                 .setAutoWidth(true)
                 .setHeader(isAliasDefaultHeader)
@@ -1854,10 +1854,6 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
     }
 
 
-    // Assuming Vaadin/Notification and Logger classes are available in your environment.
-    // Assuming TransactionLogFilter and TransactionLog classes are defined elsewhere.
-    // Assuming getTranslation() method is available in this class.
-
     ///////// --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 04/11/2025----START ---
 
     // EXCEL_COLUMNS_MAP_INTERNAL: Key = Field Name (Data Extraction) / Value = Translation Key (For getTranslation())
@@ -1979,7 +1975,6 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
                     filter.getStanFilter(),           // 4. stan
                     filter.getCnicFilter(),           // 5. cnic
 
-                    // 6. transactionType (Aapka pehle null tha)
                     null,
 
                     filter.getCardNumberFilter(),     // 7. cardNumber
@@ -1999,7 +1994,6 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
 
                     filter.getChannelUIFilter(),       // 17. channel
 
-                    // *** FIX YAHAN HAI: BILLER FILTER (18th Parameter) ***
                     (filter.getBillerConfigurationFilter() != null ? filter.getBillerConfigurationFilter().getBillerName() : null),
 
                     filter.getConsumerNumberFilter(), // 19. consumerNumber
@@ -2169,15 +2163,13 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
             Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
         }
     }
-    // findField utility method (Nested/Inherited fields ke liye zaroori)
+
     private Field findField(Class<?> clazz, String fieldName) throws NoSuchFieldException {
         Class<?> currentClass = clazz;
         while (currentClass != null) {
             try {
-                // Try to find the field in the current class
                 return currentClass.getDeclaredField(fieldName);
             } catch (NoSuchFieldException e) {
-                // If not found, check the superclass
                 currentClass = currentClass.getSuperclass();
             }
         }
