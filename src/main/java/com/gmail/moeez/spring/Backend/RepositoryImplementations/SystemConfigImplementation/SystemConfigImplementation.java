@@ -41,6 +41,13 @@ public class SystemConfigImplementation {
     public Integer countSystemConfigsForSearch(@Param("identifier") String identifier) {
         return this.systemConfigRepository.countSystemConfigsByIdentifier(identifier);
     }
+    /// //Added by Samreen Koondhar on 05/11/2025///////////////
+    public List<SystemConfig> findAllSystemRecordsForDownload(
+            String identifier
+    ) {
 
+        return this.systemConfigRepository.findAllForDownload(identifier);
+    }
+    /// ////////////////////end///////
 
 }

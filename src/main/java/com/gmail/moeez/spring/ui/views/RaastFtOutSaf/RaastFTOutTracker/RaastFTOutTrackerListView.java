@@ -14,6 +14,7 @@ import com.gmail.moeez.spring.ui.layout.size.Vertical;
 import com.gmail.moeez.spring.ui.util.css.FlexDirection;
 import com.gmail.moeez.spring.ui.views.Home;
 import com.gmail.moeez.spring.ui.views.MainLayout;
+import com.gmail.moeez.spring.ui.views.RaastFtOutSaf.RaastFTInTracker.RaastFTInTrackerFilter;
 import com.gmail.moeez.spring.ui.views.SplitViewFrame;
 import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
@@ -44,6 +45,19 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import java.io.*;
 import java.util.List;
 import java.util.stream.Collectors;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.button.Button;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.util.function.Supplier;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 
 
 
@@ -63,6 +77,10 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
     private PaginatedGrid<RaastFTOutTracker> grid;
     private FlexBoxLayout flexBoxLayout;
     private Integer PageSize = 10;
+
+    private final SimpleDateFormat GRID_DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
+
+    private final SimpleDateFormat EXCEL_DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
 
     public RaastFTOutTrackerListView(RaastFTOutTrackerImplementation raastFTOutTrackerImplementation){
         this.raastFTOutTrackerImplementation = raastFTOutTrackerImplementation;
@@ -125,12 +143,45 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
+        this.mzGrid.setExcelFileName("Raast_Outbound_Tracker");
+
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
-            makeExcelFile();
-            this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+            Logger.info("Making Excel File for CURRENT PAGE Download \n");
+            this.handleExcelDownloadClick();
         });
+
+        // --- BULK EXPORT/DOWNLOAD  Added by Samreen Koondhar on 05/11/2025----START ---
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+            this.handleBulkDownloadClick();
+        });
+        // --- BULK EXPORT/DOWNLOAD END ---
+
+        Component header = this.mzGrid.getTableHeader();
+        if (header instanceof FlexBoxLayout) {
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
         return this.mzGrid;
     }
+
+
+    private void handleExcelDownloadClick() {
+
+        this.makeExcelFile();
+        if (this.mzGrid != null) {
+
+            this.mzGrid.getDownloadExcelFileButton().getUI().ifPresent(ui -> {
+                ui.access(() -> {
+
+                    this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+                });
+            });
+        }
+    }
+
 
     private PaginatedGrid createGrid() {
         this.grid = new PaginatedGrid<>();
@@ -150,25 +201,27 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
         serviceNameColumn.setSortProperty("serviceName").setSortable(true).setResizable(true);
 
         ///////// OrigDataElement
+
         Header origDataElementHeader = new Header();
         origDataElementHeader.addClassName("form-header");
         origDataElementHeader.setText(getTranslation("Tracker.OrigDataElement"));
-
-        Grid.Column origDataElementColumn = grid.addColumn(new TextRenderer<RaastFTOutTracker>(
-                        RaastFTOutTracker::getOrigDataElement))
+        Grid.Column origDataElementColumn = this.grid.addColumn(RaastFTOutTracker::getOrigDataElement)
                 .setAutoWidth(true)
                 .setHeader(origDataElementHeader)
-                .setFlexGrow(2)
+                .setFlexGrow(1)
                 .setTextAlign(ColumnTextAlign.START);
-
         origDataElementColumn.setKey("origDataElement");
-        origDataElementColumn.setSortable(false).setResizable(true);
+        origDataElementColumn.setSortProperty("origDataElement").setSortable(true).setResizable(true);
+
 
 ///////// LogDate
         Header logDateHeader = new Header();
         logDateHeader.addClassName("form-header");
         logDateHeader.setText(getTranslation("Tracker.LogDate"));
-        Grid.Column logDateColumn = grid.addColumn(RaastFTOutTracker::getFormattedLogDate)
+
+        Grid.Column logDateColumn = grid.addColumn(
+                        item -> item.getLogDate() != null ? GRID_DATE_FORMAT.format(item.getLogDate()) : "N/A"
+                )
                 .setAutoWidth(true)
                 .setHeader(logDateHeader)
                 .setFlexGrow(2)
@@ -177,7 +230,6 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
         logDateColumn.setKey("logDate");
         logDateColumn.setSortProperty("logDate");
         logDateColumn.setSortable(true).setResizable(true);
-
 
 
         return grid;
@@ -221,7 +273,8 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
                 Row row = sheet.createRow(++rowNum);
                 row.createCell(index++).setCellValue(raastTracker.getServiceName() != null ? raastTracker.getServiceName() : "NA");
                 row.createCell(index++).setCellValue(raastTracker.getOrigDataElement() != null ? raastTracker.getOrigDataElement() : "NA");
-                row.createCell(index++).setCellValue(raastTracker.getFormattedLogDate());
+                // New code in makeExcelFile()
+                row.createCell(index++).setCellValue(raastTracker.getLogDate() != null ? GRID_DATE_FORMAT.format(raastTracker.getLogDate()) : "NA");
             }
 
             for (int initializer = 0; initializer < columns.length; initializer++) {
@@ -230,7 +283,7 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
 
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
-                    new StreamResource("RaastOutTracker.xlsx",  new InputStreamFactory() {
+                    new StreamResource("Raast_Outbound_Tracker.xlsx",  new InputStreamFactory() {
                         @Override
                         public InputStream createInputStream() {
                             return new ByteArrayInputStream(bytes);
@@ -261,6 +314,146 @@ public class RaastFTOutTrackerListView extends SplitViewFrame implements BeforeE
         }
         return bos.toByteArray();
     }
+
+    // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----START ---
+
+    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
+            new LinkedHashMap<String, String>() {{
+                put("serviceName", "Service Name");
+                put("origDataElement", "Original Data Element");
+                put("logDate", "Log Date");
+            }}
+    );
+
+    private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
+    );
+// -------------------------------------------------------------------------
+
+
+    private void handleBulkDownloadClick() {
+        Logger.info("Making Excel File for ALL Data Download (RaastFTOutTracker) - ServiceName Filter Applied\n");
+
+        try {
+            RaastFTOutTrackerFilter filter = this.raastFTOutTrackerSearchForm.getCurrentFilter();
+
+            Date logDateStart = filter.getLogDateStart();
+            Date logDateEnd = logDateStart != null ? new Date() : null;
+
+
+            List<RaastFTOutTracker> allData = this.raastFTOutTrackerImplementation.findAllRaastOutRecordsForDownload(
+                    logDateStart,
+                    logDateEnd,
+                    filter.getServiceName(),
+                    filter.getOrigDataElement()
+            );
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    Workbook workbook = new XSSFWorkbook();
+                    Sheet sheet = workbook.createSheet("Raast_Outbound_Tracker");
+
+
+
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+                    // -------------------------------------------------------------------------------------------------
+
+                    Class<?> clazz = RaastFTOutTracker.class;
+
+
+                    List<String> orderedFields = EXCEL_COLUMNS_ORDER;
+
+                    int colNum = 0; // Column index
+                    Row headerRow = sheet.createRow(0);
+
+                    for (String fieldName : orderedFields) {
+                        String userFriendlyName = EXCEL_COLUMNS_MAP.getOrDefault(fieldName, fieldName);
+
+                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(colNum++);
+                        cell.setCellValue(userFriendlyName);
+                        cell.setCellStyle(headerCellStyle);
+                    }
+                    // -----------------------------------------------------------
+
+
+                    int rowNum = 1;
+                    for (RaastFTOutTracker item : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        colNum = 0;
+
+                        for (String fieldName : orderedFields) {
+                            try {
+                                String cellValue = "NA"; // Default value
+
+                                if (fieldName.equals("logDate")) {
+                                    if (item.getLogDate() != null) {
+                                        cellValue = EXCEL_DATE_FORMAT.format(item.getLogDate());
+                                    }
+                                } else {
+                                    Field field = findField(clazz, fieldName);
+                                    field.setAccessible(true);
+                                    Object value = field.get(item);
+
+                                    if (value != null) {
+                                        cellValue = value.toString();
+                                    }
+                                }
+
+                                row.createCell(colNum++).setCellValue(cellValue);
+                            } catch (NoSuchFieldException e) {
+                                row.createCell(colNum++).setCellValue("N/A");
+                            } catch (Exception e) {
+                                Logger.error("Error accessing field " + fieldName + ": " + e.getLocalizedMessage());
+                                row.createCell(colNum++).setCellValue("ERROR");
+                            }
+                        }
+                        // ------------------------------------------------------------------
+                    }
+
+                    // Auto size columns
+                    for (int i = 0; i < orderedFields.size(); i++) {
+                        sheet.autoSizeColumn(i);
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Dynamic Excel Generation for RaastFTOutTracker: " + ExceptionUtils.getStackTrace(e)); // FIX: ExceptionUtils use karna behtar hai
+                    e.printStackTrace();
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName() , excelGenerator::get);
+        } catch (Exception e) {
+            Logger.error("Download All button click error (RaastFTOutTracker): " + ExceptionUtils.getStackTrace(e)); // FIX: ExceptionUtils use karna behtar hai
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+
+    private Field findField(Class<?> clazz, String fieldName) throws NoSuchFieldException {
+        Class<?> currentClass = clazz;
+        while (currentClass != null) {
+            try {
+                return currentClass.getDeclaredField(fieldName);
+            } catch (NoSuchFieldException e) {
+                currentClass = currentClass.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException("Field " + fieldName + " not found in class " + clazz.getName() + " or its superclasses");
+    }
+    // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----END ---
 
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());

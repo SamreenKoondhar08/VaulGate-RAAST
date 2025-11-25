@@ -1,7 +1,7 @@
 package com.gmail.moeez.spring.Backend.Models.Channel;
 
-import com.gmail.moeez.spring.Configuration.persistence.IEntity;
 import com.gmail.moeez.spring.Backend.Models.TransactionCode;
+import com.gmail.moeez.spring.Configuration.persistence.IEntity;
 import org.hibernate.annotations.DynamicUpdate;
 
 import javax.persistence.*;

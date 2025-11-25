@@ -31,18 +31,20 @@ public class SwitchRespCodesImplementation {
             @Param("sortOrders") List<GridSortFields>sortFields,
             @Param("displayName") String displayName,
             @Param("code") String code,
-            @Param("englishDescription") String englishDescription,
-            @Param("frenchDescription") String frenchDescription
+            @Param("englishDescription") String englishDescription
+            // Removed: @Param("frenchDescription") String frenchDescription
     ){
-        return this.switchRespCodesRepository.findAllSwitchRespCodes(displayName,code,englishDescription,frenchDescription,
-        new OffsetBasedPageRequest(offset, limit, Sort.by(BackEndUtils.makeOrderListFromGridSortOrder(sortFields))));
+        // Removed 'frenchDescription' from method call
+        return this.switchRespCodesRepository.findAllSwitchRespCodes(displayName,code,englishDescription,
+                new OffsetBasedPageRequest(offset, limit, Sort.by(BackEndUtils.makeOrderListFromGridSortOrder(sortFields))));
     }
 
     public Integer countAll(@Param("displayName") String displayName,
                             @Param("code") String code,
-                            @Param("englishDescription") String englishDescription,
-                            @Param("frenchDescription") String frenchDescription){
-        return this.switchRespCodesRepository.countAllBy(displayName,code,englishDescription,frenchDescription);
+                            @Param("englishDescription") String englishDescription){
+        // Removed: @Param("frenchDescription") String frenchDescription){
+        // Removed 'frenchDescription' from method call
+        return this.switchRespCodesRepository.countAllBy(displayName,code,englishDescription);
     }
 
 
@@ -63,4 +65,16 @@ public class SwitchRespCodesImplementation {
     public SwitchRespCodes save(SwitchRespCodes switchRespCodes){
         return this.switchRespCodesRepository.save(switchRespCodes);
     }
+
+
+    // --- BULK EXPORT/DOWNLOAD METHOD Added by Samreen koondhar 06/11/2025----START ---
+
+    public List<SwitchRespCodes> findAllForDownload(
+            @Param("displayName") String displayName,
+            @Param("code") String code,
+            @Param("englishDescription") String englishDescription
+    ){
+        return this.switchRespCodesRepository.findAllForDownload(displayName, code, englishDescription);
+    }
+    // --- BULK EXPORT/DOWNLOAD METHOD Added by Samreen koondhar 06/11/2025----END ---
 }

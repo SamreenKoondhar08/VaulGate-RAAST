@@ -3,6 +3,7 @@ package com.gmail.moeez.spring.ui.views.ComplianceLog;
 
 import com.gmail.moeez.spring.Backend.Models.ComplianceLog;
 import com.gmail.moeez.spring.Backend.Models.Currency;
+import com.gmail.moeez.spring.Backend.Models.TransactionLog;
 import com.gmail.moeez.spring.Backend.Models.User.UserAction;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.*;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.Biller.BillerConfigImplementation;
@@ -28,6 +29,7 @@ import com.gmail.moeez.spring.ui.views.Home;
 import com.gmail.moeez.spring.ui.views.MainLayout;
 import com.gmail.moeez.spring.ui.views.SplitViewFrame;
 import com.gmail.moeez.spring.services.BackEndUtility.UserSessionUtility;
+import com.gmail.moeez.spring.ui.views.TransactionLogging.TransactionLogFilter;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.KeyNotifier;
@@ -75,6 +77,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.util.function.Supplier;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.text.SimpleDateFormat;
 
 @Route(value="compliancelog", layout = MainLayout.class)
 public class ComplianceLogListView extends SplitViewFrame implements BeforeEnterObserver, KeyNotifier {
@@ -206,129 +213,47 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
+        this.mzGrid.setExcelFileName("Compliancelog");
 
-        String originalFileName = getTranslation("main.ComplianceLog"); // File name updated
-        String cleanedFileName = originalFileName.replaceAll("[^a-zA-Z0-9\\.]", "_");
-
-        cleanedFileName = cleanedFileName.replaceAll("_{2,}", "_")
-                .replaceAll("^_|_$", "");
-
-        if (cleanedFileName.isEmpty()) {
-            cleanedFileName = "ComplianceLog";
-        }
-
-        this.mzGrid.setExcelFileName(cleanedFileName);
 
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for CURRENT PAGE Download \n");
-            this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+
+            this.handleExcelDownloadClick();
         });
+
+        // --- BULK EXPORT/DOWNLOAD  Added by Samreen Koondhar on 05/11/2025----START ---
         Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
         downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         downloadAllButton.addClassName("custom-download-button");
 
         downloadAllButton.addClickListener(event -> {
-
-            Logger.info("Making Excel File for ALL Data Download \n");
-
-            try {
-                String rrn = this.complianceLogSearchForm.getrrnValue();
-                // ... baaki saare 20+ filter values ko nikalen
-
-                // 2. Data Retrieval - Service method call hoga
-                List<ComplianceLog> allData = this.complianceLogImplementation.findAllComplianceLogForDownload(
-
-                        rrn,
-                        null,
-
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null
-                );
-
-                if (allData.isEmpty()) {
-                    Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
-                    return;
-                }
-
-                Supplier<InputStream> excelGenerator = () -> {
-                    try {
-                        ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
-                        Workbook workbook = new XSSFWorkbook();
-                        Sheet sheet = workbook.createSheet("ComplianceLogs"); // Sheet name updated
-
-                        // Reflection: Ab ComplianceLog class use hogi
-                        Class<?> clazz = allData.get(0).getClass();
-                        Field[] fields = clazz.getDeclaredFields();
-
-                        // Header Row (Dynamic)
-                        Row headerRow = sheet.createRow(0);
-                        for (int i = 0; i < fields.length; i++) {
-                            headerRow.createCell(i).setCellValue(fields[i].getName());
-                        }
-
-                        // Data Rows (Dynamic)
-                        int rowNum = 1;
-                        for (ComplianceLog item : allData) { // Loop ComplianceLog objects par chalega
-                            Row row = sheet.createRow(rowNum++);
-                            for (int i = 0; i < fields.length; i++) {
-                                Field field = fields[i];
-                                field.setAccessible(true);
-
-                                Object value = field.get(item);
-
-                                if (value != null) {
-                                    row.createCell(i).setCellValue(value.toString());
-                                } else {
-                                    row.createCell(i).setCellValue("");
-                                }
-                            }
-                        }
-
-                        workbook.write(excelStream);
-                        workbook.close();
-                        return new ByteArrayInputStream(excelStream.toByteArray());
-
-                    } catch (Exception e) {
-                        Logger.error("Error during Dynamic Excel Generation: " + e.getLocalizedMessage());
-                        e.printStackTrace();
-                        return new ByteArrayInputStream(new byte[0]);
-                    }
-                };
-
-                // 4. MZGrid call
-                this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
-
-            } catch (Exception e) {
-                Logger.error("Download All button click error: " + e.getLocalizedMessage());
-                Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
-            }
+            this.handleBulkDownloadClick();
         });
+        // --- BULK EXPORT/DOWNLOAD END ---
 
         Component header = this.mzGrid.getTableHeader();
-
         if (header instanceof FlexBoxLayout) {
             ((FlexBoxLayout) header).add(downloadAllButton);
         }
         return this.mzGrid;
     }
 
+    ///////////////////new function
+    private void handleExcelDownloadClick() {
+
+        this.makeExcelFile();
+        if (this.mzGrid != null) {
+
+            this.mzGrid.getDownloadExcelFileButton().getUI().ifPresent(ui -> {
+                ui.access(() -> {
+
+                    this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+                });
+            });
+        }
+    }
+    //////////////////////////////////
 
     private PaginatedGrid createGrid() {
         this.grid = new PaginatedGrid<>();
@@ -1621,7 +1546,7 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
                     getTranslation("ComplianceLog.raastReconTotalCreditNetEntries"),
                     getTranslation("ComplianceLog.raastReconTotalCreditNetAmount"),
                     getTranslation("ComplianceLog.raastReconTotalDebitNetEntries"),
-                    getTranslation("ComplianceLog.raastReconTotalDebitNetAmount"),
+
                     //end
 
                     // --- Added by Samrren Koondhar on 03/11/2025
@@ -1743,7 +1668,7 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
                 row.createCell(index++).setCellValue(data.getRaastReconTotalCreditNetEntries() != null ? data.getRaastReconTotalCreditNetEntries() : "NA");
                 row.createCell(index++).setCellValue(data.getRaastReconTotalCreditNetAmount() != null ? UIUtils.formatAmount(data.getRaastReconTotalCreditNetAmount()) : "NA");
                 row.createCell(index++).setCellValue(data.getRaastReconTotalDebitNetEntries() != null ? data.getRaastReconTotalDebitNetEntries() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastReconTotalDebitNetAmount() != null ? UIUtils.formatAmount(data.getRaastReconTotalDebitNetAmount()) : "NA");
+
 
 
 
@@ -1773,7 +1698,7 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
 
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
-                    new StreamResource("grid.xlsx", new InputStreamFactory() {
+                    new StreamResource("ComplianceLog.xlsx", new InputStreamFactory() {
                         @Override
                         public InputStream createInputStream() {
                             return new ByteArrayInputStream(bytes);
@@ -1796,7 +1721,6 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
         try {
             workbook.write(bos);
         }
-        //Very important , never remove or never not use
         finally {
             bos.close();
         }
@@ -1832,6 +1756,319 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
     }
 
 
+    // --- BULK EXPORT/DOWNLOAD  Updated by Samreen Koondhar on 04/11/2025----START ---
+    ///////// --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 04/11/2025----START ---
+
+    // EXCEL_COLUMNS_MAP_INTERNAL: Key = Field Name (Data Extraction) / Value = Translation Key (For getTranslation())
+    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP_INTERNAL = new LinkedHashMap<String, String>() {{
+
+        // --- ComplianceLog Fields --- // <--- Name Updated
+        put("rrn", "ComplianceLog.rrn");
+        put("origDataElement", "ComplianceLog.origDataElement");
+        put("mobileNumber", "ComplianceLog.mobileNumber");
+        put("channel", "ComplianceLog.channel");
+        put("apiName", "ComplianceLog.apiName");
+        put("billerName", "ComplianceLog.biller");
+        put("tranCurrency", "ComplianceLog.TranCurrency");
+        put("amountTran", "ComplianceLog.amountTran");
+        put("srcAmountCharge", "ComplianceLog.srcAmountCharge");
+        put("destAmountCharge", "ComplianceLog.destAmountCharge");
+        put("tranDateTime", "ComplianceLog.tranDateTime");
+        put("respCode", "ComplianceLog.respCode");
+        put("stan", "ComplianceLog.stan");
+        put("destMobileNumber", "ComplianceLog.destMobileNumber");
+        put("consumerNumber", "ComplianceLog.consumerNumber");
+        put("externalId", "ComplianceLog.externalId");
+        put("externalRespCode", "ComplianceLog.externalRespCode");
+        put("externalRespCodeDesc", "ComplianceLog.externalRespCodeDesc");
+        put("gpsLatitude", "ComplianceLog.gpsLatitude");
+        put("gpsLongtitude", "ComplianceLog.gpsLongtitude");
+
+        // --- New Columns Added by Samreen Koondhar on 7/10/2025 Start ---
+        put("srcAmt", "ComplianceLog.srcAmt");
+        put("srcCurrency", "ComplianceLog.srcCurrency");
+        put("raastRequestId", "ComplianceLog.raastRequestId");
+        put("raastRecordId", "ComplianceLog.raastRecordId");
+        put("raastMsgId", "ComplianceLog.raastMsgId");
+        put("raastId", "ComplianceLog.raastId");
+        put("isPaymentPosted", "ComplianceLog.isPaymentPosted");
+        put("isPaymentStatusReceived", "ComplianceLog.isPaymentStatusReceived");
+        put("isPaymentAccepted", "ComplianceLog.isPaymentAccepted");
+        put("isPaymentReceived", "ComplianceLog.isPaymentReceived");
+        put("isPaymentStatusSent", "ComplianceLog.isPaymentStatusSent");
+        put("paymentCreditDateTime", "ComplianceLog.paymentCreditDateTime");
+        put("srcAccountTitle", "ComplianceLog.srcAccountTitle");
+        put("srcBankCode", "ComplianceLog.srcBankCode");
+        put("servicer", "ComplianceLog.servicer");
+        put("aliasStatus", "ComplianceLog.aliasStatus");
+        put("aliasExpiry", "ComplianceLog.aliasExpiry");
+        put("aliasStartDate", "ComplianceLog.aliasStartDate");
+        put("aliasValue", "ComplianceLog.aliasValue");
+        put("aliasType", "ComplianceLog.aliasType");
+        put("userDocValue", "ComplianceLog.userDocValue");
+        put("userDocType", "ComplianceLog.userDocType");
+        put("errorDesc", "ComplianceLog.errorDesc");
+        put("errorCode", "ComplianceLog.errorCode");
+        put("aliasRecordId", "ComplianceLog.aliasRecordId");
+        put("accountRecordId", "ComplianceLog.accountRecordId");
+        put("settlementDelayWallet", "ComplianceLog.settlementDelayWallet");
+        put("srcChargeType", "ComplianceLog.srcChargeType");
+        put("settlementDelayBank", "ComplianceLog.settlementDelayBank");
+        put("merchantPrefix", "ComplianceLog.merchantPrefix");
+        put("isRegistered", "ComplianceLog.isRegistered");
+        put("destChargeWllt", "ComplianceLog.destChargeWllt");
+        put("destChargeTypeWllt", "ComplianceLog.destChargeTypeWllt");
+        put("destChargeBank", "ComplianceLog.destChargeBank");
+        put("destChargeTypeBank", "ComplianceLog.destChargeTypeBank");
+        put("closureReason", "ComplianceLog.closureReason");
+        put("closingAuthorizer", "ComplianceLog.closingAuthorizer");
+        put("closureDatetime", "ComplianceLog.closureDatetime");
+        put("businessName", "ComplianceLog.businessName");
+        put("batchStatusFilter", "ComplianceLog.batchStatusFilter");
+        put("bankId", "ComplianceLog.bankId");
+        put("raastTraceRefNo", "ComplianceLog.raastTraceRefNo");
+        put("raastEndToEndId", "ComplianceLog.raastEndToEndId");
+        put("raastReconMsgId", "ComplianceLog.raastReconMsgId");
+        put("raastReconReportId", "ComplianceLog.raastReconReportId");
+        put("raastReconDebitAmount", "ComplianceLog.raastReconDebitAmount");
+        put("raastReconCreditAmount", "ComplianceLog.raastReconCreditAmount");
+        put("raastReconTotalNetEntries", "ComplianceLog.raastReconTotalNetEntries");
+        put("raastReconTotalNetAmount", "ComplianceLog.raastReconTotalNetAmount");
+        put("raastReconTotalNetIndicator", "ComplianceLog.raastReconTotalNetIndicator");
+        put("raastReconTotalCreditNetEntries", "ComplianceLog.raastReconTotalCreditNetEntries");
+        put("raastReconTotalCreditNetAmount", "ComplianceLog.raastReconTotalCreditNetAmount");
+        put("raastReconTotalDebitNetEntries", "ComplianceLog.raastReconTotalDebitNetEntries");
+        // --- end 7/10/2025 ---
+        // --- Added by Samrren Koondhar on 03/11/2025 ---
+        put("isAliasRegistered", "ComplianceLog.isAliasRegistered");
+        put("isAliasDefault", "ComplianceLog.isAliasDefault");
+        put("beneficiaryId", "ComplianceLog.beneficiaryId");
+        put("beneBankCode", "ComplianceLog.beneBankCode");
+        put("beneAcctTitle", "ComplianceLog.beneAcctTitle");
+        put("isBeneficiaryAlias", "ComplianceLog.isBeneficiaryAlias");
+        put("paymentPurpose", "ComplianceLog.paymentPurpose");
+        put("channelId", "ComplianceLog.channelId");
+        put("isReversalInitiated", "ComplianceLog.isReversalInitiated");
+        put("isReversalSuccess", "ComplianceLog.isReversalSuccess");
+        put("reversalReason", "ComplianceLog.reversalReason");
+        put("isMerchantTxn", "ComplianceLog.isMerchantTxn");
+        put("ruleId", "ComplianceLog.ruleId");
+        put("beneBankAcctNo", "ComplianceLog.beneBankAcctNo");
+        put("purposeOfTxn", "ComplianceLog.purposeOfTxn");
+        put("mapId", "ComplianceLog.mapId");
+        // --- End 03/11/2025 ---
+    }};
+
+    public static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(EXCEL_COLUMNS_MAP_INTERNAL);
+
+    public static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet()) // Contains field names: "rrn", "mobileNumber", "tranCurrency", etc.
+    );
+
+
+    private void handleBulkDownloadClick() {
+        try {
+            ComplianceLogFilter filter = this.complianceLogSearchForm.getCurrentFilter();
+            List<ComplianceLog> allData = this.complianceLogImplementation.findAllComplianceLogForDownload(
+                    filter.getRrnFilter(),           // 1. rrn
+                    filter.getOrigDataElement(),      // 2. origDataElement
+                    filter.getRespCodeFilter(),       // 3. respCode
+                    filter.getStanFilter(),           // 4. stan
+                    filter.getCnicFilter(),           // 5. cnic
+                    null,
+                    filter.getCardNumberFilter(),     // 7. cardNumber
+                    filter.getAccountNumberFilter(),  // 8. accountNumber
+                    filter.getMobileNumberFilter(),   // 9. mobileNumber
+                    filter.getFileRefNumberFilter(),  // 10. fileRefNumber
+                    filter.getApiNameFilter(),        // 11. apiName
+                    filter.getServiceNameFilter(),    // 12. serviceName
+                    filter.getDestinationMobileFilter(),// 13. destinationMobile
+                    null,
+                    null,
+                    filter.getTranCurrencyFilter() != null ? filter.getTranCurrencyFilter().name() : null,
+                    filter.getChannelUIFilter(),       // 17. channel
+                    (filter.getBillerConfigurationFilter() != null ? filter.getBillerConfigurationFilter().getBillerName() : null),
+                    filter.getConsumerNumberFilter(), // 19. consumerNumber
+                    filter.getTransactionFromDateTime(),// 20. transactionDateFrom
+                    filter.getTransactionToDateTime() // 21. transactionDateTo
+            );
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            // Excel Generation Logic
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    Workbook workbook = new XSSFWorkbook();
+                    Sheet sheet = workbook.createSheet("ComplianceLogs");
+
+                    // --- BOLD STYLE CREATION ---
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+
+                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+                    // ---------------------------
+
+                    // --- DECIMAL NUMBER STYLE CREATION (FIXED: decimalStyle definition added here) ---
+                    org.apache.poi.ss.usermodel.DataFormat format = workbook.createDataFormat();
+                    org.apache.poi.ss.usermodel.CellStyle decimalStyle = workbook.createCellStyle(); // <--- DECIMAL STYLE DECLARATION
+                    decimalStyle.setDataFormat(format.getFormat("0.00"));
+                    // --------------------------------------------------------------------------------
+
+                    Class<?> clazz = ComplianceLog.class;
+
+                    Row headerRow = sheet.createRow(0);
+                    int colNumHeader = 0;
+
+                    for (String fieldName : EXCEL_COLUMNS_ORDER) {
+                        // ... (Header creation logic) ...
+                        String translationKey = EXCEL_COLUMNS_MAP.get(fieldName);
+                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(colNumHeader++);
+                        cell.setCellValue(getTranslation(translationKey));
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+
+                    int rowNum = 1;
+                    for (ComplianceLog item : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        int colNumData = 0;
+
+                        for (String fieldName : EXCEL_COLUMNS_ORDER) {
+                            try {
+                                String cellValue = "";
+
+                                boolean isAmountColumn = fieldName.equals("amountTran") ||
+                                        fieldName.equals("srcAmountCharge") ||
+                                        fieldName.equals("destAmountCharge");
+
+                                if (fieldName.equals("gpsLatitude")) {
+                                    cellValue = item.getWebServiceSecurityParameters() != null ? item.getWebServiceSecurityParameters().getGPSLatitude() : "NA";
+                                }
+                                else if (fieldName.equals("gpsLongtitude")) {
+                                    cellValue = item.getWebServiceSecurityParameters() != null ? item.getWebServiceSecurityParameters().getGPSLongtitude() : "NA";
+                                }
+                                else if (fieldName.equals("billerName")) {
+                                    cellValue = item.getBillerName() != null ? item.getBillerName() : "NA";
+                                }
+                                // --- FIX FOR 1/0 BOOLEAN FIELDS (isPayment/isReversal fields) START ---
+                                else if (fieldName.startsWith("isPayment") || fieldName.startsWith("isReversal") || fieldName.startsWith("isAlias")) {
+
+                                    Field field = findField(clazz, fieldName);
+                                    field.setAccessible(true);
+                                    Object value = field.get(item);
+
+                                    if (value instanceof Number) {
+
+                                        cellValue = ((Number) value).intValue() == 1 ? "Yes" : "No";
+                                    } else {
+                                        cellValue = "No";
+                                    }
+                                }
+                                // --- FIX FOR 1/0 BOOLEAN FIELDS END ---
+
+                                else {
+                                    Field field = findField(clazz, fieldName);
+                                    field.setAccessible(true);
+                                    Object value = field.get(item);
+
+                                    if (value != null) {
+                                        cellValue = value.toString();
+                                    } else {
+                                        cellValue = "NA";
+                                    }
+
+                                    if (isAmountColumn) {
+                                        try {
+                                            String sanitizedValue = cellValue.replaceAll(",", "");
+
+                                            double numericValue = Double.parseDouble(sanitizedValue);
+
+                                            numericValue = numericValue / 100.0;
+
+                                            org.apache.poi.ss.usermodel.Cell cell = row.createCell(colNumData++);
+                                            cell.setCellValue(numericValue);
+                                            cell.setCellStyle(decimalStyle);
+
+                                            continue;
+
+                                        } catch (NumberFormatException nfe) {
+                                            Logger.warn("Failed to parse amount for field " + fieldName + ": " + cellValue);
+                                            cellValue = "N/A";
+                                        }
+                                    }
+
+                                    if (fieldName.equals("tranDateTime") && cellValue.length() == 14) {
+                                        try {
+                                            SimpleDateFormat inputFormat = new SimpleDateFormat("yyyyMMddHHmmss");
+                                            SimpleDateFormat outputFormat = new SimpleDateFormat("MMM dd, yyyy HH:mm:ss");
+
+                                            java.util.Date date = inputFormat.parse(cellValue);
+                                            cellValue = outputFormat.format(date);
+
+                                        } catch (java.text.ParseException e) {
+                                            Logger.warn("Could not parse tranDateTime: " + cellValue);
+                                        }
+                                    }
+
+                                }
+
+                                row.createCell(colNumData++).setCellValue(cellValue);
+
+
+
+                            } catch (NoSuchFieldException e) {
+
+                                row.createCell(colNumData++).setCellValue("N/A");
+                            } catch (Exception e) {
+
+                                row.createCell(colNumData++).setCellValue("ERROR");
+                                Logger.error("Error accessing field " + fieldName + ": " + e.getLocalizedMessage());
+                            }
+                        }
+                    }
+
+
+                    for (int i = 0; i < EXCEL_COLUMNS_ORDER.size(); i++) {
+                        sheet.autoSizeColumn(i);
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Dynamic Excel Generation for ComplianceLog: " + e.getLocalizedMessage());
+                    e.printStackTrace();
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
+        } catch (Exception e) {
+            Logger.error("Download All button click error (ComplianceLog): " + e.getLocalizedMessage());
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+
+    private Field findField(Class<?> clazz, String fieldName) throws NoSuchFieldException {
+        Class<?> currentClass = clazz;
+        while (currentClass != null) {
+            try {
+
+                return currentClass.getDeclaredField(fieldName);
+            } catch (NoSuchFieldException e) {
+
+                currentClass = currentClass.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException("Field " + fieldName + " not found in class " + clazz.getName() + " or its superclasses");
+    }
+    // end ------------------------------------------------------------------
     private void secLog(UserAction action, Object object) {
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }

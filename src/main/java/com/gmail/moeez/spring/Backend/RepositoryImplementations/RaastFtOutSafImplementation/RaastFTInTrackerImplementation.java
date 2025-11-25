@@ -92,4 +92,21 @@ public class RaastFTInTrackerImplementation {
         );
     }
 
+
+    /// //Added by Samreen Koondhar on 05/11/2025///////////////
+    public List<RaastFTInTracker> findAllRaastInRecordsForDownload(
+            Date logDateStart,
+            Date logDateEnd,
+            String serviceName,
+            String origDataElement
+    ) {
+        return this.raastFTInTrackerRepository.findAllForDownload(
+                logDateStart,
+                logDateEnd,
+                serviceName,
+                origDataElement
+        );
+    }
+    /// ////////////////////end///////
+
 }

@@ -175,6 +175,10 @@ public class UserAddEditForm extends SplitViewFrame implements BeforeEnterObserv
         password.setRequiredIndicatorVisible(true);
         password.setVisible(!hasId);
 
+        // FIX: Add helper text to show password requirements
+//        password.setHelperText(getTranslation("User.password.requirements"));
+
+
         retypePassword.setRevealButtonVisible(true);
         retypePassword.setRequired(true);
         retypePassword.setPreventInvalidInput(true);
@@ -211,7 +215,7 @@ public class UserAddEditForm extends SplitViewFrame implements BeforeEnterObserv
         roleComboBox.setRequired(true);
         roleComboBox.setWidth("280px");
         roleComboBox.addValueChangeListener(event -> {
-           this.selectedRolesContainer.updateUserRoles(event.getValue(), this.user);
+            this.selectedRolesContainer.updateUserRoles(event.getValue(), this.user);
         });
     }
 
@@ -318,7 +322,7 @@ public class UserAddEditForm extends SplitViewFrame implements BeforeEnterObserv
         cancel = UIUtils.createPrimaryButton(getTranslation("main.Reset"));
         cancel.addClassName("custom-secondary-button");
         // Added by hiba for disabling multiple clicks
-     //   cancel.setEnabled(false);
+        //   cancel.setEnabled(false);
         save.setDisableOnClick(true);
 
 
@@ -327,12 +331,6 @@ public class UserAddEditForm extends SplitViewFrame implements BeforeEnterObserv
         save.addClickListener(e -> {
             try {
                 if (this.binder.isValid()) {
-                    if (!user.getStatus().equals(null)
-                            && user.getStatus().equals(EnumCaptions.UIUserStatusEnum.EXPIRED.getKey())
-                            && this.status.equals(EnumCaptions.UIUserStatusEnum.ENABLED.getKey())
-                    ) {
-                        user.setLastEnabledDateTime(LocalDateTime.now());
-                    }
 
                     this.binder.writeBean(this.user);
 
@@ -345,6 +343,8 @@ public class UserAddEditForm extends SplitViewFrame implements BeforeEnterObserv
 
                 }
                 else {
+                    save.setEnabled(true);
+
                     BinderValidationStatus<User> validate = this.binder.validate();
                     String errorText = validate.getFieldValidationStatuses()
                             .stream().filter(BindingValidationStatus::isError)
@@ -356,6 +356,7 @@ public class UserAddEditForm extends SplitViewFrame implements BeforeEnterObserv
                 }
 //
             }catch(Exception ex){
+                save.setEnabled(true);
                 this.binder.readBean(this.user);
                 presentUnsucessfulNotification(ex);
                 this.Logger.error("Error save/Update: \n" + ExceptionUtils.getStackTrace(ex));
@@ -386,11 +387,11 @@ public class UserAddEditForm extends SplitViewFrame implements BeforeEnterObserv
     private void updateObjectUser(User user){
         try {
             this.userRepositoryImplementation.saveWithUserRoles(user);
-           Logger.info("Save/Update Successful with username: " + this.user.getUsername() + "\n");
+            Logger.info("Save/Update Successful with username: " + this.user.getUsername() + "\n");
             Logger.info("The Following details are saved username: " +textGenerator(username.getValue()) +
                     " firstname: "+textGenerator(firstName.getValue())+
                     " lastname: "+ textGenerator(lastName.getValue())+ " title: " +textGenerator(title.getValue())+ " personalcode: " + textGenerator(personalCode.getValue())+
-                     " fathername: " + textGenerator(fatherName.getValue())+ " birthplace: "+ textGenerator(birthPlace.getValue())+
+                    " fathername: " + textGenerator(fatherName.getValue())+ " birthplace: "+ textGenerator(birthPlace.getValue())+
                     " nationalcode: " + textGenerator(nationalCode.getValue())+ " gender: " + gender.getValue() + " isexpirable: " + isExpirable.getValue()+
                     " daysofexpiry: " + textGenerator(daysOfExpiry.getValue())+ " role: " + roleComboBox.getValue() + "\n");
             presentSuccessfulNotification();
@@ -433,9 +434,9 @@ public class UserAddEditForm extends SplitViewFrame implements BeforeEnterObserv
         Boolean err = false;
         for (UserPwdPolicy policy : policies) {
             if ("P_LEN".equals(policy.getPolicyCode()) && password.length() < Integer.parseInt(policy.getValue())) {
-                    err = true;
-                    presentUnsucessfulNotification("User.error.passwordLength");
-                    break;
+                err = true;
+                presentUnsucessfulNotification("User.error.passwordLength");
+                break;
             } else if ("P_UNAME".equals(policy.getPolicyCode()) && password.toLowerCase().contains(username.toLowerCase())) {
                 err = true;
                 presentUnsucessfulNotification("User.error.passwordContainsUsername");

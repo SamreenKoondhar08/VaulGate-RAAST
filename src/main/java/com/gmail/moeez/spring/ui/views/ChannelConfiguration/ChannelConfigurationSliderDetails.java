@@ -26,7 +26,7 @@ public class ChannelConfigurationSliderDetails extends Div {
     private ChannelLoggingImplementation channelLoggingImplementation;
 
 
-    public ChannelConfigurationSliderDetails(ChannelUI channelUI, ChannelUIImplementation channelUIImplementation, ChannelLoggingImplementation channelLoggingImplementation) {
+    public ChannelConfigurationSliderDetails(ChannelUI channelUI,ChannelUIImplementation channelUIImplementation,ChannelLoggingImplementation channelLoggingImplementation) {
 
         this.channelUI = channelUI;
         this.channelUIImplementation=channelUIImplementation;

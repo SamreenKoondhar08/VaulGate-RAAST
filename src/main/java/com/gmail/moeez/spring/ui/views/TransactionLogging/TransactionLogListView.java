@@ -1,6 +1,7 @@
 package com.gmail.moeez.spring.ui.views.TransactionLogging;
 
 
+import com.gmail.moeez.spring.Backend.Models.ComplianceLog;
 import com.gmail.moeez.spring.Backend.Models.Currency;
 import com.gmail.moeez.spring.Backend.Models.TransactionLog;
 import com.gmail.moeez.spring.Backend.Models.User.UserAction;
@@ -59,6 +60,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 
 import java.io.*;
+import java.text.SimpleDateFormat;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
@@ -75,6 +77,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.util.function.Supplier;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+
+
 
 
 @Route(value="transactionlog", layout = MainLayout.class)
@@ -202,123 +209,90 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
     }
 
 
+//    private Component createMZGrid(){
+//        this.mzGrid = new MZGrid(createGrid(), this.PageSize);
+//        this.mzGrid.getMZGridWithHeader().setVisible(false);
+//        this.mzGrid.getGrid().setRowsDraggable(false);
+//
+//        String originalFileName = getTranslation("TransactionLog");
+//
+//        if (originalFileName == null || originalFileName.trim().isEmpty()) {
+//            this.mzGrid.setExcelFileName("TransactionLog");
+//        } else {
+//            this.mzGrid.setExcelFileName(originalFileName);
+//        }
+//
+//        this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
+//            this.mzGrid.getDownloadExcelFileButton().setEnabled(false);
+//            Logger.info("Making Excel File for CURRENT PAGE Download \n");
+//            this.makeExcelFile();
+//        });
+//
+//        // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 04/11/2025----START ---
+//        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+//        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+//        downloadAllButton.addClassName("custom-download-button");
+//
+//        downloadAllButton.addClickListener(event -> {
+//            this.handleBulkDownloadClick(); // Logic moved to a separate method
+//        });
+//        // --- BULK EXPORT/DOWNLOAD END ---
+//
+//        Component header = this.mzGrid.getTableHeader();
+//
+//        if (header instanceof FlexBoxLayout) {
+//            ((FlexBoxLayout) header).add(downloadAllButton);
+//        }
+//        return this.mzGrid;
+//    }
+
+
+
     private Component createMZGrid(){
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
+        this.mzGrid.setExcelFileName("Transactionlog");
 
-        String originalFileName = getTranslation("main.TransactionLog");
-
-        String cleanedFileName = originalFileName.replaceAll("[^a-zA-Z0-9\\.]", "_");
-
-        cleanedFileName = cleanedFileName.replaceAll("_{2,}", "_")
-                .replaceAll("^_|_$", "");
-
-        if (cleanedFileName.isEmpty()) {
-            cleanedFileName = "TransactionLog";
-        }
-
-        this.mzGrid.setExcelFileName(cleanedFileName);
 
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for CURRENT PAGE Download \n");
-            this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+
+            this.handleExcelDownloadClick();
         });
+
+        // --- BULK EXPORT/DOWNLOAD  Added by Samreen Koondhar on 05/11/2025----START ---
         Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
         downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         downloadAllButton.addClassName("custom-download-button");
 
         downloadAllButton.addClickListener(event -> {
-
-            Logger.info("Making Excel File for ALL Data Download \n");
-
-            try {
-
-                String rrn = this.transactionLoggingSearchForm.getRrnValue(); // Example getter, aap apne form ke mutabiq badlein
-                List<TransactionLog> allData = this.transactionLogImplementation.findAllTransactionLogForDownload(
-                        rrn, /* rrn value */
-                        null, /* origDataElement */
-                        null, /* respCode */
-                        null, /* stan */
-                        null, /* cnic */
-                        null, /* transactionType */
-                        null, /* cardNumber */
-                        null, /* accountNumber */
-                        null, /* mobileNumber */
-                        null, /* fileRefNumber */
-                        null, /* apiName */
-                        null, /* serviceName */
-                        null, /* destinationMobile */
-                        null, /* illicoTransactionCodes */
-                        null, /* isFinancialFlag */
-                        null, /* tranCurrency */
-                        null, /* channel */
-                        null, /* biller */
-                        null, /* consumerNumber */
-                        null, /* transactionDateFrom */
-                        null /* transactionDateTo */
-                );
-
-                if (allData.isEmpty()) {
-                    Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
-                    return;
-                }
-                Supplier<InputStream> excelGenerator = () -> {
-                    try {
-                        ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
-                        Workbook workbook = new XSSFWorkbook();
-                        Sheet sheet = workbook.createSheet("TransactionLogs");
-                        Class<?> clazz = allData.get(0).getClass();
-                        Field[] fields = clazz.getDeclaredFields();
-                        Row headerRow = sheet.createRow(0);
-                        for (int i = 0; i < fields.length; i++) {
-                            headerRow.createCell(i).setCellValue(fields[i].getName());
-                        }
-
-                        // Data Rows (Dynamic)
-                        int rowNum = 1;
-                        for (TransactionLog item : allData) {
-                            Row row = sheet.createRow(rowNum++);
-                            for (int i = 0; i < fields.length; i++) {
-                                Field field = fields[i];
-                                field.setAccessible(true);
-
-                                Object value = field.get(item);
-
-                                if (value != null) {
-                                    row.createCell(i).setCellValue(value.toString());
-                                } else {
-                                    row.createCell(i).setCellValue("");
-                                }
-                            }
-                        }
-
-                        workbook.write(excelStream);
-                        workbook.close();
-                        return new ByteArrayInputStream(excelStream.toByteArray());
-
-                    } catch (Exception e) {
-                        Logger.error("Error during Dynamic Excel Generation: " + e.getLocalizedMessage());
-                        e.printStackTrace();
-                        return new ByteArrayInputStream(new byte[0]);
-                    }
-                };
-
-                this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
-            } catch (Exception e) {
-                Logger.error("Download All button click error: " + e.getLocalizedMessage());
-                Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
-            }
+            this.handleBulkDownloadClick();
         });
+        // --- BULK EXPORT/DOWNLOAD END ---
 
         Component header = this.mzGrid.getTableHeader();
-
         if (header instanceof FlexBoxLayout) {
             ((FlexBoxLayout) header).add(downloadAllButton);
         }
         return this.mzGrid;
     }
 
+   ///////////////////new function
+    private void handleExcelDownloadClick() {
+
+        this.makeExcelFile();
+        if (this.mzGrid != null) {
+
+            this.mzGrid.getDownloadExcelFileButton().getUI().ifPresent(ui -> {
+                ui.access(() -> {
+
+                    this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+                });
+            });
+        }
+    }
+//////////////////////////////////
     private PaginatedGrid createGrid() {
         this.grid = new PaginatedGrid<>();
 
@@ -1353,7 +1327,7 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
 // IS_ALIAS_REGISTERED
         Header isAliasRegisteredHeader = new Header();
         isAliasRegisteredHeader.addClassName("form-header");
-        isAliasRegisteredHeader.setText(getTranslation("TransactionLog.isAliasRegistered")); // Translation key change karein
+        isAliasRegisteredHeader.setText(getTranslation("TransactionLog.isAliasRegistered"));
         Grid.Column isAliasRegistered = grid.addColumn(transactionLog -> transactionLog.getIsAliasRegistered() != null ? transactionLog.getIsAliasRegistered() : "NA")
                 .setAutoWidth(true)
                 .setHeader(isAliasRegisteredHeader)
@@ -1367,7 +1341,7 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
 // IS_ALIAS_DEFAULT
         Header isAliasDefaultHeader = new Header();
         isAliasDefaultHeader.addClassName("form-header");
-        isAliasDefaultHeader.setText(getTranslation("TransactionLog.isAliasDefault")); // Translation key change karein
+        isAliasDefaultHeader.setText(getTranslation("TransactionLog.isAliasDefault"));
         Grid.Column isAliasDefault = grid.addColumn(transactionLog -> transactionLog.getIsAliasDefault() != null ? transactionLog.getIsAliasDefault() : "NA")
                 .setAutoWidth(true)
                 .setHeader(isAliasDefaultHeader)
@@ -1667,7 +1641,6 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
                     getTranslation("TransactionLog.raastReconTotalCreditNetEntries"),
                     getTranslation("TransactionLog.raastReconTotalCreditNetAmount"),
                     getTranslation("TransactionLog.raastReconTotalDebitNetEntries"),
-                    getTranslation("TransactionLog.raastReconTotalDebitNetAmount"),
                     //end
 
 
@@ -1792,7 +1765,6 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
                 row.createCell(index++).setCellValue(data.getRaastReconTotalCreditNetEntries() != null ? data.getRaastReconTotalCreditNetEntries() : "NA");
                 row.createCell(index++).setCellValue(data.getRaastReconTotalCreditNetAmount() != null ? UIUtils.formatAmount(data.getRaastReconTotalCreditNetAmount()) : "NA");
                 row.createCell(index++).setCellValue(data.getRaastReconTotalDebitNetEntries() != null ? data.getRaastReconTotalDebitNetEntries() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastReconTotalDebitNetAmount() != null ? UIUtils.formatAmount(data.getRaastReconTotalDebitNetAmount()) : "NA");
 
 // --- New Cell  ---
                 row.createCell(index++).setCellValue(data.getIsAliasRegistered() != null ? data.getIsAliasRegistered() : "NA");
@@ -1821,7 +1793,7 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
 
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
-                    new StreamResource("grid.xlsx",  new InputStreamFactory() {
+                    new StreamResource("TransactionLog.xlsx",  new InputStreamFactory() {
                         @Override
                         public InputStream createInputStream() {
                             return new ByteArrayInputStream(bytes);
@@ -1882,6 +1854,328 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
     }
 
 
+    ///////// --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 04/11/2025----START ---
+
+    // EXCEL_COLUMNS_MAP_INTERNAL: Key = Field Name (Data Extraction) / Value = Translation Key (For getTranslation())
+    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP_INTERNAL = new LinkedHashMap<String, String>() {{
+
+        // --- TransactionLog Fields ---
+        put("rrn", "TransactionLog.rrn");
+        put("origDataElement", "TransactionLog.origDataElement");
+        put("mobileNumber", "TransactionLog.mobileNumber");
+        put("channel", "TransactionLog.channel");
+        put("apiName", "TransactionLog.apiName");
+        put("billerName", "TransactionLog.biller");
+        put("tranCurrency", "TransactionLog.TranCurrency");
+        put("amountTran", "TransactionLog.amountTran");
+        put("srcAmountCharge", "TransactionLog.srcAmountCharge");
+        put("destAmountCharge", "TransactionLog.destAmountCharge");
+        put("tranDateTime", "TransactionLog.tranDateTime");
+        put("respCode", "TransactionLog.respCode");
+        put("stan", "TransactionLog.stan");
+        put("destMobileNumber", "TransactionLog.destMobileNumber");
+        put("consumerNumber", "TransactionLog.consumerNumber");
+        put("externalId", "TransactionLog.externalId");
+        put("externalRespCode", "TransactionLog.externalRespCode");
+        put("externalRespCodeDesc", "TransactionLog.externalRespCodeDesc");
+        put("gpsLatitude", "TransactionLog.gpsLatitude");
+        put("gpsLongtitude", "TransactionLog.gpsLongtitude");
+
+        // --- New Columns Added by Samreen Koondhar on 7/10/2025 Start ---
+        put("srcAmt", "TransactionLog.srcAmt");
+        put("srcCurrency", "TransactionLog.srcCurrency");
+        put("raastRequestId", "TransactionLog.raastRequestId");
+        put("raastRecordId", "TransactionLog.raastRecordId");
+        put("raastMsgId", "TransactionLog.raastMsgId");
+        put("raastId", "TransactionLog.raastId");
+        put("isPaymentPosted", "TransactionLog.isPaymentPosted");
+        put("isPaymentStatusReceived", "TransactionLog.isPaymentStatusReceived");
+        put("isPaymentAccepted", "TransactionLog.isPaymentAccepted");
+        put("isPaymentReceived", "TransactionLog.isPaymentReceived");
+        put("isPaymentStatusSent", "TransactionLog.isPaymentStatusSent");
+        put("paymentCreditDateTime", "TransactionLog.paymentCreditDateTime");
+        put("srcAccountTitle", "TransactionLog.srcAccountTitle");
+        put("srcBankCode", "TransactionLog.srcBankCode");
+        put("servicer", "TransactionLog.servicer");
+        put("aliasStatus", "TransactionLog.aliasStatus");
+        put("aliasExpiry", "TransactionLog.aliasExpiry");
+        put("aliasStartDate", "TransactionLog.aliasStartDate");
+        put("aliasValue", "TransactionLog.aliasValue");
+        put("aliasType", "TransactionLog.aliasType");
+        put("userDocValue", "TransactionLog.userDocValue");
+        put("userDocType", "TransactionLog.userDocType");
+        put("errorDesc", "TransactionLog.errorDesc");
+        put("errorCode", "TransactionLog.errorCode");
+        put("aliasRecordId", "TransactionLog.aliasRecordId");
+        put("accountRecordId", "TransactionLog.accountRecordId");
+        put("settlementDelayWallet", "TransactionLog.settlementDelayWallet");
+        put("srcChargeType", "TransactionLog.srcChargeType");
+        put("settlementDelayBank", "TransactionLog.settlementDelayBank");
+        put("merchantPrefix", "TransactionLog.merchantPrefix");
+        put("isRegistered", "TransactionLog.isRegistered");
+        put("destChargeWllt", "TransactionLog.destChargeWllt");
+        put("destChargeTypeWllt", "TransactionLog.destChargeTypeWllt");
+        put("destChargeBank", "TransactionLog.destChargeBank");
+        put("destChargeTypeBank", "TransactionLog.destChargeTypeBank");
+        put("closureReason", "TransactionLog.closureReason");
+        put("closingAuthorizer", "TransactionLog.closingAuthorizer");
+        put("closureDatetime", "TransactionLog.closureDatetime");
+        put("businessName", "TransactionLog.businessName");
+        put("batchStatusFilter", "TransactionLog.batchStatusFilter");
+        put("bankId", "TransactionLog.bankId");
+        put("raastTraceRefNo", "TransactionLog.raastTraceRefNo");
+        put("raastEndToEndId", "TransactionLog.raastEndToEndId");
+        put("raastReconMsgId", "TransactionLog.raastReconMsgId");
+        put("raastReconReportId", "TransactionLog.raastReconReportId");
+        put("raastReconDebitAmount", "TransactionLog.raastReconDebitAmount");
+        put("raastReconCreditAmount", "TransactionLog.raastReconCreditAmount");
+        put("raastReconTotalNetEntries", "TransactionLog.raastReconTotalNetEntries");
+        put("raastReconTotalNetAmount", "TransactionLog.raastReconTotalNetAmount");
+        put("raastReconTotalNetIndicator", "TransactionLog.raastReconTotalNetIndicator");
+        put("raastReconTotalCreditNetEntries", "TransactionLog.raastReconTotalCreditNetEntries");
+        put("raastReconTotalCreditNetAmount", "TransactionLog.raastReconTotalCreditNetAmount");
+        put("raastReconTotalDebitNetEntries", "TransactionLog.raastReconTotalDebitNetEntries");
+
+        // --- end 7/10/2025 ---
+        // --- Added by Samrren Koondhar on 03/11/2025 ---
+        put("isAliasRegistered", "TransactionLog.isAliasRegistered");
+        put("isAliasDefault", "TransactionLog.isAliasDefault");
+        put("beneficiaryId", "TransactionLog.beneficiaryId");
+        put("beneBankCode", "TransactionLog.beneBankCode");
+        put("beneAcctTitle", "TransactionLog.beneAcctTitle");
+        put("isBeneficiaryAlias", "TransactionLog.isBeneficiaryAlias");
+        put("paymentPurpose", "TransactionLog.paymentPurpose");
+        put("channelId", "TransactionLog.channelId");
+        put("isReversalInitiated", "TransactionLog.isReversalInitiated");
+        put("isReversalSuccess", "TransactionLog.isReversalSuccess");
+        put("reversalReason", "TransactionLog.reversalReason");
+        put("isMerchantTxn", "TransactionLog.isMerchantTxn");
+        put("ruleId", "TransactionLog.ruleId");
+        put("beneBankAcctNo", "TransactionLog.beneBankAcctNo");
+        put("purposeOfTxn", "TransactionLog.purposeOfTxn");
+        put("mapId", "TransactionLog.mapId");
+        // --- End 03/11/2025 ---
+    }};
+
+    public static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(EXCEL_COLUMNS_MAP_INTERNAL);
+
+    public static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet()) // Contains field names: "rrn", "mobileNumber", "tranCurrency", etc.
+    );
+
+
+    private void handleBulkDownloadClick() {
+        try {
+            TransactionLogFilter filter = this.transactionLoggingSearchForm.getCurrentFilter();
+
+            List<TransactionLog> allData = this.transactionLogImplementation.findAllTransactionLogForDownload(
+                    filter.getRrnFilter(),           // 1. rrn
+                    filter.getOrigDataElement(),      // 2. origDataElement
+                    filter.getRespCodeFilter(),       // 3. respCode
+                    filter.getStanFilter(),           // 4. stan
+                    filter.getCnicFilter(),           // 5. cnic
+
+                    null,
+
+                    filter.getCardNumberFilter(),     // 7. cardNumber
+                    filter.getAccountNumberFilter(),  // 8. accountNumber
+                    filter.getMobileNumberFilter(),   // 9. mobileNumber
+                    filter.getFileRefNumberFilter(),  // 10. fileRefNumber
+                    filter.getApiNameFilter(),        // 11. apiName
+                    filter.getServiceNameFilter(),    // 12. serviceName
+                    filter.getDestinationMobileFilter(),// 13. destinationMobile
+
+                     null,
+
+                   null,
+
+                    // 16. tranCurrency
+                    filter.getTranCurrencyFilter() != null ? filter.getTranCurrencyFilter().name() : null,
+
+                    filter.getChannelUIFilter(),       // 17. channel
+
+                    (filter.getBillerConfigurationFilter() != null ? filter.getBillerConfigurationFilter().getBillerName() : null),
+
+                    filter.getConsumerNumberFilter(), // 19. consumerNumber
+                    filter.getTransactionFromDateTime(),// 20. transactionDateFrom
+                    filter.getTransactionToDateTime() // 21. transactionDateTo
+            );
+
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            // Excel Generation Logic
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    Workbook workbook = new XSSFWorkbook();
+                    Sheet sheet = workbook.createSheet("TransactionLogs");
+
+                    // --- BOLD STYLE CREATION ---
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+
+                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+                    // ---------------------------
+
+                    // --- DECIMAL NUMBER STYLE CREATION ---
+                    org.apache.poi.ss.usermodel.DataFormat format = workbook.createDataFormat();
+                    org.apache.poi.ss.usermodel.CellStyle decimalStyle = workbook.createCellStyle();
+                    decimalStyle.setDataFormat(format.getFormat("0.00"));
+                    // --------------------------------------------------------------------------------
+
+                    Class<?> clazz = TransactionLog.class;
+
+                    Row headerRow = sheet.createRow(0);
+                    int colNumHeader = 0;
+
+                    for (String fieldName : EXCEL_COLUMNS_ORDER) {
+                        // ... (Header creation logic) ...
+                        String translationKey = EXCEL_COLUMNS_MAP.get(fieldName);
+                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(colNumHeader++);
+                        cell.setCellValue(getTranslation(translationKey));
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+
+                    int rowNum = 1;
+                    for (TransactionLog item : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        int colNumData = 0;
+
+                        for (String fieldName : EXCEL_COLUMNS_ORDER) {
+                            try {
+                                String cellValue = "";
+
+                                boolean isAmountColumn = fieldName.equals("amountTran") ||
+                                        fieldName.equals("srcAmountCharge") ||
+                                        fieldName.equals("destAmountCharge");
+
+                                if (fieldName.equals("gpsLatitude")) {
+                                    cellValue = item.getWebServiceSecurityParameters() != null ? item.getWebServiceSecurityParameters().getGPSLatitude() : "NA";
+                                }
+                                else if (fieldName.equals("gpsLongtitude")) {
+                                    cellValue = item.getWebServiceSecurityParameters() != null ? item.getWebServiceSecurityParameters().getGPSLongtitude() : "NA";
+                                }
+                                else if (fieldName.equals("billerName")) {
+                                    cellValue = item.getBillerName() != null ? item.getBillerName() : "NA";
+                                }
+                                // --- FIX FOR 1/0 BOOLEAN FIELDS (isPayment/isReversal fields) START ---
+                                else if (fieldName.startsWith("isPayment") || fieldName.startsWith("isReversal") || fieldName.startsWith("isAlias")) {
+
+                                    Field field = findField(clazz, fieldName);
+                                    field.setAccessible(true);
+                                    Object value = field.get(item);
+
+                                    if (value instanceof Number) {
+
+                                        cellValue = ((Number) value).intValue() == 1 ? "Yes" : "No";
+                                    } else {
+                                        cellValue = "No";
+                                    }
+                                }
+                                // --- FIX FOR 1/0 BOOLEAN FIELDS END ---
+
+                                else {
+                                    Field field = findField(clazz, fieldName);
+                                    field.setAccessible(true);
+                                    Object value = field.get(item);
+
+                                    if (value != null) {
+                                        cellValue = value.toString();
+                                    } else {
+                                        cellValue = "NA";
+                                    }
+
+                                    if (isAmountColumn) {
+                                        try {
+                                            String sanitizedValue = cellValue.replaceAll(",", "");
+
+                                            double numericValue = Double.parseDouble(sanitizedValue);
+
+                                            numericValue = numericValue / 100.0;
+
+                                            org.apache.poi.ss.usermodel.Cell cell = row.createCell(colNumData++);
+                                            cell.setCellValue(numericValue);
+                                            cell.setCellStyle(decimalStyle);
+
+                                            continue;
+
+                                        } catch (NumberFormatException nfe) {
+                                            Logger.warn("Failed to parse amount for field " + fieldName + ": " + cellValue);
+                                            cellValue = "N/A";
+                                        }
+                                    }
+
+                                    if (fieldName.equals("tranDateTime") && cellValue.length() == 14) {
+                                        try {
+                                            SimpleDateFormat inputFormat = new SimpleDateFormat("yyyyMMddHHmmss");
+                                            SimpleDateFormat outputFormat = new SimpleDateFormat("MMM dd, yyyy HH:mm:ss");
+
+                                            java.util.Date date = inputFormat.parse(cellValue);
+                                            cellValue = outputFormat.format(date);
+
+                                        } catch (java.text.ParseException e) {
+                                            Logger.warn("Could not parse tranDateTime: " + cellValue);
+                                        }
+                                    }
+
+                                }
+
+                                row.createCell(colNumData++).setCellValue(cellValue);
+
+
+
+                            } catch (NoSuchFieldException e) {
+
+                                row.createCell(colNumData++).setCellValue("N/A");
+                            } catch (Exception e) {
+
+                                row.createCell(colNumData++).setCellValue("ERROR");
+                                Logger.error("Error accessing field " + fieldName + ": " + e.getLocalizedMessage());
+                            }
+                        }
+                    }
+
+                    // Optional: Auto size columns
+                    for (int i = 0; i < EXCEL_COLUMNS_ORDER.size(); i++) {
+                        sheet.autoSizeColumn(i);
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Dynamic Excel Generation for TransactionLog: " + e.getLocalizedMessage());
+                    e.printStackTrace();
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
+        } catch (Exception e) {
+            Logger.error("Download All button click error (TransactionLog): " + e.getLocalizedMessage());
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+
+    private Field findField(Class<?> clazz, String fieldName) throws NoSuchFieldException {
+        Class<?> currentClass = clazz;
+        while (currentClass != null) {
+            try {
+                return currentClass.getDeclaredField(fieldName);
+            } catch (NoSuchFieldException e) {
+                currentClass = currentClass.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException("Field " + fieldName + " not found in class " + clazz.getName() + " or its superclasses");
+    }
+// end -------------------------------------------------------
 
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());

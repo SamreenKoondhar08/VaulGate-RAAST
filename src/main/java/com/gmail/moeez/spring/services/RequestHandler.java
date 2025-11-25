@@ -2594,7 +2594,7 @@ public class RequestHandler {
             notification.setOpened(true);
         } else {
 //            notification.setText(UI.getCurrent().getTranslation(EnumCaptions.TransactionResponseCodeEnum.valueOfKey(agentPortalWsEntity.getRespcode()).getName()));
-            notification.setText(this.translationProvider.getTranslation(EnumCaptions.TransactionResponseCodeEnum.valueOfKey(agentPortalWsEntity.getRespcode()).getName(), ENGLISH));
+//            notification.setText(this.translationProvider.getTranslation(EnumCaptions.TransactionResponseCodeEnum.valueOfKey(agentPortalWsEntity.getRespcode()).getName(), ENGLISH));
             notification.setOpened(true);
         }
 

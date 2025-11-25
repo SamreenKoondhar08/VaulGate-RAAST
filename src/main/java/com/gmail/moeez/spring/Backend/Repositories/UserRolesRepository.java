@@ -40,4 +40,14 @@ public interface UserRolesRepository extends JpaRepository<UserRoles, Long> {
     @Modifying//(flushAutomatically = true)
     @Query("delete from UserRoles entity where entity = :userRoles")
     int deleteObject(@Param("userRoles") UserRoles userRole);
+
+
+    // Bulk Export Added by Samreen Koondhar on 06/11/2025
+    @Query("select entity from Role entity WHERE" +
+            "(:roleName is null or entity.name =:roleName) " +
+            "order by entity.id desc "
+    ) List<Role> findAllRolesForDownload(
+            @Param("roleName") String roleName);
+
+    /// //////END
 }

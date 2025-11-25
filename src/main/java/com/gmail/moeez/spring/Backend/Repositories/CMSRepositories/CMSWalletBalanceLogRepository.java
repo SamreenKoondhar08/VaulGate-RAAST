@@ -1,6 +1,5 @@
 package com.gmail.moeez.spring.Backend.Repositories.CMSRepositories;
 
-import com.gmail.moeez.spring.Backend.Models.CMS.CMSEMICustomer;
 import com.gmail.moeez.spring.Backend.Models.CMS.CMSWalletBalanceLog;
 import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
 import org.springframework.data.domain.Pageable;

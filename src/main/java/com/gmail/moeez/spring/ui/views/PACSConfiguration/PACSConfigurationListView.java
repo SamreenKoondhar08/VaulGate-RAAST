@@ -26,9 +26,11 @@ import com.gmail.moeez.spring.ui.views.MainLayout;
 import com.gmail.moeez.spring.ui.views.SplitViewFrame;
 import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Header;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.tabs.Tab;
@@ -49,6 +51,8 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,8 +62,13 @@ import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.function.Supplier;
+
 
 /**
  * Created by Samreen Koondhar on 2025/09/29.
@@ -89,6 +98,8 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
     private AppBar appBar;
     private FlexBoxLayout AddRecordBox;
     private PACSConfiguration selectedPACSConfig;
+
+
 
     public PACSConfigurationListView(PACSConfigurationImplementation pacsConfigurationImplementation){
         this.pacsConfigurationImplementation = pacsConfigurationImplementation;
@@ -225,10 +236,44 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
+
+
+        String originalFileName = getTranslation("PACS_Configuration");
+        String cleanedFileName = originalFileName.replaceAll("[^a-zA-Z0-9\\s]", "_");
+        cleanedFileName = cleanedFileName.replaceAll("_{2,}", "_")
+                .replaceAll("^_|_$", "");
+
+        if (cleanedFileName.isEmpty()) {
+            cleanedFileName = "PACS_Configuration";
+        }
+        this.mzGrid.setExcelFileName(cleanedFileName);
+
+        this.mzGrid.getDownloadExcelFileButton().setVisible(true);
+        this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             makeExcelFile();
             this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
+        // -------------------------------------------------------------------
+
+
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+            this.handlePACSConfigBulkDownload(); // Bulk download call
+        });
+
+        Component header = this.mzGrid.getTableHeader();
+
+        if (header instanceof FlexBoxLayout) {
+
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
+        // ----END ---
+
         return this.mzGrid;
     }
 
@@ -369,8 +414,6 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }
 
-
-
     private void makeExcelFile() {
         try {
             Logger.info("Making Excel File For Download Grid(PACSConfigurationListView) \n");
@@ -425,7 +468,7 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
 
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
-                    new StreamResource("pacs_config_grid.xlsx",  new InputStreamFactory() {
+                    new StreamResource(this.mzGrid.getExcelFileName() + "_grid.xlsx",  new InputStreamFactory() {
                         @Override
                         public InputStream createInputStream() {
                             return new ByteArrayInputStream(bytes);
@@ -444,6 +487,8 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
             Logger.error("Error in Downloading File(PACSConfigurationListView): \n" + ExceptionUtils.getStackTrace(e));
         }
     }
+    // -----------------------------------------------------------------------------------------------------------
+
 
     private byte[] convertToByteArray(XSSFWorkbook workbook) throws Exception{
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
@@ -456,4 +501,141 @@ public class PACSConfigurationListView extends SplitViewFrame implements BeforeE
         return bos.toByteArray();
     }
 
+    private Field findField(Class<?> clazz, String fieldName) throws NoSuchFieldException {
+        Class<?> currentClass = clazz;
+        while (currentClass != null) {
+            try {
+                return currentClass.getDeclaredField(fieldName);
+            } catch (NoSuchFieldException e) {
+                currentClass = currentClass.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException("Field " + fieldName + " not found in class " + clazz.getName() + " or its superclasses");
+    }
+
+
+
+    // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----START ---
+    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
+            new LinkedHashMap<String, String>() {{
+                put("reqType", "Request Type");
+                put("origMsgType", "Original Message Type");
+                put("tranStatus", "Transaction Status");
+                put("reasonCode", "Reason Code");
+                put("reasonDesc", "Reason Description");
+                put("isEnabled", "Is Enabled");
+                put("actionRevert", "Action Revert");
+            }}
+    );
+
+    private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
+    );
+
+    // --- BULK EXPORT/DOWNLOAD (No changes needed here) ---
+    private void handlePACSConfigBulkDownload() {
+        Logger.info("Making Excel File for ALL Data Download (PACSConfiguration) \n");
+
+        try {
+            PACSConfigurationFilter filter = this.pacsConfigSearchForm.getCurrentFilter();
+
+            List<PACSConfiguration> allData = this.pacsConfigurationImplementation.findAllPACSConfigForDownload(
+                    filter.getReqTypeFilter(),
+                    filter.getOrigMsgTypeFilter(),
+                    filter.getTranStatusFilter(),
+                    filter.getReasonCodeFilter(),
+                    filter.getIsEnabledFilter(),
+                    filter.getActionRevertFilter()
+            );
+
+
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    Workbook workbook = new XSSFWorkbook();
+                    Sheet sheet = workbook.createSheet("PACS_Configurations");
+
+                    // --- BOLD STYLE CREATION ---
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+
+                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+                    // ---------------------------
+
+                    Class<?> clazz = allData.get(0).getClass();
+
+                    List<String> orderedFields = EXCEL_COLUMNS_ORDER;
+
+                    Row headerRow = sheet.createRow(0);
+                    int headerColIndex = 0;
+                    for (String fieldName : orderedFields) {
+                        String userFriendlyName = EXCEL_COLUMNS_MAP.getOrDefault(fieldName, fieldName);
+
+                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(headerColIndex++);
+                        cell.setCellValue(userFriendlyName);
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+                    int rowNum = 1;
+                    for (PACSConfiguration item : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        int dataColIndex = 0;
+
+                        for (String fieldName : orderedFields) {
+
+                            Field field = findField(clazz, fieldName);
+                            field.setAccessible(true);
+                            Object value = field.get(item);
+
+                            String cellValue = "";
+                            if (fieldName.equals("isEnabled") || fieldName.equals("actionRevert")) {
+                                // Special handling for Integer fields that represent Yes/No
+                                if (value instanceof Integer) {
+                                    cellValue = (Integer) value == 1 ? "Enable" : "Disable";
+                                    if(fieldName.equals("actionRevert")) {
+                                        cellValue = (Integer) value == 1 ? "Yes" : "No";
+                                    }
+                                }
+                            } else if (value != null) {
+                                cellValue = value.toString();
+                            }
+                            row.createCell(dataColIndex++).setCellValue(cellValue);
+                        }
+                    }
+
+                    // Auto size columns
+                    for (int i = 0; i < orderedFields.size(); i++) {
+                        sheet.autoSizeColumn(i);
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Dynamic Excel Generation for PACSConfiguration: " + ExceptionUtils.getStackTrace(e));
+                    e.printStackTrace();
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            // Download trigger
+            this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName() + "_Bulk_Report", excelGenerator::get);
+
+            Logger.info("Bulk Download completed successfully (PACSConfiguration) \n");
+
+
+        } catch (Exception e) {
+            Logger.error("Download All button click error (PACSConfiguration): " + ExceptionUtils.getStackTrace(e));
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+    // end ------------------------------------------------------------------
 }

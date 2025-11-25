@@ -1,6 +1,5 @@
 package com.gmail.moeez.spring.Backend.Models;
 
-import com.gmail.moeez.spring.Backend.Models.CMS.MWCustomer;
 import com.gmail.moeez.spring.Backend.Models.CMS.MWCustomerDeviceSessionLog;
 import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
 import com.gmail.moeez.spring.Configuration.persistence.BaseEntity;

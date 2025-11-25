@@ -47,12 +47,29 @@ public class RaastRejectCodeImplementation {
             @Param("codeFilter") String codeFilter,
             @Param("descriptionFilter") String descriptionFilter
     ) {
-        // countRaastRejectCodesByAllFilters method ko call kiya gaya
+
         return this.raastRejectCodeRepository.countRaastRejectCodesByAllFilters(
                 systemRespCodeFilter,
                 codeFilter,
                 descriptionFilter
         );
     }
+
+    // --- Bulk Export/Download Service Method Added by Samreen Koondhar on 05/11/2025 ---
+    /**
+     * Finds all Raast Reject Codes based on provided filters for bulk download.
+     */
+    public List<RaastRejectCode> findAllRaastRejectCodeForDownload(
+            @Param("systemRespCodeFilter") String systemRespCodeFilter,
+            @Param("codeFilter") String codeFilter,
+            @Param("descriptionFilter") String descriptionFilter
+    ) {
+        return this.raastRejectCodeRepository.findAllForDownload(
+                systemRespCodeFilter,
+                codeFilter,
+                descriptionFilter
+        );
+    }
+    // end --------------------------------------------------------------------------------
 
 }

@@ -40,12 +40,12 @@ public class TranslationProvider implements I18NProvider {
         if(SpringVaadinSession.getCurrent().getAttribute("language") != null) {
             locale = (Locale) SpringVaadinSession.getCurrent().getAttribute("language");
         }else{
-//            locale = ENGLISH;
-            locale = FRENCH;
+            locale = ENGLISH;
+//            locale = FRENCH;
         }
 
-//        ResourceBundle resourceBundle = RESOURCE_BUNDLE_EN;
-        ResourceBundle resourceBundle = RESOURCE_BUNDLE_FR;
+        ResourceBundle resourceBundle = RESOURCE_BUNDLE_EN;
+//        ResourceBundle resourceBundle = RESOURCE_BUNDLE_FR;
 
         if (GERMAN.equals(locale)) {
             resourceBundle = RESOURCE_BUNDLE_DE;

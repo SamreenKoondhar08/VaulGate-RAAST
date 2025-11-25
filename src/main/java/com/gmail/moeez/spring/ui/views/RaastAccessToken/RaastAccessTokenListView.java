@@ -55,6 +55,20 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 
+// --- BULK EXPORT/DOWNLOAD Zaroori Imports Added by Samreen koondhar on 05/11/2025 ---
+import com.vaadin.flow.component.button.ButtonVariant;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.function.Supplier;
+// end ------------------------------------------------------------------
 
 /**
  * Created by Samreen Koondhar on 06/10/2025.
@@ -123,6 +137,7 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
     }
 
     private Component createContent(){
+
         this.raastAccessTokenSearchForm = new RaastAccessTokenSearchForm(this.raastAccessTokenImplementation, this.dp);
 
         flexBoxLayout = new FlexBoxLayout(createSearchForm(), createMZGrid());
@@ -142,44 +157,54 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
-        this.mzGrid.setExcelFileName(getTranslation("RaastAccessToken"));
+        this.mzGrid.setExcelFileName(getTranslation("Raast_Access_Token"));
+
 
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
-            Logger.info("Making Excel File for Download \n");
+            Logger.info("Making Excel File for Download (Current Page) \n");
             // Call the fixed method here
             makeExcelFile();
             this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
+
+        // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----START ---
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+            this.handleRaastTokenBulkDownload();
+        });
+
+        Component header = this.mzGrid.getTableHeader();
+
+        if (header instanceof FlexBoxLayout) {
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
+        // ----END ---
+
         return this.mzGrid;
     }
+
 
     private PaginatedGrid<RaastAccessToken> createGrid() {
         this.grid = new PaginatedGrid<>();
         this.grid.setSelectionMode(Grid.SelectionMode.NONE);
 
-
+        // 1. ENTITY
         addColumn(RaastAccessToken::getEntity, getTranslation("AccessToken.Entity"), "entity", 1, ColumnTextAlign.START, true);
 
-
+        // 2. TOKEN (Clickable/View Detail)
         addClickableTextViewDetailColumn(RaastAccessToken::getToken, getTranslation("AccessToken.Token"), "token", 3, ColumnTextAlign.START, false);
 
-
+        // 3. CREATED_DATE
         addDateColumn(RaastAccessToken::getCreatedDate, getTranslation("AccessToken.CreatedDate"), "createdDate", 1);
+        addTimeColumn(RaastAccessToken::getCreatedTime, getTranslation("AccessToken.CreatedTime"), "createdTime", 1);
 
-        Grid.Column<RaastAccessToken> createdDateTimeColumn = grid.addColumn(new TextRenderer<>(
-                        token -> formatLongDateTime(token.getCreatedDate(), token.getCreatedTime())))
-                .setAutoWidth(true)
-                .setHeader(createHeader(getTranslation("AccessToken.CreatedTime")))
-                .setFlexGrow(2)
-                .setTextAlign(ColumnTextAlign.START);
-        createdDateTimeColumn.setKey("createdDateTime");
-        createdDateTimeColumn.setSortProperty("createdDate").setSortable(true).setResizable(true);
 
         addColumn(RaastAccessToken::getExpiryInSec, getTranslation("AccessToken.ExpiryInSec"), "expiryInSec", 1, ColumnTextAlign.END, true);
 
-
         addClickableTextViewDetailColumn(RaastAccessToken::getRefreshToken, getTranslation("AccessToken.RefreshToken"), "refreshToken", 3, ColumnTextAlign.START, false);
-
         Grid.Column<RaastAccessToken> isExpiredColumn = grid.addColumn(new TextRenderer<>(
                         token -> token.getIsExpired() != null && token.getIsExpired() == 1 ? getTranslation("status.Yes") : getTranslation("status.No")))
                 .setAutoWidth(true)
@@ -187,8 +212,16 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
                 .setFlexGrow(1)
                 .setTextAlign(ColumnTextAlign.CENTER);
         isExpiredColumn.setKey("isExpired");
-        isExpiredColumn.setSortProperty("isExpired").setSortable(true).setResizable(true);
 
+
+        isExpiredColumn.setComparator(
+
+                (token1, token2) -> {
+                    Integer val1 = token1.getIsExpired() != null ? token1.getIsExpired() : 0;
+                    Integer val2 = token2.getIsExpired() != null ? token2.getIsExpired() : 0;
+                    return val1.compareTo(val2);
+                }
+        ).setSortable(true).setResizable(true);
         addColumn(RaastAccessToken::getRefreshTokenExpiry, getTranslation("AccessToken.RefreshTokenExpiry"), "refreshTokenExpiry", 1, ColumnTextAlign.END, true);
 
         addColumn(RaastAccessToken::getUserType, getTranslation("AccessToken.UserType"), "userType", 1, ColumnTextAlign.START, true);
@@ -252,9 +285,32 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
         column.setSortProperty(key).setSortable(true).setResizable(true);
     }
 
-    /**
-     * Fix: Ensured columns match Grid, especially CreatedTime, ExpiryInSec, and RefreshTokenExpiry are correctly formatted as Strings.
-     */
+
+    private void addTimeColumn(ValueProvider<RaastAccessToken, Long> valueProvider, String headerText, String key, int flexGrow) {
+        Grid.Column<RaastAccessToken> column = grid.addColumn(new TextRenderer<>(
+                        token -> formatLongDateTime(null, valueProvider.apply(token))))
+                .setAutoWidth(true)
+                .setHeader(createHeader(headerText))
+                .setFlexGrow(flexGrow)
+                .setTextAlign(ColumnTextAlign.START);
+
+        column.setKey(key);
+
+
+        column.setComparator(
+                (token1, token2) -> {
+                    Long val1 = valueProvider.apply(token1);
+                    Long val2 = valueProvider.apply(token2);
+
+                    val1 = val1 != null ? val1 : 0L;
+                    val2 = val2 != null ? val2 : 0L;
+
+                    return val1.compareTo(val2);
+                }
+        ).setSortable(true).setResizable(true);
+        // --------------------------------------------------------
+    }
+
     private void makeExcelFile() {
         try {
             Logger.info("Making Excel File For Download Grid(RaastAccessTokenListView) \n");
@@ -266,7 +322,6 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
             XSSFWorkbook workbook = new XSSFWorkbook();
             XSSFSheet sheet = workbook.createSheet("Tokens");
 
-            // Columns list ko Grid definition se match kiya gaya hai aur ID ko hata diya gaya hai.
             String[] columns = {
                     getTranslation("AccessToken.Entity"), // 1. entity
                     getTranslation("AccessToken.Token"), // 2. token (View Detail button)
@@ -297,12 +352,10 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
                 int index = 0;
                 Row row = sheet.createRow(++rowNum);
 
-                // Grid columns ke order mein data fill kiya gaya hai.
 
                 // 1. AccessToken.Entity
                 row.createCell(index++).setCellValue(token.getEntity() != null ? token.getEntity() : "NA");
 
-                // 2. AccessToken.Token (This is a button in Grid, but full value in Excel)
                 row.createCell(index++).setCellValue(token.getToken() != null ? token.getToken() : "NA");
 
                 // 3. AccessToken.CreatedDate
@@ -343,7 +396,7 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
 
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
-                    new StreamResource("RaastAccessToken.xlsx",  new InputStreamFactory() {
+                    new StreamResource("Raast_Access_Token.xlsx",  new InputStreamFactory() {
                         @Override
                         public InputStream createInputStream() {
                             return new ByteArrayInputStream(bytes);
@@ -377,6 +430,145 @@ public class RaastAccessTokenListView extends SplitViewFrame implements BeforeEn
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }
 
+    // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 05/11/2025----START ---
+
+    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
+            new LinkedHashMap<String, String>() {{
+
+                put("entity", "Entity");
+                put("token", "Token");
+                put("createdDate", "Created Date");
+                put("createdTime", "Created Time");
+                put("expiryInSec", "Expiry (Sec)");
+                put("refreshToken", "Refresh Token");
+                put("isExpired", "Is Expired");
+                put("refreshTokenExpiry", "Refresh Token Expiry");
+                put("userType", "User Type");
+
+            }}
+    );
+
+    private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
+    );
+
+    private void handleRaastTokenBulkDownload() {
+        Logger.info("Making Excel File for ALL Data Download (RaastAccessToken) \n");
+
+        try {
+            RaastAccessTokenFilter filter = this.raastAccessTokenSearchForm.getCurrentFilter();
+
+            List<RaastAccessToken> allData = this.raastAccessTokenImplementation.findAllRaastRecordsForDownload(
+                    filter.getCreatedDateStart(),
+                    filter.getCreatedDateEnd(),
+                    filter.getCreatedTimeStart(),
+                    filter.getCreatedTimeEnd(),
+                    filter.getIsExpired()
+            );
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    Workbook workbook = new XSSFWorkbook();
+                    Sheet sheet = workbook.createSheet("Raast_Access_Token");
+
+                    // --- BOLD STYLE CREATION ---
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+
+                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+                    // ---------------------------
+
+                    Class<?> clazz = allData.get(0).getClass();
+
+                    List<String> orderedFields = EXCEL_COLUMNS_ORDER;
+
+                    Row headerRow = sheet.createRow(0);
+                    int headerColIndex = 0;
+                    for (String fieldName : orderedFields) {
+                        String userFriendlyName = EXCEL_COLUMNS_MAP.getOrDefault(fieldName, fieldName);
+
+                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(headerColIndex++);
+                        cell.setCellValue(userFriendlyName);
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+                    int rowNum = 1;
+                    for (RaastAccessToken item : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        int dataColIndex = 0;
+
+                        for (String fieldName : orderedFields) {
+
+                            Field field = findField(clazz, fieldName);
+                            field.setAccessible(true);
+                            Object value = field.get(item);
+
+                            String cellValue;
+                            if (fieldName.equals("createdDate")) {
+                                try {
+                                    cellValue = value != null ? new SimpleDateFormat("M/d/yyyy").format(new SimpleDateFormat("yyyyMMdd").parse(String.valueOf(value))) : "NA";
+                                } catch (Exception e) {
+                                    cellValue = value != null ? String.valueOf(value) : "NA";
+                                }
+                            } else if (fieldName.equals("createdTime")) {
+                                cellValue = formatLongDateTime(null, (Long) value);
+                            } else if (fieldName.equals("isExpired")) {
+                                cellValue = (value != null && (Integer) value == 1) ? getTranslation("status.Yes") : getTranslation("status.No");
+                            }
+                            else if (value != null) {
+                                cellValue = value.toString();
+                            } else {
+                                cellValue = "NA";
+                            }
+
+                            row.createCell(dataColIndex++).setCellValue(cellValue);
+                        }
+                    }
+
+                    for (int initializer = 0; initializer < orderedFields.size(); initializer++) {
+                        sheet.autoSizeColumn(initializer);
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Dynamic Excel Generation for RaastAccessToken: " + ExceptionUtils.getStackTrace(e));
+                    Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
+
+
+        } catch (Exception e) {
+            Logger.error("Download All button click error (RaastAccessToken): " + ExceptionUtils.getStackTrace(e));
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+
+
+    private Field findField(Class<?> clazz, String fieldName) throws NoSuchFieldException {
+        Class<?> currentClass = clazz;
+        while (currentClass != null) {
+            try {
+                return currentClass.getDeclaredField(fieldName);
+            } catch (NoSuchFieldException e) {
+                currentClass = currentClass.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException("Field " + fieldName + " not found in class " + clazz.getName() + " or its superclasses");
+    }
+    // end ------------------------------------------------------------------
 
 
 

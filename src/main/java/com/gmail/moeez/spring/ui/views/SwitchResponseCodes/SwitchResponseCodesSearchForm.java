@@ -46,7 +46,7 @@ public class SwitchResponseCodesSearchForm extends FormLayout {
     private ComboBox<SwitchRespCodes> switchRespCodesComboBox = new ComboBox<>();
     private TextField displayName = new TextField();
     private TextField englishDescription = new TextField();
-    private TextField frenchDescription = new TextField();
+    // private TextField frenchDescription = new TextField(); // REMOVED
 
     private Button search;
     private Button cancel;
@@ -90,13 +90,13 @@ public class SwitchResponseCodesSearchForm extends FormLayout {
             cancel.setEnabled(true);
         });
 
-        frenchDescription.setPlaceholder(getTranslation("SwitchResponseCodes.FrenchDescription"));
-        frenchDescription.setValueChangeMode(ValueChangeMode.EAGER);
+        // frenchDescription.setPlaceholder(getTranslation("SwitchResponseCodes.FrenchDescription")); // REMOVED
+        // frenchDescription.setValueChangeMode(ValueChangeMode.EAGER); // REMOVED
 
-        frenchDescription.addValueChangeListener(event -> {
-            this.switchResponseCodesFilters.setFrenchDescriptionFilter(event.getValue());
-            cancel.setEnabled(true);
-        });
+        // frenchDescription.addValueChangeListener(event -> { // REMOVED
+        //     this.switchResponseCodesFilters.setFrenchDescriptionFilter(event.getValue()); // REMOVED
+        //     cancel.setEnabled(true); // REMOVED
+        // }); // REMOVED
 
     }
 
@@ -108,8 +108,8 @@ public class SwitchResponseCodesSearchForm extends FormLayout {
         this.switchResponseCodesFilters.getBinder().forField(displayName)
                 .bind(SwitchResponseCodesFilters::getDisplayNameFilter, SwitchResponseCodesFilters::setDisplayNameFilter);
 
-        this.switchResponseCodesFilters.getBinder().forField(frenchDescription)
-                .bind(SwitchResponseCodesFilters::getFrenchDescriptionFilter, SwitchResponseCodesFilters::setFrenchDescriptionFilter);
+        // this.switchResponseCodesFilters.getBinder().forField(frenchDescription) // REMOVED
+        //         .bind(SwitchResponseCodesFilters::getFrenchDescriptionFilter, SwitchResponseCodesFilters::setFrenchDescriptionFilter); // REMOVED
 
         this.switchResponseCodesFilters.getBinder().forField(englishDescription)
                 .bind(SwitchResponseCodesFilters::getEnglishDescriptionFilter, SwitchResponseCodesFilters::setEnglishDescriptionFilter);
@@ -121,15 +121,15 @@ public class SwitchResponseCodesSearchForm extends FormLayout {
         this.setResponsiveSteps(
                 new FormLayout.ResponsiveStep("0", 1,
                         FormLayout.ResponsiveStep.LabelsPosition.TOP),
-                new FormLayout.ResponsiveStep("600px", 4,
+                new FormLayout.ResponsiveStep("600px", 3, // Changed from 4 to 3
                         FormLayout.ResponsiveStep.LabelsPosition.TOP),
-                new FormLayout.ResponsiveStep("1024px", 4,
+                new FormLayout.ResponsiveStep("1024px", 3, // Changed from 4 to 3
                         FormLayout.ResponsiveStep.LabelsPosition.TOP));
 
         this.add(displayName, 1);
         this.add(switchRespCodesComboBox, 1);
         this.add(englishDescription,1);
-        this.add(frenchDescription,1);
+        // this.add(frenchDescription,1); // REMOVED
 
         this.addClassName("custom-form");
 
@@ -149,18 +149,18 @@ public class SwitchResponseCodesSearchForm extends FormLayout {
             try {
                 ///////                  Added by Hiba 11 Nov 2022 for logs
                 if(displayName.isEmpty() && switchRespCodesComboBox.isEmpty() &&
-                        englishDescription.isEmpty() && frenchDescription.isEmpty())
+                        englishDescription.isEmpty() /*&& frenchDescription.isEmpty()*/) // frenchDescription check removed
                 {
                     Logger.info("The ResponseCodeDefinitionSearchForm page started and search via wild search \n");
                 }
 
                 else
                 {
+                    // Logging updated to remove frenchDescription
                     Logger.info("The ResponseCodeDefinitionsSearchForm page started and search via  Display name: "
                             +textGenerator(displayName.getValue())+ " Code: "+switchRespCodesComboBox.getValue()+ " English Description: "
-                            +textGenerator(englishDescription.getValue())+
-                            " French Description: "+textGenerator(frenchDescription.getValue()) + "\n");
-
+                            +textGenerator(englishDescription.getValue()) + "\n");
+                    // Removed: " French Description: "+textGenerator(frenchDescription.getValue())
 
                 }
 ///////
@@ -222,7 +222,8 @@ public class SwitchResponseCodesSearchForm extends FormLayout {
         HorizontalLayout actions = new HorizontalLayout();
         actions.add(search, cancel);
         actions.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
-        this.add(actions, 4);
+        this.add(actions, 3); // Changed from 4 to 3
+
     }
 
     private ConfigurableFilterDataProvider<SwitchRespCodes, Void, SwitchResponseCodesFilters> getGridDataProvider() {
@@ -238,8 +239,8 @@ public class SwitchResponseCodesSearchForm extends FormLayout {
                                             query.getSortOrders().stream().map(sortOrder -> new GridSortFields(sortOrder.getSorted(), sortOrder.getDirection().equals(SortDirection.DESCENDING))).collect(Collectors.toList()),
                                             filter.map(f -> f.getDisplayNameFilter()).orElse(null),
                                             filter.map(f -> f.getSwitchRespCodesFilter() != null ? f.getSwitchRespCodesFilter().getCode() : null ).orElse(null),
-                                            filter.map(f -> f.getEnglishDescriptionFilter()).orElse(null),
-                                            filter.map(f -> f.getFrenchDescriptionFilter()).orElse(null)
+                                            filter.map(f -> f.getEnglishDescriptionFilter()).orElse(null)
+                                            // filter.map(f -> f.getFrenchDescriptionFilter()).orElse(null) // REMOVED
                                     );
                             this.mzGrid.updateGrid(switchRespCodesList);
                             return switchRespCodesList.stream();
@@ -250,8 +251,8 @@ public class SwitchResponseCodesSearchForm extends FormLayout {
                             return this.switchRespCodesImplementation.countAll(
                                     filter.map(f -> f.getDisplayNameFilter()).orElse(null),
                                     filter.map(f -> f.getSwitchRespCodesFilter() != null ? f.getSwitchRespCodesFilter().getCode() : null ).orElse(null),
-                                    filter.map(f -> f.getEnglishDescriptionFilter()).orElse(null),
-                                    filter.map(f -> f.getFrenchDescriptionFilter()).orElse(null)
+                                    filter.map(f -> f.getEnglishDescriptionFilter()).orElse(null)
+                                    // filter.map(f -> f.getFrenchDescriptionFilter()).orElse(null) // REMOVED
                             );
                         });
 
@@ -293,5 +294,18 @@ public class SwitchResponseCodesSearchForm extends FormLayout {
 
 
 
+
+        public String getDisplayNameValue() {
+            return this.switchResponseCodesFilters.getDisplayNameFilter();
+        }
+
+        public String getCodeValue() {
+            SwitchRespCodes selectedCode = this.switchResponseCodesFilters.getSwitchRespCodesFilter();
+            return selectedCode != null ? selectedCode.getCode() : null;
+        }
+
+        public String getEnglishDescriptionValue() {
+            return this.switchResponseCodesFilters.getEnglishDescriptionFilter();
+        }
 
 }

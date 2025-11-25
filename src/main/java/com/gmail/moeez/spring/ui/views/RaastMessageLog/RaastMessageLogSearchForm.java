@@ -306,4 +306,11 @@ public class RaastMessageLogSearchForm extends FormLayout {
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }
+
+    // RaastMessageLogSearchForm.java file mein add karein
+
+    public RaastMessageLogFilter getCurrentFilter() {
+
+        return this.raastMessageLogFilter;
+    }
 }

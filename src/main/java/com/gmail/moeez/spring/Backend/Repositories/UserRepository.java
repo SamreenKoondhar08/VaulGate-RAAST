@@ -91,4 +91,21 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Modifying(flushAutomatically = true)
     @Query("update User user set user.logged = '0' where user = :currentUser ")
     Integer logoutUser(@Param("currentUser") User currentUser);
+
+
+    // --- BULK EXPORT/DOWNLOAD METHOD Added by Samreen koondhar 06/11/2025----START ---
+    @Query("select entity from User entity WHERE" +
+            "(:firstName is null or entity.firstName =:firstName) " +
+            "and (:lastName is null or entity.lastName =:lastName) " +
+            "and (:username is null or entity.username =:username) " +
+            "and (:logged is null or entity.logged =:logged) " +
+            "and (:status is null or entity.status =:status) " +
+            "order by entity.id desc "
+    ) List<User> findAllUsersForDownload(
+            @Param("firstName") String firstName,
+            @Param("lastName") String lastName,
+            @Param("username") String username,
+            @Param("logged") Boolean logged,
+            @Param("status") String status);
+    // --- BULK EXPORT/DOWNLOAD METHOD Added by Samreen koondhar 06/11/2025----END ---
 }

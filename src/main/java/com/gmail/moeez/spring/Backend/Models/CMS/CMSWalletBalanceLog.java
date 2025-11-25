@@ -5,7 +5,6 @@ import com.gmail.moeez.spring.Backend.Models.TransactionLog;
 import com.gmail.moeez.spring.Configuration.persistence.BaseEntity;
 
 import javax.persistence.*;
-import java.util.Date;
 
 @Entity
 @Table(name = "CMS_WALLETBAL_LOG")

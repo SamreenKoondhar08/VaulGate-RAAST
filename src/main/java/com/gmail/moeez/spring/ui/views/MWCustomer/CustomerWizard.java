@@ -84,7 +84,7 @@ public class CustomerWizard extends SplitViewFrame implements BeforeEnterObserve
 
     @Override
     public void beforeEnter(BeforeEnterEvent beforeEnterEvent) {
-        if (!UserSessionUtility.checkUserHasPermission(Access.VDN_MW_CUSTOMER_VIEW)) {
+        if (!UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW)) {
             beforeEnterEvent.forwardTo(Home.class);
             Notification.show(getTranslation("main.Permissiondenied"), 30000, Notification.Position.BOTTOM_END);
         }
@@ -217,7 +217,7 @@ public class CustomerWizard extends SplitViewFrame implements BeforeEnterObserve
 //		UIUtils.setBorderRadius(BorderRadius.M, section);
 
         //customerDetailTab.setVisible(UserSessionUtility.checkUserHasPermission(Access.VDN_CMS_CUSTOMER_VIEW));
-        customerSendSecurityQuestionsTab.setVisible(UserSessionUtility.checkUserHasPermission(Access.VDN_CUSTOMER_SEND_SECURITY_QUESTIONS_HISTORY_LIST) || UserSessionUtility.checkUserHasPermission(Access.VDN_CUSTOMER_SEND_SECURITY_QUESTIONS_HISTORY_ISSUE));
+        customerSendSecurityQuestionsTab.setVisible(UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW) || UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW));
 //
 
         Tabs tabs = new Tabs(customerSendSecurityQuestionsTab);

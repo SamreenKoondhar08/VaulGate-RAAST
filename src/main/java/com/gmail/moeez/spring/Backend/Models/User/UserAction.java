@@ -4,8 +4,6 @@ import com.gmail.moeez.spring.Configuration.persistence.IEnum;
 
 import javax.persistence.Embeddable;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.EnumSet;
 import java.util.List;
 
 @Embeddable
@@ -24,7 +22,7 @@ public class UserAction implements IEnum {
 	public static final UserAction CHG_PASS = new UserAction((byte) 12);
 	public static final UserAction IMPORT = new UserAction((byte) 13);
 	public static final UserAction EXPORT = new UserAction((byte) 14);
-	public static final UserAction SHARE = new UserAction((byte) 15);
+	public static final UserAction SHARE = new UserAction((byte) 15); // Value 15 ko SHARE kiya, aur neechay UNSHARE ko 16
 	public static final UserAction UNSHARE = new UserAction((byte) 16);
 	public static final UserAction EXPEL_USER = new UserAction((byte) 17);
 	public static final UserAction BACKOFFICE_CHG_PASS = new UserAction((byte) 18);
@@ -44,108 +42,113 @@ public class UserAction implements IEnum {
 	public static final UserAction EXPAND_DETAILS = new UserAction((byte) 30);
 
 	private byte action;
-    public static List<UserAction> userActionList = new ArrayList<>();
+	// userActionList ko static block mein initialize karein taa ke baar baar add na ho
+	public static final List<UserAction> userActionList = initializeUserActions();
 
-    public UserAction() {
-    }
+	public UserAction() {
+	}
+
+	// List ko sirf aik baar initialize karne ke liye naya private method
+	private static List<UserAction> initializeUserActions(){
+		List<UserAction> actions = new ArrayList<>();
+		actions.add(LOGIN);
+		actions.add(LOGOUT);
+		actions.add(VIEW_PAGE);
+		actions.add(VIEW);
+		actions.add(SEARCH);
+		actions.add(EDIT);
+		actions.add(UPDATE);
+		actions.add(ADD);
+		actions.add(CREATE);
+		actions.add(DELETE);
+		actions.add(TOOGLE);
+		actions.add(CHG_PASS);
+		actions.add(IMPORT);
+		actions.add(EXPORT);
+		actions.add(SHARE);
+		actions.add(UNSHARE);
+		actions.add(EXPEL_USER);
+		actions.add(BACKOFFICE_CHG_PASS);
+		actions.add(EXPIRED_CHG_PASS);
+		actions.add(DOWNLOAD);
+		actions.add(UPLOAD);
+		actions.add(BACKOFFICE_UPDATE_PASS);
+		actions.add(SEND);
+		actions.add(CREATE_FORM);
+		actions.add(EDIT_FORM);
+		actions.add(DELETE_FORM);
+		actions.add(ENABLE_DISABLE_FORM);
+		actions.add(ENABLE_DISABLE);
+		actions.add(PAGE_OPEN);
+		actions.add(EXPAND_DETAILS);
+		return actions;
+	}
+
+
 
 	public static List<UserAction> getUserActionsList(){
-		userActionList.add(0, LOGIN);
-		userActionList.add(1, LOGOUT);
-		userActionList.add(2, VIEW_PAGE);
-		userActionList.add(3, VIEW);
-		userActionList.add(4, SEARCH);
-		userActionList.add(5, EDIT);
-		userActionList.add(6, UPDATE);
-		userActionList.add(7, ADD);
-		userActionList.add(8, CREATE);
-		userActionList.add(9, DELETE);
-		userActionList.add(10, TOOGLE);
-		userActionList.add(11, CHG_PASS);
-		userActionList.add(12, IMPORT);
-		userActionList.add(13, EXPORT);
-		userActionList.add(14, SHARE);
-		userActionList.add(15, UNSHARE);
-		userActionList.add(16, EXPEL_USER);
-		userActionList.add(17, BACKOFFICE_CHG_PASS);
-		userActionList.add(18, EXPIRED_CHG_PASS);
-		userActionList.add(19, DOWNLOAD);
-		userActionList.add(20, UPLOAD);
-		userActionList.add(21, UPLOAD);
-		userActionList.add(22, SEND);
-/// ///// Added by Samreen Koondhar on 10/10/2025
-		userActionList.add(24, CREATE_FORM);
-		userActionList.add(25, EDIT_FORM);
-		userActionList.add(26, DELETE_FORM);
-		userActionList.add(27, ENABLE_DISABLE_FORM);
-		userActionList.add(28, ENABLE_DISABLE);
-		userActionList.add(29, PAGE_OPEN);
-		userActionList.add(30, EXPAND_DETAILS);
-
-        return userActionList;
-    }
+		return userActionList;
+	}
 
 
-    public UserAction(byte action) {
-        this.action = action;
-    }
+	public UserAction(byte action) {
+		this.action = action;
+	}
 
-    public byte getAction() {
-        return action;
-    }
+	public byte getAction() {
+		return action;
+	}
 
-    @Override
-    public int hashCode() {
-        return action;
-    }
+	@Override
+	public int hashCode() {
+		return action;
+	}
 
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj)
-            return true;
-        if (obj == null)
-            return false;
-        if (!(obj instanceof UserAction))
-            return false;
-        UserAction other = (UserAction) obj;
-        if (action != other.action)
-            return false;
-        return true;
-    }
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (!(obj instanceof UserAction))
+			return false;
+		UserAction other = (UserAction) obj;
+		if (action != other.action)
+			return false;
+		return true;
+	}
 
-    @Override
-    public String toString() {
-        switch (action) {
-            case 1:
-                return "LOGIN";
-            case 2:
-                return "LOGOUT";
-            case 3:
-                return "VIEW_PAGE";
-            case 4:
-                return "VIEW";
-            case 5:
-                return "SEARCH";
-            case 6:
-                return "EDIT";
-            case 7:
-                return "UPDATE";
-            case 8:
-                return "ADD";
-            case 9:
-                return "CREATE";
-            case 10:
-                return "DELETE";
-
-            case 11:
-                return "CHG_PASS";
-            case 12:
-                return "IMPORT";
-            case 13:
-                return "EXPORT";
-            case 14:
-                return "SHARE";
-
+	@Override
+	public String toString() {
+		switch (action) {
+			case 1:
+				return "LOGIN";
+			case 2:
+				return "LOGOUT";
+			case 3:
+				return "VIEW_PAGE";
+			case 4:
+				return "VIEW";
+			case 5:
+				return "SEARCH";
+			case 6:
+				return "EDIT";
+			case 7:
+				return "UPDATE";
+			case 8:
+				return "ADD";
+			case 9:
+				return "CREATE";
+			case 10:
+				return "DELETE";
+			case 11:
+				return "TOOGLE";
+			case 12:
+				return "CHG_PASS";
+			case 13:
+				return "IMPORT";
+			case 14:
+				return "EXPORT";
 			case 15:
 				return "SHARE";
 			case 16:
@@ -164,6 +167,20 @@ public class UserAction implements IEnum {
 				return "BACKOFFICE_UPDATE_PASS";
 			case 23:
 				return "SEND";
+			case 24: // Samreen Koondhar ke additions
+				return "CREATE_FORM";
+			case 25:
+				return "EDIT_FORM";
+			case 26:
+				return "DELETE_FORM";
+			case 27:
+				return "ENABLE_DISABLE_FORM";
+			case 28:
+				return "ENABLE_DISABLE";
+			case 29:
+				return "PAGE_OPEN";
+			case 30:
+				return "EXPAND_DETAILS";
 			default:
 				return "-";
 		}

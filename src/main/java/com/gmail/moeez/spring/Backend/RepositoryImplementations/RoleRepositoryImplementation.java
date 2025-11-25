@@ -7,12 +7,11 @@ import com.gmail.moeez.spring.ui.util.GridSortFields;
 import com.gmail.moeez.spring.services.BackEndUtility.BackEndUtils;
 import com.gmail.moeez.spring.services.OffsetBasedPageRequest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional; // 👈 Yeh import add kiya gaya hai
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -30,7 +29,7 @@ public class RoleRepositoryImplementation{
 
     public List<Role> findRolesByCreatorUser(User user){
         return this.roleRepository.findRolesByCreatorUser(user);
-    };
+    }
 
     public Integer countDistinctByRoleName(@Param("roleName")String roleName){
         return this.roleRepository.countDistinctByRoleName(roleName);
@@ -54,6 +53,7 @@ public class RoleRepositoryImplementation{
         return this.roleRepository.countFindByFilterCriteria(roleName);
     }
 
+    @Transactional // 👈 Fix: Ab yeh method transaction ke andar chalega
     public Role save(Role role){
         return this.roleRepository.save(role);
     }

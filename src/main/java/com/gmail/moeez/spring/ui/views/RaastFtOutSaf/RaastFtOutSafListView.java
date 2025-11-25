@@ -14,6 +14,7 @@ import com.gmail.moeez.spring.ui.layout.size.Horizontal;
 import com.gmail.moeez.spring.ui.layout.size.Vertical;
 import com.gmail.moeez.spring.ui.util.css.FlexDirection;
 import com.gmail.moeez.spring.ui.views.Home;
+import com.gmail.moeez.spring.ui.views.RaastAccessToken.RaastAccessTokenFilter;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -53,6 +54,24 @@ import java.lang.reflect.Field;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import java.util.List;
+import org.apache.poi.ss.usermodel.Font;
+
+import com.vaadin.flow.data.provider.Query;
+import com.vaadin.flow.server.InputStreamFactory;
+import com.vaadin.flow.server.StreamRegistration;
+import com.vaadin.flow.server.StreamResource;
+import com.vaadin.flow.server.VaadinSession;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.io.*;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.Comparator;
 /**
  * Created by Samreen Koondhar on 30/09/2025.
  */
@@ -134,111 +153,22 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
-
-        String originalFileName = getTranslation("main.RaastFtOutSaf");
-
-        String cleanedFileName = originalFileName.replaceAll("[^a-zA-Z0-9\\.]", "_");
-
-        cleanedFileName = cleanedFileName.replaceAll("_{2,}", "_")
-                .replaceAll("^_|_$", "");
-
-        if (cleanedFileName.isEmpty()) {
-            cleanedFileName = "RaastFtOutSaf";
-        }
-
-        this.mzGrid.setExcelFileName(cleanedFileName);
+        this.mzGrid.setExcelFileName("Raast_Fund_Transfer_Outbound_SAF_Records");
 
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for CURRENT PAGE Download \n");
-            this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
+            this.makeExcelFile();
         });
 
+        // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 04/11/2025----START ---
         Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
         downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         downloadAllButton.addClassName("custom-download-button");
 
         downloadAllButton.addClickListener(event -> {
-
-            Logger.info("Making Excel File for ALL Data Download \n");
-
-            try {
-                Date logDateStart = null;
-                Date logDateEnd = null;
-
-                String isDeleted = null;
-                String respcode = null;
-                String retransmitSignal = null;
-                String isFirstAttempt = null;
-                String txnRefNum = this.raastFtOutSafSearchForm.gettxnRefNumValue();
-                String serviceName = null;
-                String isOnlyReversal = null;
-
-                List<RaastFtOutSaf> allData = this.raastFtOutSafImplementation.findAllRaastRecordsForDownload(
-                        logDateStart,
-                        logDateEnd,
-                        isDeleted,
-                        respcode,
-                        retransmitSignal,
-                        isFirstAttempt,
-                        txnRefNum,
-                        serviceName,
-                        isOnlyReversal
-                );
-
-                if (allData.isEmpty()) {
-                    Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
-                    return;
-                }
-
-                Supplier<InputStream> excelGenerator = () -> {
-                    try {
-                        ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
-                        Workbook workbook = new XSSFWorkbook();
-                        Sheet sheet = workbook.createSheet("RaastFtOutSafLogs");
-
-                        Class<?> clazz = allData.get(0).getClass();
-                        Field[] fields = clazz.getDeclaredFields();
-
-                        Row headerRow = sheet.createRow(0);
-                        for (int i = 0; i < fields.length; i++) {
-                            headerRow.createCell(i).setCellValue(fields[i].getName());
-                        }
-
-                        int rowNum = 1;
-                        for (RaastFtOutSaf item : allData) {
-                            Row row = sheet.createRow(rowNum++);
-                            for (int i = 0; i < fields.length; i++) {
-                                Field field = fields[i];
-                                field.setAccessible(true);
-
-                                Object value = field.get(item);
-
-                                if (value != null) {
-                                    row.createCell(i).setCellValue(value.toString());
-                                } else {
-                                    row.createCell(i).setCellValue("");
-                                }
-                            }
-                        }
-
-                        workbook.write(excelStream);
-                        workbook.close();
-                        return new ByteArrayInputStream(excelStream.toByteArray());
-
-                    } catch (Exception e) {
-                        Logger.error("Error during Dynamic Excel Generation for RaastFtOutSaf: " + e.getLocalizedMessage());
-                        e.printStackTrace();
-                        return new ByteArrayInputStream(new byte[0]);
-                    }
-                };
-
-                this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
-
-            } catch (Exception e) {
-                Logger.error("Download All button click error (RaastFtOutSaf): " + e.getLocalizedMessage());
-                Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
-            }
+            this.handleRaastFtOutSafBulkDownload();
         });
+        // ----END ---
 
         Component header = this.mzGrid.getTableHeader();
 
@@ -427,12 +357,16 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
                 .setTextAlign(ColumnTextAlign.START);
         respCodeColumn.setKey("respcode").setSortProperty("respcode").setSortable(true).setResizable(true);
 
+
+
         // --- Re-Txn Signal Column ---
+
+
         Header reTxnSignalHeader = new Header();
         reTxnSignalHeader.addClassName("form-header");
         reTxnSignalHeader.setText(getTranslation("RaastFtOutSaf.RetransmitSignal"));
 
-        Grid.Column reTxnSignalColumn = this.grid.addColumn(new TextRenderer<>(
+        Grid.Column<RaastFtOutSaf> reTxnSignalColumn = this.grid.addColumn(new TextRenderer<>(
                         raastRecord -> {
                             String signal = raastRecord.getRetransmitSignal();
 
@@ -451,9 +385,16 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
                 .setHeader(reTxnSignalHeader)
                 .setTextAlign(ColumnTextAlign.START);
 
-        reTxnSignalColumn.setKey("retransmitSignal").setSortProperty("retransmitSignal").setSortable(true).setResizable(true);
+        reTxnSignalColumn
+                .setKey("retransmitSignal")
+                .setSortable(true)
+                .setResizable(true)
+                .setComparator(Comparator.comparing(
+                        RaastFtOutSaf::getRetransmitSignal,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                ));
 
-
+////////////////
 
         Header isFirstAttemptHeader = new Header();
         isFirstAttemptHeader.addClassName("form-header");
@@ -675,6 +616,280 @@ public class RaastFtOutSafListView extends SplitViewFrame implements BeforeEnter
         }
     }
 
+    private void makeExcelFile() {
+        try {
+            Logger.info("Making Excel File For Download Grid (RaastFtOutSaf - Current Page) \n");
+
+            List<RaastFtOutSaf> list = this.grid.getDataProvider()
+                    .fetch(new Query<>())
+                    .collect(Collectors.toList());
+
+            if (list.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            XSSFWorkbook workbook = new XSSFWorkbook();
+            XSSFSheet sheet = workbook.createSheet("grid");
+
+            // --- Styles Setup ---
+            Font headerFont = workbook.createFont();
+            headerFont.setBold(true);
+            CellStyle headerCellStyle = workbook.createCellStyle();
+            headerCellStyle.setFont(headerFont);
+
+            CellStyle dateCellStyle = workbook.createCellStyle();
+            dateCellStyle.setDataFormat(workbook.createDataFormat().getFormat("yyyy-MM-dd HH:mm:ss"));
+            dateCellStyle.setFont(headerFont);
+
+            String[] columns = {
+                    getTranslation("RaastFtOutSaf.TxnRefNum"),
+                    getTranslation("RaastFtOutSaf.ServiceName"),
+                    getTranslation("RaastFtOutSaf.Counter"),
+                    getTranslation("RaastFtOutSaf.LogDate"),
+                    // ✅ Naye Columns ADDED
+                    getTranslation("RaastFtOutSaf.Document"),
+                    getTranslation("RaastFtOutSaf.InquiryDocument"),
+                    getTranslation("RaastFtOutSaf.IsDeleted"),
+                    getTranslation("RaastFtOutSaf.RespCode"),
+                    getTranslation("RaastFtOutSaf.RetransmitSignal"),
+                    getTranslation("RaastFtOutSaf.IsFirstAttempt"),
+                    getTranslation("RaastFtOutSaf.IsOnlyReversal"),
+
+            };
+
+            int rowNum = 0;
+            Row headerRow = sheet.createRow(0);
+
+            for (int initializer = 0; initializer < columns.length; initializer++) {
+                sheet.autoSizeColumn(initializer);
+                Cell cell = headerRow.createCell(initializer);
+                cell.setCellValue(columns[initializer]);
+                cell.setCellStyle(headerCellStyle);
+            }
+
+            // 3. Data Rows
+            for (RaastFtOutSaf raastRecord : list) {
+                int index = 0;
+                Row row = sheet.createRow(++rowNum);
+
+                // 1. TxnRefNum
+                row.createCell(index++).setCellValue(raastRecord.getTxnRefNum() != null ? raastRecord.getTxnRefNum() : "NA");
+
+                // 2. ServiceName
+                row.createCell(index++).setCellValue(raastRecord.getServiceName() != null ? raastRecord.getServiceName() : "NA");
+
+                // 3. Counter
+                row.createCell(index++).setCellValue(raastRecord.getCounter() != null ? raastRecord.getCounter().toString() : "NA");
+
+                // 4. LogDate (Applying Date Fix)
+                Cell dateCell = row.createCell(index++);
+                if (raastRecord.getLogDate() != null) {
+                    dateCell.setCellValue(raastRecord.getLogDate());
+                    dateCell.setCellStyle(dateCellStyle);
+                } else {
+                    dateCell.setCellValue("NA");
+                }
+
+                // ✅ 10. Document (Naya Column Data)
+                row.createCell(index++).setCellValue(raastRecord.getDocument() != null ? raastRecord.getDocument() : "NA");
+
+                // ✅ 11. InquiryDocument (Naya Column Data)
+                row.createCell(index++).setCellValue(raastRecord.getInquiryDocument() != null ? raastRecord.getInquiryDocument() : "NA");
+
+                // 5. IsDeleted (Logic applied)
+                String deleted = raastRecord.getIsDeleted();
+                String isDeletedValue = ("1".equals(deleted) || "Y".equalsIgnoreCase(deleted)) ? getTranslation("main.Yes") :
+                        (("0".equals(deleted) || "N".equalsIgnoreCase(deleted)) ? getTranslation("main.No") : (deleted != null ? deleted : "NA"));
+                row.createCell(index++).setCellValue(isDeletedValue);
+
+                // 6. RespCode
+                row.createCell(index++).setCellValue(raastRecord.getRespcode() != null ? raastRecord.getRespcode() : "NA");
+
+                // 7. RetransmitSignal (Logic applied)
+                String signal = raastRecord.getRetransmitSignal();
+                String signalValue = (signal != null && signal.equals("1")) ? "Yes" :
+                        ((signal != null && signal.equals("0")) ? "No" : (signal != null ? signal : "NA"));
+                row.createCell(index++).setCellValue(signalValue);
+
+                // 8. IsFirstAttempt (Logic applied)
+                String firstAttempt = raastRecord.getIsFirstAttempt();
+                String firstAttemptValue = ("1".equals(firstAttempt) || "Y".equalsIgnoreCase(firstAttempt)) ? getTranslation("main.Yes") :
+                        (("0".equals(firstAttempt) || "N".equalsIgnoreCase(firstAttempt)) ? getTranslation("main.No") : (firstAttempt != null ? firstAttempt : "NA"));
+                row.createCell(index++).setCellValue(firstAttemptValue);
+
+                // 9. IsOnlyReversal (Logic applied)
+                String reversal = raastRecord.getIsOnlyReversal();
+                String reversalValue = ("1".equals(reversal)) ? getTranslation("main.Yes") :
+                        (("0".equals(reversal)) ? getTranslation("main.No") : (reversal != null ? reversal : "NA"));
+                row.createCell(index++).setCellValue(reversalValue);
+
+
+            }
+
+            for (int initializer = 0; initializer < columns.length; initializer++) {
+                sheet.autoSizeColumn(initializer);
+            }
+
+            // 4. Download Trigger
+            byte[] bytes = convertToByteArray(workbook);
+            StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
+                    new StreamResource("Raast_Fund_Transfer_Outbound_SAF.xlsx",  new InputStreamFactory() {
+                        @Override
+                        public InputStream createInputStream() {
+                            return new ByteArrayInputStream(bytes);
+                        }
+                    })
+            );
+            UI.getCurrent().getPage().setLocation(registration.getResourceUri());
+
+        }
+        catch (Exception e) {
+            Logger.error("Error in Downloading File(RaastFtOutSaf - makeExcelFile): \n" + ExceptionUtils.getStackTrace(e));
+        }
+    }
+    private byte[] convertToByteArray(XSSFWorkbook workbook) throws Exception{
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        try {
+            workbook.write(bos);
+        }
+        finally {
+            bos.close();
+        }
+        return bos.toByteArray();
+    }
+
+    // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 04/11/2025----START ---
+    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = java.util.Collections.unmodifiableMap(
+            new java.util.LinkedHashMap<String, String>() {{
+                put("txnRefNum", "Transaction Reference Number");
+                put("serviceName", "Service Name");
+                put("counter", "Counter");
+                put("logDate", "Log Date");
+                put("document", "Document");
+                put("inquiryDocument", "Inquiry Document");
+                put("retransmitSignal", "Retransmit Signal");
+                put("isDeleted", "Is Deleted");
+                put("respcode", "Response Code");
+                put("isFirstAttempt", "Is First Attempt");
+                put("isOnlyReversal", "Is Only Reversal");
+            }}
+    );
+
+    private static final List<String> EXCEL_COLUMNS_ORDER = java.util.Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
+    );
+
+    private void handleRaastFtOutSafBulkDownload() {
+        Logger.info("Making Excel File for ALL Data Download (RaastFtOutSaf) \n");
+
+        try {
+            RaastFtOutSafFilter filter = this.raastFtOutSafSearchForm.getCurrentFilter();
+
+            List<RaastFtOutSaf> allData = this.raastFtOutSafImplementation.findAllRaastRecordsForDownload(
+                    filter.getLogDateStart(),
+                    filter.getLogDateEnd(),
+                    filter.getIsDeleted(),
+                    filter.getRespcode(),
+                    filter.getRetransmitSignal(),
+                    filter.getIsFirstAttempt(),
+                    filter.getTxnRefNum(),
+                    filter.getServiceName(),
+                    filter.getIsOnlyReversal()
+            );
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    Workbook workbook = new XSSFWorkbook();
+                    Sheet sheet = workbook.createSheet("Raast_Fund_Transfer_Outbound_SAF_Records");
+
+                    // --- BOLD STYLE CREATION ---
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+
+                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+                    // ---------------------------
+
+                    Class<?> clazz = allData.get(0).getClass();
+
+                    List<String> orderedFields = EXCEL_COLUMNS_ORDER;
+
+                    Row headerRow = sheet.createRow(0);
+                    int headerColIndex = 0;
+                    for (String fieldName : orderedFields) {
+                        if (fieldName.equals("retransmitAction") || fieldName.equalsIgnoreCase("id")) {
+                            continue;
+                        }
+
+                        String userFriendlyName = EXCEL_COLUMNS_MAP.getOrDefault(fieldName, fieldName);
+
+                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(headerColIndex++);
+                        cell.setCellValue(userFriendlyName);
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+                    int rowNum = 1;
+                    for (RaastFtOutSaf item : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        int dataColIndex = 0;
+
+                        for (String fieldName : orderedFields) {
+                            if (fieldName.equals("retransmitAction") || fieldName.equalsIgnoreCase("id")) {
+                                continue;
+                            }
+
+                            Field field = findField(clazz, fieldName);
+                            field.setAccessible(true);
+                            Object value = field.get(item);
+
+                            if (value != null) {
+                                row.createCell(dataColIndex++).setCellValue(value.toString());
+                            } else {
+                                row.createCell(dataColIndex++).setCellValue("");
+                            }
+                        }
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Dynamic Excel Generation for RaastFtOutSaf: " + e.getLocalizedMessage());
+                    e.printStackTrace();
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
+
+        } catch (Exception e) {
+            Logger.error("Download All button click error (RaastFtOutSaf): " + e.getLocalizedMessage());
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+
+
+    private Field findField(Class<?> clazz, String fieldName) throws NoSuchFieldException {
+        Class<?> currentClass = clazz;
+        while (currentClass != null) {
+            try {
+                return currentClass.getDeclaredField(fieldName);
+            } catch (NoSuchFieldException e) {
+                currentClass = currentClass.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException("Field " + fieldName + " not found in class " + clazz.getName() + " or its superclasses");
+    }
+// end ------------------------------------------------------------------
+    /// /////end///////
 
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());

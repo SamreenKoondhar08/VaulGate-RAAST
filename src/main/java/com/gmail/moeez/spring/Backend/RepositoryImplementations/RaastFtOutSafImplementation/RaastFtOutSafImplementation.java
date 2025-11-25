@@ -27,12 +27,15 @@ public class RaastFtOutSafImplementation {
     public Specification<RaastFtOutSaf> getRetransmitCriteriaSpecification() {
         return (root, query, builder) -> {
 
+            // is_only_reversal is null OR is_only_reversal= '0'
             Predicate reversal = builder.or(
                     builder.isNull(root.get("isOnlyReversal")),
                     builder.equal(root.get("isOnlyReversal"), "0")
             );
+            // counter <= 0
             Predicate counter = builder.lessThanOrEqualTo(root.get("counter"), 0);
 
+            // respcode is null OR respcode != '200' (Failed Inquiry condition)
             Predicate respcode = builder.or(
                     builder.isNull(root.get("respcode")),
                     builder.notEqual(root.get("respcode"), "200")
@@ -42,12 +45,26 @@ public class RaastFtOutSafImplementation {
         };
     }
 
+    // 💡 NEW: Log Date Range Specification
+    public Specification<RaastFtOutSaf> logDateRangeSpecification(Date logDateStart, Date logDateEnd) {
+        return (root, query, builder) -> {
+            if (logDateStart != null && logDateEnd != null) {
+                return builder.between(root.get("logDate"), logDateStart, logDateEnd);
+            } else if (logDateStart != null) {
+                return builder.greaterThanOrEqualTo(root.get("logDate"), logDateStart);
+            } else if (logDateEnd != null) {
+                return builder.lessThanOrEqualTo(root.get("logDate"), logDateEnd);
+            }
+            return builder.conjunction(); // No date filter applied if both are null
+        };
+    }
+
     public List<RaastFtOutSaf> findRaastRecordsForSearch(
             @Param("offset") Integer offset,
             @Param("limit") Integer limit,
             @Param("sortOrders") List<GridSortFields> sortFields,
             @Param("logDateStart") Date logDateStart,
-            @Param("logDateEnd") Date logDateEnd, // 💡 Naya Parameter Add Kiya
+            @Param("logDateEnd") Date logDateEnd,
             @Param("isDeleted") String isDeleted,
             @Param("respcode") String respcode,
             @Param("retransmitSignal") String retransmitSignal,
@@ -57,26 +74,32 @@ public class RaastFtOutSafImplementation {
             @Param("isOnlyReversal") String isOnlyReversal,
             @Param("isRetransmitCandidate") Boolean isRetransmitCandidate
     ) {
-
+        // Fix: Ab isRetransmitCandidate true hone par sirf retransmit criteria use nahi hoga,
+        // balkay date range ko bhi combine kiya jayega.
 
         if (isRetransmitCandidate != null && isRetransmitCandidate) {
             int pageNumber = offset / limit;
-
             PageRequest pageRequest = PageRequest.of(
                     pageNumber,
                     limit,
                     Sort.by(BackEndUtils.makeOrderListFromGridSortOrder(sortFields))
             );
+
+            // ✅ FIX: Failed Inquiry Criteria aur Log Date Range ko AND se combine karna
+            Specification<RaastFtOutSaf> combinedSpec = Specification.where(logDateRangeSpecification(logDateStart, logDateEnd))
+                    .and(getRetransmitCriteriaSpecification());
+
             Page<RaastFtOutSaf> page = this.raastFtOutSafRepository.findAll(
-                    getRetransmitCriteriaSpecification(),
+                    combinedSpec, // Combined Specification use hogi
                     pageRequest
             );
             return page.getContent();
         }
 
+        // Agar isRetransmitCandidate FALSE hai, toh purana logic chalta rahega:
         return this.raastFtOutSafRepository.findRaastOutboundRecordsByFilters(
                 logDateStart,
-                logDateEnd, // 💡 Parameter Pass Kiya
+                logDateEnd,
                 isDeleted,
                 respcode,
                 retransmitSignal,
@@ -95,7 +118,7 @@ public class RaastFtOutSafImplementation {
 
     public Integer countRaastRecordsForSearch(
             @Param("logDateStart") Date logDateStart,
-            @Param("logDateEnd") Date logDateEnd, // 💡 Naya Parameter Add Kiya
+            @Param("logDateEnd") Date logDateEnd,
             @Param("isDeleted") String isDeleted,
             @Param("respcode") String respcode,
             @Param("retransmitSignal") String retransmitSignal,
@@ -107,13 +130,16 @@ public class RaastFtOutSafImplementation {
     ) {
 
         if (isRetransmitCandidate != null && isRetransmitCandidate) {
+            // ✅ FIX: Failed Inquiry Criteria aur Log Date Range ko AND se combine karna count ke liye
+            Specification<RaastFtOutSaf> combinedSpec = Specification.where(logDateRangeSpecification(logDateStart, logDateEnd))
+                    .and(getRetransmitCriteriaSpecification());
 
-            return (int) this.raastFtOutSafRepository.count(getRetransmitCriteriaSpecification());
+            return (int) this.raastFtOutSafRepository.count(combinedSpec);
         }
 
         return this.raastFtOutSafRepository.countRaastOutboundRecordsByFilters(
                 logDateStart,
-                logDateEnd, // 💡 Parameter Pass Kiya
+                logDateEnd,
                 isDeleted,
                 respcode,
                 retransmitSignal,

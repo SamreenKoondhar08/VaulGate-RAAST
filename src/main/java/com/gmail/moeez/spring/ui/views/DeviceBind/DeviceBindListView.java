@@ -182,7 +182,7 @@
 
         @Override
         public void beforeEnter(BeforeEnterEvent beforeEnterEvent) {
-            if (!UserSessionUtility.checkUserHasPermission(Access.VDN_DEVICE_BIND_LIST_VIEW)) {
+            if (!UserSessionUtility.checkUserHasPermission(Access.VDN_RAAST_ACCESS_TOKEN_SESSION)) {
                 beforeEnterEvent.forwardTo(Home.class);
                 Notification.show(getTranslation("main.Permissiondenied"), 30000, Notification.Position.BOTTOM_END);
             }
@@ -618,7 +618,7 @@
                 this.selectedCmsCustomer = e.getItem();
 
 
-                if (UserSessionUtility.checkUserHasPermission(Access.VDN_MW_CUSTOMER_VIEW)) {
+                if (UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW)) {
                     showDetails(e.getItem());
                 }
             });

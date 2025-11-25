@@ -44,9 +44,9 @@ public class SwitchResponseCodesAddEditForm extends FormLayout {
 
     TextField displayName = new TextField();
     TextField title = new TextField();
-    TextField frenchTitle = new TextField();
+    // TextField frenchTitle = new TextField();
     TextArea description = new TextArea();
-    TextArea FrenchDescription = new TextArea();
+    // TextArea FrenchDescription = new TextArea();
 
 
     public SwitchResponseCodesAddEditForm(SwitchRespCodes switchRespCodes, SwitchRespCodesImplementation switchRespCodesImplementation) {
@@ -69,18 +69,24 @@ public class SwitchResponseCodesAddEditForm extends FormLayout {
         title.setRequiredIndicatorVisible(true);
         title.setRequired(true);
 
+        // frenchTitle related code removed
+        /*
         frenchTitle.setPlaceholder(getTranslation("SwitchResponseCodes.FrenchTitle"));
         frenchTitle.setClearButtonVisible(true);
         title.setRequiredIndicatorVisible(true);
         frenchTitle.setRequired(true);
+        */
 
         description.getStyle().set("minHeight", "120px");
         description.setRequired(true);
         description.setWidthFull();
 
+        // FrenchDescription related code removed
+        /*
         FrenchDescription.getStyle().set("minHeight", "120px");
         FrenchDescription.setRequired(true);
         FrenchDescription.setWidthFull();
+        */
     }
 
     private void initiateBinder(){
@@ -92,17 +98,23 @@ public class SwitchResponseCodesAddEditForm extends FormLayout {
                 .withValidator(title -> title != null && !title.isEmpty(),"Kindly provide title ")
                 .bind(SwitchRespCodes::getTitle, SwitchRespCodes::setTitle);
 
+        // frenchTitle binder removed
+        /*
         this.binder.forField(frenchTitle)
                 .withValidator(field -> field != null && !field.isEmpty(),"Kindly provide french title ")
                 .bind(SwitchRespCodes::getFraTitle, SwitchRespCodes::setFraTitle);
+        */
 
         this.binder.forField(description)
                 .withValidator(description -> description != null && !description.equals("") ,"Kindly provide description ")
                 .bind(SwitchRespCodes::getDescription, SwitchRespCodes::setDescription);
 
+        // FrenchDescription binder removed
+        /*
         this.binder.forField(FrenchDescription)
                 .withValidator(field -> field != null && !field.equals("") ,"Kindly provide french description ")
                 .bind(SwitchRespCodes::getFraDescription, SwitchRespCodes::setFraDescription);
+        */
 
         this.binder.readBean(this.switchRespCodes);
     }
@@ -120,9 +132,11 @@ public class SwitchResponseCodesAddEditForm extends FormLayout {
 
         this.addFormItem(displayName, getTranslation("SwitchResponseCodes.DisplayName"));
         this.addFormItem(title, getTranslation("SwitchResponseCodes.Title"));
-        this.addFormItem(frenchTitle, getTranslation("SwitchResponseCodes.FrenchTitle"));
+        // frenchTitle addFormItem removed
+        // this.addFormItem(frenchTitle, getTranslation("SwitchResponseCodes.FrenchTitle"));
         this.addFormItem(description, getTranslation("SwitchResponseCodes.Description"));
-        this.addFormItem(FrenchDescription, getTranslation("SwitchResponseCodes.FrenchDescription"));
+        // FrenchDescription addFormItem removed
+        // this.addFormItem(FrenchDescription, getTranslation("SwitchResponseCodes.FrenchDescription"));
 
         save = UIUtils.createPrimaryButton(getTranslation("main.Save"));
         save.addClassName("custom-primary-button");
@@ -139,7 +153,7 @@ public class SwitchResponseCodesAddEditForm extends FormLayout {
                     if(hasId) {
                         updateObject(this.switchRespCodes);
                     }
-                 //   Logger.info("Save/Update Successful with id: " + this.switchRespCodes.getId() + "\n");
+                    //   Logger.info("Save/Update Successful with id: " + this.switchRespCodes.getId() + "\n");
                     Logger.info("The Record has been saved successfully \n");
                     presentSuccessfulNotification("The Record has been saved successfully");
                     detailsDrawer.hide();

@@ -7,7 +7,7 @@ public class SwitchResponseCodesFilters {
     private String displayNameFilter  = null;
     private SwitchRespCodes switchRespCodesFilter  = null;
     private String englishDescriptionFilter = null;
-    private String frenchDescriptionFilter = null;
+   // private String frenchDescriptionFilter = null;
 
     public Binder<SwitchResponseCodesFilters> binder = null;
 
@@ -39,13 +39,13 @@ public class SwitchResponseCodesFilters {
         this.englishDescriptionFilter = englishDescriptionFilter;
     }
 
-    public String getFrenchDescriptionFilter() {
-        return frenchDescriptionFilter;
-    }
-
-    public void setFrenchDescriptionFilter(String frenchDescriptionFilter) {
-        this.frenchDescriptionFilter = frenchDescriptionFilter;
-    }
+//    public String getFrenchDescriptionFilter() {
+//        return frenchDescriptionFilter;
+//    }
+//
+//    public void setFrenchDescriptionFilter(String frenchDescriptionFilter) {
+//        this.frenchDescriptionFilter = frenchDescriptionFilter;
+//    }
 
     public Binder<SwitchResponseCodesFilters> getBinder() {
         return binder;
@@ -61,7 +61,7 @@ public class SwitchResponseCodesFilters {
                 "displayName=" + getDisplayNameFilter() +
                 "switchRespCodesFilter=" + switchRespCodesFilter +
                 "englishDescription=" + getEnglishDescriptionFilter() +
-                "frenchDescription=" + getFrenchDescriptionFilter() +
+//                "frenchDescription=" + getFrenchDescriptionFilter() +
                 '}';
     }
 

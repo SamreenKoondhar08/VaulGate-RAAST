@@ -12,11 +12,14 @@ import com.gmail.moeez.spring.ui.components.MZGrid.MZGrid;
 import com.gmail.moeez.spring.ui.components.MZGrid.PaginatedGrid;
 import com.gmail.moeez.spring.ui.layout.size.Horizontal;
 import com.gmail.moeez.spring.ui.layout.size.Vertical;
+import com.gmail.moeez.spring.ui.util.UIUtils; // Import missing UIUtils
 import com.gmail.moeez.spring.ui.util.css.FlexDirection;
 import com.gmail.moeez.spring.ui.views.Home;
 import com.gmail.moeez.spring.ui.views.MainLayout;
 import com.gmail.moeez.spring.ui.views.SplitViewFrame;
 import com.vaadin.flow.component.*;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Header;
@@ -42,6 +45,8 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet; // Import missing Sheet
+import org.apache.poi.ss.usermodel.Workbook; // Import missing Workbook
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import java.io.*;
@@ -51,12 +56,14 @@ import com.vaadin.flow.function.ValueProvider;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.textfield.TextArea;
-import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
-
+import java.lang.reflect.Field; // Required for bulk export
+import java.util.Collections; // Required for bulk export
+import java.util.LinkedHashMap; // Required for bulk export
+import java.util.function.Supplier; // Required for bulk export
 
 /**
  * Created by Samreen Koondhar on 2025/10/28.
@@ -79,6 +86,7 @@ public class RaastMessageLogListView extends SplitViewFrame implements BeforeEnt
     private FlexBoxLayout flexBoxLayout;
     private final Integer PageSize = 10;
     private final DateTimeFormatter localDateFormatter = DateTimeFormatter.ofPattern("M/d/yyyy");
+
 
     public RaastMessageLogListView(RaastMessageLogImplementation raastMessageLogImplementation){
         this.raastMessageLogImplementation = raastMessageLogImplementation;
@@ -145,11 +153,29 @@ public class RaastMessageLogListView extends SplitViewFrame implements BeforeEnt
         this.mzGrid.getGrid().setRowsDraggable(false);
         this.mzGrid.setExcelFileName(getTranslation("RaastMessageLog"));
 
+        // --- GRID EXPORT (Current Page) ---
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             Logger.info("Making Excel File for Download \n");
             makeExcelFile();
             this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
+
+        // --- BULK EXPORT (Download All) ---
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+            this.handleRaastMessageLogBulkDownload(); // Naya method call
+        });
+
+        Component header = this.mzGrid.getTableHeader();
+
+        if (header instanceof FlexBoxLayout) {
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
+        // ----------------------------------
+
         return this.mzGrid;
     }
 
@@ -208,7 +234,7 @@ public class RaastMessageLogListView extends SplitViewFrame implements BeforeEnt
     }
 
     /**
-     * Data ko Excel file mein generate karna.
+     * Data ko Excel file mein generate karna. (GRID EXPORT)
      */
     private void makeExcelFile() {
         try {
@@ -256,7 +282,7 @@ public class RaastMessageLogListView extends SplitViewFrame implements BeforeEnt
                 row.createCell(index++).setCellValue(log.getMsgType() != null ? log.getMsgType() : "NA");
 
                 // 3. MESSAGE_CONTENT
-
+                // NOTE: Message content ko Grid export mein add karna theek hai.
                 row.createCell(index++).setCellValue(log.getMessageContent() != null ? log.getMessageContent() : "NA");
 
                 // 4. DIRECTION
@@ -273,7 +299,7 @@ public class RaastMessageLogListView extends SplitViewFrame implements BeforeEnt
 
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
-                    new StreamResource("RaastMessageLog.xlsx",  new InputStreamFactory() {
+                    new StreamResource(this.mzGrid.getExcelFileName() + "_grid.xlsx",  new InputStreamFactory() { // FIX: File name updated
                         @Override
                         public InputStream createInputStream() {
                             return new ByteArrayInputStream(bytes);
@@ -292,6 +318,7 @@ public class RaastMessageLogListView extends SplitViewFrame implements BeforeEnt
             Logger.error("Error in Downloading File(RaastMessageLogListView): \n" + ExceptionUtils.getStackTrace(e));
         }
     }
+
     private byte[] convertToByteArray(XSSFWorkbook workbook) throws Exception{
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         try {
@@ -394,4 +421,137 @@ public class RaastMessageLogListView extends SplitViewFrame implements BeforeEnt
         dialog.add(mainLayout);
         return dialog;
     }
+
+    // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 06/11/2025----START ---
+    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
+            new LinkedHashMap<String, String>() {{
+                put("traceRefNum", "Trace Reference Number");
+                put("msgType", "Message Type");
+                put("messageContent", "Message Content");
+                put("direction", "Direction");
+                put("logDate", "Log Date");
+
+            }}
+    );
+
+    private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
+    );
+
+
+
+
+    private void handleRaastMessageLogBulkDownload() {
+        Logger.info("Making Excel File for ALL Data Download (RaastMessageLog) \n");
+
+        try {
+
+            RaastMessageLogFilter filter = this.raastMessageLogSearchForm.getCurrentFilter();
+
+            List<RaastMessageLog> allData = this.raastMessageLogImplementation.findAllRaastMessageLogsForDownload(
+                    filter.getTraceRefNum(),
+                    filter.getMsgType(),
+                    filter.getLogDateStart(),
+                    filter.getLogDateEnd()
+            );
+
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    Workbook workbook = new XSSFWorkbook();
+                    Sheet sheet = workbook.createSheet("Raast_Message_Logs");
+
+                    // --- BOLD STYLE CREATION ---
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+
+                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+                    // ---------------------------
+
+                    Class<?> clazz = allData.get(0).getClass();
+
+                    List<String> orderedFields = EXCEL_COLUMNS_ORDER;
+
+                    Row headerRow = sheet.createRow(0);
+                    int headerColIndex = 0;
+                    for (String fieldName : orderedFields) {
+                        String userFriendlyName = EXCEL_COLUMNS_MAP.getOrDefault(fieldName, fieldName);
+
+                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(headerColIndex++);
+                        cell.setCellValue(userFriendlyName);
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+                    int rowNum = 1;
+                    for (RaastMessageLog item : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        int dataColIndex = 0;
+
+                        for (String fieldName : orderedFields) {
+                            String cellValue = "NA";
+
+                            if (fieldName.equals("logDate")) {
+                                if (item.getLogDate() != null) {
+                                    cellValue = item.getLogDate().format(localDateFormatter);
+                                }
+                            } else {
+                                Field field = findField(clazz, fieldName);
+                                field.setAccessible(true);
+                                Object value = field.get(item);
+
+                                if (value != null) {
+                                    cellValue = value.toString();
+                                }
+                            }
+                            row.createCell(dataColIndex++).setCellValue(cellValue);
+                        }
+                    }
+
+                    // Auto size columns
+                    for (int i = 0; i < orderedFields.size(); i++) {
+                        sheet.autoSizeColumn(i);
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Dynamic Excel Generation for RaastMessageLog: " + ExceptionUtils.getStackTrace(e));
+                    e.printStackTrace();
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName() , excelGenerator::get);
+
+            Logger.info("Bulk Download completed successfully (RaastMessageLog) \n");
+
+
+        } catch (Exception e) {
+            Logger.error("Download All button click error (RaastMessageLog): " + ExceptionUtils.getStackTrace(e));
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+
+    private Field findField(Class<?> clazz, String fieldName) throws NoSuchFieldException {
+        Class<?> currentClass = clazz;
+        while (currentClass != null) {
+            try {
+                return currentClass.getDeclaredField(fieldName);
+            } catch (NoSuchFieldException e) {
+                currentClass = currentClass.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException("Field " + fieldName + " not found in class " + clazz.getName() + " or its superclasses");
+    }
+
+     // --- BULK EXPORT/DOWNLOAD Added by Samreen Koondhar on 06/11/2025----END ---
 }

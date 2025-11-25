@@ -1400,8 +1400,9 @@ public class MainLayout extends FlexBoxLayout
         makeFraudMenu(menu);
         makeRaastRejectCodeMenuThroughEnum(menu);
         makeRaastMessageLogMenuThroughEnum(menu);
+// Removed Customer from UI - Samreen Koondhar, 26-09-2025
+//        makeCustomerThroughEnum(menu);
 
-        makeCustomerThroughEnum(menu);
         // Removed Device Bind from UI - Samreen Koondhar, 26-09-2025
 //        makeDeviceBindMenu(menu);
 
@@ -1428,9 +1429,10 @@ public class MainLayout extends FlexBoxLayout
         NaviItem NotificationsConfigListViewNaviItem = new NaviItem(NotificationsConfigListViewNaviItemEnum.getIcon(), getTranslation(NotificationsConfigListViewNaviItemEnum.getTitle()), NotificationsConfigListViewNaviItemEnum.getKey());
         addNaviItemInMenuIfUserHavePrivilege(menu, NotificationsConfigListViewNaviItem, UserSessionUtility.checkUserHasPermission(NotificationsConfigListViewNaviItemEnum.getAccess()));
 
-        EnumCaptions.ViewsEnum CustomerNotificationsConfigListViewNaviItemEnum = EnumCaptions.ViewsEnum.CustomerNoficationsConfigListView;
-        NaviItem CustomerNotificationsConfigListViewNaviItem = new NaviItem(CustomerNotificationsConfigListViewNaviItemEnum.getIcon(), getTranslation(CustomerNotificationsConfigListViewNaviItemEnum.getTitle()), CustomerNotificationsConfigListViewNaviItemEnum.getKey());
-        addNaviItemInMenuIfUserHavePrivilege(menu, CustomerNotificationsConfigListViewNaviItem, UserSessionUtility.checkUserHasPermission(CustomerNotificationsConfigListViewNaviItemEnum.getAccess()));
+        //////////////////// Removed Customer from UI - Samreen Koondhar, 11-11-2025
+//        EnumCaptions.ViewsEnum CustomerNotificationsConfigListViewNaviItemEnum = EnumCaptions.ViewsEnum.CustomerNoficationsConfigListView;
+//        NaviItem CustomerNotificationsConfigListViewNaviItem = new NaviItem(CustomerNotificationsConfigListViewNaviItemEnum.getIcon(), getTranslation(CustomerNotificationsConfigListViewNaviItemEnum.getTitle()), CustomerNotificationsConfigListViewNaviItemEnum.getKey());
+//        addNaviItemInMenuIfUserHavePrivilege(menu, CustomerNotificationsConfigListViewNaviItem, UserSessionUtility.checkUserHasPermission(CustomerNotificationsConfigListViewNaviItemEnum.getAccess()));
 
         EnumCaptions.ViewsEnum AdvertisementConfigListViewNaviItemEnum = EnumCaptions.ViewsEnum.AdvertismentConfigListView;
         NaviItem AdvertisementConfigListViewNaviItem = new NaviItem(AdvertisementConfigListViewNaviItemEnum.getIcon(), getTranslation(AdvertisementConfigListViewNaviItemEnum.getTitle()), AdvertisementConfigListViewNaviItemEnum.getKey());
@@ -1440,9 +1442,10 @@ public class MainLayout extends FlexBoxLayout
         NaviItem SwitchResponseCodesListViewNaviItem = new NaviItem(SwitchResponseCodesListViewNaviItemEnum.getIcon(), getTranslation(SwitchResponseCodesListViewNaviItemEnum.getTitle()), SwitchResponseCodesListViewNaviItemEnum.getKey());
         addNaviItemInMenuIfUserHavePrivilege(menu, SwitchResponseCodesListViewNaviItem, UserSessionUtility.checkUserHasPermission(SwitchResponseCodesListViewNaviItemEnum.getAccess()));
 
-        EnumCaptions.ViewsEnum GoogleMapsCustomersViewItemEnum = EnumCaptions.ViewsEnum.GoogleMapsCustomersView;
-        NaviItem GoogleMapsCustomersViewNaviItem = new NaviItem(GoogleMapsCustomersViewItemEnum.getIcon(), getTranslation(GoogleMapsCustomersViewItemEnum.getTitle()), GoogleMapsCustomersViewItemEnum.getKey());
-        addNaviItemInMenuIfUserHavePrivilege(menu, GoogleMapsCustomersViewNaviItem, UserSessionUtility.checkUserHasPermission(GoogleMapsCustomersViewItemEnum.getAccess()));
+        //////////////////// Removed GoogleMapsCustomers from UI - Samreen Koondhar, 11-11-2025
+//        EnumCaptions.ViewsEnum GoogleMapsCustomersViewItemEnum = EnumCaptions.ViewsEnum.GoogleMapsCustomersView;
+//        NaviItem GoogleMapsCustomersViewNaviItem = new NaviItem(GoogleMapsCustomersViewItemEnum.getIcon(), getTranslation(GoogleMapsCustomersViewItemEnum.getTitle()), GoogleMapsCustomersViewItemEnum.getKey());
+//        addNaviItemInMenuIfUserHavePrivilege(menu, GoogleMapsCustomersViewNaviItem, UserSessionUtility.checkUserHasPermission(GoogleMapsCustomersViewItemEnum.getAccess()));
 
         ///////////////////////// Hritik Added on 14/6/2023 - Start ////////////////////////
         EnumCaptions.ViewsEnum EmailsConfigListViewNaviItemEnum = EnumCaptions.ViewsEnum.EmailsConfigListView;
@@ -2125,58 +2128,60 @@ private void makeRaastAccessTokenMenuThroughEnum(NaviMenu menu){
         RaastMessageLogNaviItem.setVisible(setParentNaviItemVisibility(menu, RaastMessageLogNaviItem));
     }
 
-    private void makeCustomerThroughEnum(NaviMenu menu){
 
-
-        ////////////////////// Babar Added on 15/9/2022 ///////////////////////////
-
-        EnumCaptions.ViewsEnum MWCustomerListViewNaviItemEnum = EnumCaptions.ViewsEnum.Customers;
-        NaviItem MWCustomerListViewNaviItem = new NaviItem(MWCustomerListViewNaviItemEnum.getIcon(), getTranslation(MWCustomerListViewNaviItemEnum.getTitle()), MWCustomerListViewNaviItemEnum.getKey());
-        MWCustomerListViewNaviItem.setVisible(false);
-
-        EnumCaptions.ViewsEnum MWCustomerSessionListViewNaviItemEnum = EnumCaptions.ViewsEnum.CustomersSession;
-        NaviItem MWCustomerSessionListViewNaviItem = new NaviItem(MWCustomerSessionListViewNaviItemEnum.getIcon(), getTranslation(MWCustomerSessionListViewNaviItemEnum.getTitle()), MWCustomerSessionListViewNaviItemEnum.getKey());
-        MWCustomerSessionListViewNaviItem.setVisible(false);
-        //      Huzaifa Elahi Customer Device Session History 20/06/25
-
-        // Session with device bind
-        EnumCaptions.ViewsEnum MWCustomerDeviceHistoryListViewNaviItemEnum = EnumCaptions.ViewsEnum.CustomersDeviceHistory;
-        NaviItem MWCustomerDeviceHistoryListViewNaviItem = new NaviItem(MWCustomerDeviceHistoryListViewNaviItemEnum.getIcon(), getTranslation(MWCustomerDeviceHistoryListViewNaviItemEnum.getTitle()), MWCustomerDeviceHistoryListViewNaviItemEnum.getKey());
-        MWCustomerDeviceHistoryListViewNaviItem.setVisible(false);
-
-        //      Huzaifa Elahi Customer Device Session History 20/06/25
-        EnumCaptions.ViewsEnum MWCustomerActivityLoggingListViewNaviItemEnum = EnumCaptions.ViewsEnum.CustomersActivityLogging;
-        NaviItem MWCustomerActivityLoggingListViewNaviItem = new NaviItem(MWCustomerActivityLoggingListViewNaviItemEnum.getIcon(), getTranslation(MWCustomerActivityLoggingListViewNaviItemEnum.getTitle()), MWCustomerActivityLoggingListViewNaviItemEnum.getKey());
-        MWCustomerActivityLoggingListViewNaviItem.setVisible(false);
-
-        EnumCaptions.ViewsEnum MWCustomerActivityLogoutListViewNaviItemEnum = EnumCaptions.ViewsEnum.CustomersActivityLogout;
-        NaviItem MWCustomerActivityLogoutListViewNaviItem = new NaviItem(MWCustomerActivityLogoutListViewNaviItemEnum.getIcon(), getTranslation(MWCustomerActivityLogoutListViewNaviItemEnum.getTitle()), MWCustomerActivityLogoutListViewNaviItemEnum.getKey());
-        MWCustomerActivityLogoutListViewNaviItem.setVisible(false);
-
-        Icon icon = UIUtils.createTertiaryIcon(VaadinIcon.USER);
-        icon.setColor("var(--default-secondary-color)");
-        NaviItem CustomerNaviItem = new NaviItem(icon, getTranslation("main.MWCustomer"), null);
-
-        CustomerNaviItem.addSubItem(MWCustomerListViewNaviItem);
-        CustomerNaviItem.addSubItem(MWCustomerSessionListViewNaviItem);
-        CustomerNaviItem.addSubItem(MWCustomerDeviceHistoryListViewNaviItem);
-        CustomerNaviItem.addSubItem(MWCustomerActivityLoggingListViewNaviItem);
-        CustomerNaviItem.addSubItem(MWCustomerActivityLogoutListViewNaviItem);
-
-        menu.add(CustomerNaviItem);
-
-        addNaviItemInMenuIfUserHavePrivilege(menu, MWCustomerListViewNaviItem, UserSessionUtility.checkUserHasPermission(MWCustomerListViewNaviItemEnum.getAccess()));
-        addNaviItemInMenuIfUserHavePrivilege(menu, MWCustomerSessionListViewNaviItem, UserSessionUtility.checkUserHasPermission(MWCustomerSessionListViewNaviItemEnum.getAccess()));
-        addNaviItemInMenuIfUserHavePrivilege(menu, MWCustomerDeviceHistoryListViewNaviItem, UserSessionUtility.checkUserHasPermission(MWCustomerDeviceHistoryListViewNaviItemEnum.getAccess()));
-        addNaviItemInMenuIfUserHavePrivilege(menu, MWCustomerActivityLoggingListViewNaviItem, UserSessionUtility.checkUserHasPermission(MWCustomerActivityLoggingListViewNaviItemEnum.getAccess()));
-        addNaviItemInMenuIfUserHavePrivilege(menu, MWCustomerActivityLogoutListViewNaviItem, UserSessionUtility.checkUserHasPermission(MWCustomerActivityLogoutListViewNaviItemEnum.getAccess()));
-        CustomerNaviItem.setVisible(setParentNaviItemVisibility(menu,CustomerNaviItem));
-
-
-        ////////////////////// Babar Added on 15/9/2022 ///////////////////////////
-
-
-    }
+    //////////////////// Removed Customer from UI - Samreen Koondhar, 11-11-2025
+//    private void makeCustomerThroughEnum(NaviMenu menu){
+//
+//
+//        ////////////////////// Babar Added on 15/9/2022 ///////////////////////////
+//
+//        EnumCaptions.ViewsEnum MWCustomerListViewNaviItemEnum = EnumCaptions.ViewsEnum.Customers;
+//        NaviItem MWCustomerListViewNaviItem = new NaviItem(MWCustomerListViewNaviItemEnum.getIcon(), getTranslation(MWCustomerListViewNaviItemEnum.getTitle()), MWCustomerListViewNaviItemEnum.getKey());
+//        MWCustomerListViewNaviItem.setVisible(false);
+//
+//        EnumCaptions.ViewsEnum MWCustomerSessionListViewNaviItemEnum = EnumCaptions.ViewsEnum.CustomersSession;
+//        NaviItem MWCustomerSessionListViewNaviItem = new NaviItem(MWCustomerSessionListViewNaviItemEnum.getIcon(), getTranslation(MWCustomerSessionListViewNaviItemEnum.getTitle()), MWCustomerSessionListViewNaviItemEnum.getKey());
+//        MWCustomerSessionListViewNaviItem.setVisible(false);
+//        //      Huzaifa Elahi Customer Device Session History 20/06/25
+//
+//        // Session with device bind
+//        EnumCaptions.ViewsEnum MWCustomerDeviceHistoryListViewNaviItemEnum = EnumCaptions.ViewsEnum.CustomersDeviceHistory;
+//        NaviItem MWCustomerDeviceHistoryListViewNaviItem = new NaviItem(MWCustomerDeviceHistoryListViewNaviItemEnum.getIcon(), getTranslation(MWCustomerDeviceHistoryListViewNaviItemEnum.getTitle()), MWCustomerDeviceHistoryListViewNaviItemEnum.getKey());
+//        MWCustomerDeviceHistoryListViewNaviItem.setVisible(false);
+//
+//        //      Huzaifa Elahi Customer Device Session History 20/06/25
+//        EnumCaptions.ViewsEnum MWCustomerActivityLoggingListViewNaviItemEnum = EnumCaptions.ViewsEnum.CustomersActivityLogging;
+//        NaviItem MWCustomerActivityLoggingListViewNaviItem = new NaviItem(MWCustomerActivityLoggingListViewNaviItemEnum.getIcon(), getTranslation(MWCustomerActivityLoggingListViewNaviItemEnum.getTitle()), MWCustomerActivityLoggingListViewNaviItemEnum.getKey());
+//        MWCustomerActivityLoggingListViewNaviItem.setVisible(false);
+//
+//        EnumCaptions.ViewsEnum MWCustomerActivityLogoutListViewNaviItemEnum = EnumCaptions.ViewsEnum.CustomersActivityLogout;
+//        NaviItem MWCustomerActivityLogoutListViewNaviItem = new NaviItem(MWCustomerActivityLogoutListViewNaviItemEnum.getIcon(), getTranslation(MWCustomerActivityLogoutListViewNaviItemEnum.getTitle()), MWCustomerActivityLogoutListViewNaviItemEnum.getKey());
+//        MWCustomerActivityLogoutListViewNaviItem.setVisible(false);
+//
+//        Icon icon = UIUtils.createTertiaryIcon(VaadinIcon.USER);
+//        icon.setColor("var(--default-secondary-color)");
+//        NaviItem CustomerNaviItem = new NaviItem(icon, getTranslation("main.MWCustomer"), null);
+//
+//        CustomerNaviItem.addSubItem(MWCustomerListViewNaviItem);
+//        CustomerNaviItem.addSubItem(MWCustomerSessionListViewNaviItem);
+//        CustomerNaviItem.addSubItem(MWCustomerDeviceHistoryListViewNaviItem);
+//        CustomerNaviItem.addSubItem(MWCustomerActivityLoggingListViewNaviItem);
+//        CustomerNaviItem.addSubItem(MWCustomerActivityLogoutListViewNaviItem);
+//
+//        menu.add(CustomerNaviItem);
+//
+//        addNaviItemInMenuIfUserHavePrivilege(menu, MWCustomerListViewNaviItem, UserSessionUtility.checkUserHasPermission(MWCustomerListViewNaviItemEnum.getAccess()));
+//        addNaviItemInMenuIfUserHavePrivilege(menu, MWCustomerSessionListViewNaviItem, UserSessionUtility.checkUserHasPermission(MWCustomerSessionListViewNaviItemEnum.getAccess()));
+//        addNaviItemInMenuIfUserHavePrivilege(menu, MWCustomerDeviceHistoryListViewNaviItem, UserSessionUtility.checkUserHasPermission(MWCustomerDeviceHistoryListViewNaviItemEnum.getAccess()));
+//        addNaviItemInMenuIfUserHavePrivilege(menu, MWCustomerActivityLoggingListViewNaviItem, UserSessionUtility.checkUserHasPermission(MWCustomerActivityLoggingListViewNaviItemEnum.getAccess()));
+//        addNaviItemInMenuIfUserHavePrivilege(menu, MWCustomerActivityLogoutListViewNaviItem, UserSessionUtility.checkUserHasPermission(MWCustomerActivityLogoutListViewNaviItemEnum.getAccess()));
+//        CustomerNaviItem.setVisible(setParentNaviItemVisibility(menu,CustomerNaviItem));
+//
+//
+//        ////////////////////// Babar Added on 15/9/2022 ///////////////////////////
+//
+//
+//    }
 
     // Removed Security Questions from UI - Samreen Koondhar, 26-09-2025
 
@@ -2211,10 +2216,10 @@ private void makeRaastAccessTokenMenuThroughEnum(NaviMenu menu){
 //		NaviItem ChannelParamsNaviItem = new NaviItem(ChannelParamsListViewEnum.getIcon(), getTranslation(ChannelParamsListViewEnum.getTitle()), ChannelParamsListViewEnum.getKey());
 //		ChannelParamsNaviItem.setVisible(false);
 
-
-        EnumCaptions.ViewsEnum ChannelConfigurationLoginListViewEnum = EnumCaptions.ViewsEnum.ChannelConfigurationLoginListView;
-        NaviItem ChannelConfigurationLoginListViewNaviItem = new NaviItem(ChannelConfigurationLoginListViewEnum.getIcon(), getTranslation(ChannelConfigurationLoginListViewEnum.getTitle()), ChannelConfigurationLoginListViewEnum.getKey());
-        ChannelConfigurationLoginListViewNaviItem.setVisible(false);
+        ////// Removed  channel configuration login  from UI - Samreen Koondhar, 11-11-2025///////////
+//        EnumCaptions.ViewsEnum ChannelConfigurationLoginListViewEnum = EnumCaptions.ViewsEnum.ChannelConfigurationLoginListView;
+//        NaviItem ChannelConfigurationLoginListViewNaviItem = new NaviItem(ChannelConfigurationLoginListViewEnum.getIcon(), getTranslation(ChannelConfigurationLoginListViewEnum.getTitle()), ChannelConfigurationLoginListViewEnum.getKey());
+//        ChannelConfigurationLoginListViewNaviItem.setVisible(false);
 
         EnumCaptions.ViewsEnum ChannelConfigurationListViewEnum = EnumCaptions.ViewsEnum.ChannelConfigurationListView;
         NaviItem ChannelConfigurationListViewNaviItem = new NaviItem(ChannelConfigurationListViewEnum.getIcon(), getTranslation(ChannelConfigurationListViewEnum.getTitle()), ChannelConfigurationListViewEnum.getKey());
@@ -2227,13 +2232,15 @@ private void makeRaastAccessTokenMenuThroughEnum(NaviMenu menu){
         NaviItem ChannelNaviItem = new NaviItem(icon, getTranslation("main.ChannelConfiguration"), null);
         //ChannelNaviItem.addSubItem(ChannelParamsNaviItem);
         ChannelNaviItem.addSubItem(ChannelConfigurationListViewNaviItem);
-        ChannelNaviItem.addSubItem(ChannelConfigurationLoginListViewNaviItem);
+        ////// Removed  channel configuration login  from UI - Samreen Koondhar, 11-11-2025///////////
+//        ChannelNaviItem.addSubItem(ChannelConfigurationLoginListViewNaviItem);
 
         // Not using visibility method because NaviMenus internal operations are also done using that method
         menu.add(ChannelNaviItem);
         //addNaviItemInMenuIfUserHavePrivilege(menu, ChannelParamsNaviItem, UserSessionUtility.checkUserHasPermission(ChannelParamsListViewEnum.getAccess()) );
         addNaviItemInMenuIfUserHavePrivilege(menu, ChannelConfigurationListViewNaviItem, UserSessionUtility.checkUserHasPermission(ChannelConfigurationListViewEnum.getAccess()));
-        addNaviItemInMenuIfUserHavePrivilege(menu, ChannelConfigurationLoginListViewNaviItem, UserSessionUtility.checkUserHasPermission(ChannelConfigurationLoginListViewEnum.getAccess()));
+////// Removed  channel configuration login  from UI - Samreen Koondhar, 11-11-2025///////////
+        //        addNaviItemInMenuIfUserHavePrivilege(menu, ChannelConfigurationLoginListViewNaviItem, UserSessionUtility.checkUserHasPermission(ChannelConfigurationLoginListViewEnum.getAccess()));
         ChannelNaviItem.setVisible(setParentNaviItemVisibility(menu, ChannelNaviItem));
     }
 

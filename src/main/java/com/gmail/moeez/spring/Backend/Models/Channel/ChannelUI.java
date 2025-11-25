@@ -1,7 +1,7 @@
 package com.gmail.moeez.spring.Backend.Models.Channel;
 
-import com.gmail.moeez.spring.Configuration.persistence.IEntity;
 import com.gmail.moeez.spring.Backend.Models.TransactionCode;
+import com.gmail.moeez.spring.Configuration.persistence.IEntity;
 import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.ForeignKey;
 
@@ -137,8 +137,15 @@ public class ChannelUI implements IEntity<Long> {
     @Column(name = "WEBSERVICE_URL")
     private String webSeriveURL;
 
+
+
+    //////////////////// Babar Added on 26/9/2022 - Start  ////////////////////
+
     @Column(name = "UIFLAG")
     private String ui_flag;
+
+    //////////////////// Babar Added on 26/9/2022 - End  ////////////////////
+
 
     @Transient
     private String Command;

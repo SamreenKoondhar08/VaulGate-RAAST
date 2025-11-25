@@ -185,7 +185,7 @@ public class CutomerSendSecurityQuestionsHistoryList extends FlexBoxLayout {
 //        fileName.setSortProperty("fileName");
 //        fileName.setSortable(true);
 
-        if(UserSessionUtility.checkUserHasPermission(Access.VDN_CUSTOMER_SEND_SECURITY_QUESTIONS_HISTORY_DOWNLOAD)) {
+        if(UserSessionUtility.checkUserHasPermission(Access. VDN_SMS_LOG_VIEW)) {
             Header fileDownloadHeader = new Header();
             fileDownloadHeader.addClassName("form-header");
             fileDownloadHeader.setText(getTranslation("CustomerSendSecurityQuestionsHistory.file"));

@@ -9,6 +9,7 @@ import com.gmail.moeez.spring.ui.components.MZGrid.MZGrid;
 import com.gmail.moeez.spring.ui.util.GridSortFields;
 import com.gmail.moeez.spring.ui.util.LumoStyles;
 import com.gmail.moeez.spring.ui.util.UIUtils;
+import com.gmail.moeez.spring.ui.views.RaastFtOutSaf.RaastFtOutSafFilter;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.formlayout.FormLayout;
@@ -109,9 +110,8 @@ public class RaastFTInTrackerSearchForm extends FormLayout {
 
         save.addClickListener(e -> {
             try {
-                // *** FIX: writeBeanIfValid() call added to push field values to the filter object ***
                 boolean isFormValid = this.raastFTInTrackerFilter.binder.writeBeanIfValid(this.raastFTInTrackerFilter);
-                // ***********************************************************************************
+
 
                 Logger.info("The RaastFTInTrackerSearchForm page started with filters: " + this.raastFTInTrackerFilter.toString() + "\n");
 
@@ -227,5 +227,11 @@ public class RaastFTInTrackerSearchForm extends FormLayout {
 
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
+    }
+
+
+
+    public RaastFTInTrackerFilter  getCurrentFilter() {
+        return this.raastFTInTrackerFilter;
     }
 }

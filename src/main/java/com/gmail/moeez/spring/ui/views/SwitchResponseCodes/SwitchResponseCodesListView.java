@@ -15,6 +15,7 @@ import com.gmail.moeez.spring.ui.components.detailsdrawer.DetailsDrawerHeader;
 import com.gmail.moeez.spring.ui.components.navigation.bar.AppBar;
 import com.gmail.moeez.spring.ui.layout.size.Horizontal;
 import com.gmail.moeez.spring.ui.layout.size.Vertical;
+import com.gmail.moeez.spring.ui.util.LumoStyles;
 import com.gmail.moeez.spring.ui.util.css.BoxSizing;
 import com.gmail.moeez.spring.ui.util.css.FlexDirection;
 import com.gmail.moeez.spring.ui.util.css.FlexWrap;
@@ -23,10 +24,14 @@ import com.gmail.moeez.spring.ui.views.Home;
 import com.gmail.moeez.spring.ui.views.MainLayout;
 import com.gmail.moeez.spring.ui.views.SplitViewFrame;
 import com.vaadin.flow.component.*;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Header;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.component.tabs.TabsVariant;
@@ -50,7 +55,11 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.*;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Route(value="switchresponsecodes", layout = MainLayout.class)
@@ -77,6 +86,7 @@ public class SwitchResponseCodesListView extends SplitViewFrame implements Befor
     private AppBar appBar;
     private SwitchRespCodes selectedEntity;
 
+
     public SwitchResponseCodesListView(SwitchRespCodesImplementation switchRespCodesImplementation){
         this.switchRespCodesImplementation = switchRespCodesImplementation;
     }
@@ -100,25 +110,13 @@ public class SwitchResponseCodesListView extends SplitViewFrame implements Befor
             notification.setPosition(Notification.Position.BOTTOM_START);
             this.mzGrid = new MZGrid();
             super.onAttach(attachEvent);
-//            initAppBar();
             createMainInstructions();
             secLog(UserAction.VIEW_PAGE, "Page Started");
 
         }catch(Exception e){
-//            e.printStackTrace();
             Logger.error("Error in attaching view(" + SwitchResponseCodesListView.class + "): \n" + ExceptionUtils.getStackTrace(e));
         }
     }
-
-//    @Override
-//    protected void onDetach(DetachEvent detachEvent) {
-//        try {
-//            super.onDetach(detachEvent);
-//            this.appBar.remove(this.AddRecordBox);
-//        }catch(Exception e){
-//            Logger.error("Error in detaching view(" + Swwit.class + "): \n" + e.getLocalizedMessage());
-//        }
-//    }
 
     private void createMainInstructions(){
         setViewContent(createContent());
@@ -137,8 +135,6 @@ public class SwitchResponseCodesListView extends SplitViewFrame implements Befor
         this.edit.setVisible(UserSessionUtility.checkUserHasPermission(Access.VDN_SWITCH_RESPONSE_CODES_EDIT));
 
         this.tabs = new Tabs(this.details, this.edit);
-
-//		this.tabs.addClassName("tab-bar__heading");
 
         this.tabs.addThemeVariants(TabsVariant.LUMO_EQUAL_WIDTH_TABS);
         this.tabs.addSelectedChangeListener(e -> {
@@ -187,29 +183,39 @@ public class SwitchResponseCodesListView extends SplitViewFrame implements Befor
     private Component createMZGrid(){
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
-        this.mzGrid.getGrid().setRowsDraggable(false);
+
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
             makeExcelFile();
-            this.mzGrid.DownloadExcelFileButton.setEnabled(true);
+            this.mzGrid.getDownloadExcelFileButton().setEnabled(true);
         });
 
+
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+            this.handleBulkDownloadClick();
+        });
+
+
+        Component header = this.mzGrid.getTableHeader();
+        if (header instanceof FlexBoxLayout) {
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
         return this.mzGrid;
     }
 
     private void showDetails(SwitchRespCodes switchRespCodes) {
         detailsDrawer.setContent(new SwitchResponseCodesSliderDetails(switchRespCodes));
-        /// Added by Hiba 17 Nov for logs
         log(switchRespCodes);
-        ///
         detailsDrawer.show();
         secLog(UserAction.VIEW,switchRespCodes);
     }
-    ////// Added by Hiba 17 Nov for logs
-    public void log(SwitchRespCodes entity){
 
+    public void log(SwitchRespCodes entity){
         Logger.info("The SwitchResponseCode Grid selected , Display Name: "+entity.getDisplayName() + "\n");
     }
-    /////
 
     private PaginatedGrid createGrid() {
         this.grid = new PaginatedGrid<>();
@@ -249,18 +255,6 @@ public class SwitchResponseCodesListView extends SplitViewFrame implements Befor
         title.setSortProperty("title");
         title.setSortable(true).setResizable(true);
 
-        Header frenchTitleHeader = new Header();
-        frenchTitleHeader.addClassName("form-header");
-        frenchTitleHeader.setText(getTranslation("SwitchResponseCodes.FrenchTitle"));
-        Grid.Column frenchTitle = grid.addColumn(SwitchRespCodes::getFraTitle)
-                .setAutoWidth(true)
-                .setHeader(frenchTitleHeader)
-                .setFlexGrow(0)
-                .setTextAlign(ColumnTextAlign.START);
-        frenchTitle.setKey("fraTitle");
-        frenchTitle.setSortProperty("fraTitle");
-        frenchTitle.setSortable(true).setResizable(true);
-
         Header entityHeader = new Header();
         entityHeader.addClassName("form-header");
         entityHeader.setText(getTranslation("SwitchResponseCodes.Entity"));
@@ -297,18 +291,6 @@ public class SwitchResponseCodesListView extends SplitViewFrame implements Befor
         description.setSortProperty("description");
         description.setSortable(true).setResizable(true);
 
-        Header descriptionFrenchHeader = new Header();
-        descriptionFrenchHeader.addClassName("form-header");
-        descriptionFrenchHeader.setText(getTranslation("SwitchResponseCodes.FrenchDescription"));
-        Grid.Column frenchDescription = grid.addColumn(SwitchRespCodes::getFraDescription)
-                .setAutoWidth(true)
-                .setHeader(descriptionFrenchHeader)
-                .setFlexGrow(0)
-                .setTextAlign(ColumnTextAlign.START);
-        frenchDescription.setKey("fraDescription");
-        frenchDescription.setSortProperty("fraDescription");
-        frenchDescription.setSortable(true).setResizable(true);
-
         return grid;
     }
 
@@ -329,10 +311,10 @@ public class SwitchResponseCodesListView extends SplitViewFrame implements Befor
             XSSFSheet sheet = workbook.createSheet("grid");
             String[] columns = {
                     getTranslation("SwitchResponseCodes.DisplayName"),
+                    getTranslation("SwitchResponseCodes.Title"),
                     getTranslation("SwitchResponseCodes.Entity"),
                     getTranslation("SwitchResponseCodes.Code"),
                     getTranslation("SwitchResponseCodes.Description"),
-                    getTranslation("SwitchResponseCodes.FrenchDescription"),
             };
 
 
@@ -341,7 +323,6 @@ public class SwitchResponseCodesListView extends SplitViewFrame implements Befor
             headerFont.setBold(true);
             CellStyle headerCellStyle = workbook.createCellStyle();
             headerCellStyle.setFont(headerFont);
-            // Create a Row
             Row headerRow = sheet.createRow(0);
 
             for (int initializer = 0; initializer < columns.length; initializer++) {
@@ -355,10 +336,10 @@ public class SwitchResponseCodesListView extends SplitViewFrame implements Befor
                 int index = 0;
                 Row row = sheet.createRow(++rowNum);
                 row.createCell(index++).setCellValue(switchRespCodes.getDisplayName() != null  ? switchRespCodes.getDisplayName() : "NA");
+                row.createCell(index++).setCellValue(switchRespCodes.getTitle() != null  ? switchRespCodes.getTitle() : "NA");
                 row.createCell(index++).setCellValue(switchRespCodes.getEntity() != null  ? switchRespCodes.getEntity() : "NA");
                 row.createCell(index++).setCellValue(switchRespCodes.getCode() != null  ? switchRespCodes.getCode() : "NA");
                 row.createCell(index++).setCellValue(switchRespCodes.getDescription() != null  ? switchRespCodes.getDescription() : "NA");
-                row.createCell(index++).setCellValue(switchRespCodes.getFraDescription() != null  ? switchRespCodes.getFraDescription() : "NA");
             }
 
             for (int initializer = 0; initializer < columns.length; initializer++) {
@@ -367,7 +348,7 @@ public class SwitchResponseCodesListView extends SplitViewFrame implements Befor
 
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
-                    new StreamResource("grid.xlsx",  new InputStreamFactory() {
+                    new StreamResource("ResponseCodeDefinitions.xlsx",  new InputStreamFactory() {
                         @Override
                         public InputStream createInputStream() {
                             return new ByteArrayInputStream(bytes);
@@ -387,12 +368,117 @@ public class SwitchResponseCodesListView extends SplitViewFrame implements Befor
         }
     }
 
+    private static final Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
+            new LinkedHashMap<String, String>() {{
+                put("displayName", "SwitchResponseCodes.DisplayName");
+                put("title", "SwitchResponseCodes.Title");
+                put("entity", "SwitchResponseCodes.Entity");
+                put("code", "SwitchResponseCodes.Code");
+                put("description", "SwitchResponseCodes.Description");
+            }}
+    );
+
+    private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
+    );
+
+
+    // --- BULK EXPORT/DOWNLOAD METHOD Adedded by Samreen Koondhar ------START ---
+    private void handleBulkDownloadClick() {
+        Logger.info("Starting Bulk Download for all Switch Response Codes with applied filters.\n");
+
+        try {
+
+            String displayName = this.switchResponseCodesSearchForm.getDisplayNameValue();
+            String code = this.switchResponseCodesSearchForm.getCodeValue();
+            String englishDescription = this.switchResponseCodesSearchForm.getEnglishDescriptionValue();
+
+            List<SwitchRespCodes> allData = this.switchRespCodesImplementation.findAllForDownload(
+                    displayName,
+                    code,
+                    englishDescription
+            );
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    XSSFWorkbook workbook = new XSSFWorkbook();
+                    XSSFSheet sheet = workbook.createSheet("ResponseCodeDefinitions");
+
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+                    CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+
+                    List<String> orderedFields = EXCEL_COLUMNS_ORDER;
+
+                    Row headerRow = sheet.createRow(0);
+                    int colNum = 0;
+
+                    for (String fieldName : orderedFields) {
+                        String userFriendlyName = EXCEL_COLUMNS_MAP.getOrDefault(fieldName, fieldName);
+                        Cell cell = headerRow.createCell(colNum++);
+                        cell.setCellValue(getTranslation(userFriendlyName));
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+                    int rowNum = 1;
+                    for (SwitchRespCodes data : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        colNum = 0;
+
+                        for (String fieldName : orderedFields) {
+                            String cellValue = "NA";
+                            if (fieldName.equals("displayName")) {
+                                cellValue = data.getDisplayName() != null ? data.getDisplayName() : "NA";
+                            } else if (fieldName.equals("title")) {
+                                cellValue = data.getTitle() != null ? data.getTitle() : "NA";
+                            } else if (fieldName.equals("entity")) {
+                                cellValue = data.getEntity() != null ? data.getEntity() : "NA";
+                            } else if (fieldName.equals("code")) {
+                                cellValue = data.getCode() != null ? data.getCode() : "NA";
+                            } else if (fieldName.equals("description")) {
+                                cellValue = data.getDescription() != null ? data.getDescription() : "NA";
+                            }
+                            row.createCell(colNum++).setCellValue(cellValue);
+                        }
+                    }
+
+                    for (int i = 0; i < orderedFields.size(); i++) {
+                        sheet.autoSizeColumn(i);
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Excel Generation for Switch Resp Codes Bulk Download: " + ExceptionUtils.getStackTrace(e));
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            this.mzGrid.downloadAllAsExcel("ResponseCodeDefinitions", excelGenerator::get);
+
+        } catch (Exception e) {
+            Logger.error("Download All button click error (Switch Resp Codes List View): " + ExceptionUtils.getStackTrace(e));
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+    // --- BULK EXPORT/DOWNLOAD METHOD END ---
+
+
     private byte[] convertToByteArray(XSSFWorkbook workbook) throws Exception{
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         try {
             workbook.write(bos);
         }
-        //Very important , never remove or never not use
+
         finally {
             bos.close();
         }
@@ -400,4 +486,3 @@ public class SwitchResponseCodesListView extends SplitViewFrame implements Befor
     }
 
 }
-

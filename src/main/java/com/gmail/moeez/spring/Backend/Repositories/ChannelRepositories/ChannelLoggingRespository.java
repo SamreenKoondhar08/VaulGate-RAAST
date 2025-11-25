@@ -24,16 +24,16 @@ public interface ChannelLoggingRespository extends JpaRepository<ChannelLogging,
             @Param("channelPort")String channelPort,
             Pageable pageable);
 
-
     @Query("select count(channel) from ChannelLogging channel " +
             "WHERE (:channelIp is null or channel.newIp = :channelIp) " +
             "and (:channelPort is null or channel.newPort = :channelPort) " +
             "order by channel.id desc"
     )
+
+
     Integer countAllChannelConfigurationLogging(
             @Param("channelIp")String channelIp,
             @Param("channelPort")String channelPort);
-
 
 
 }

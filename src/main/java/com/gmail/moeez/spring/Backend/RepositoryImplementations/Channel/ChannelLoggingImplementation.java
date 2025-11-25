@@ -15,14 +15,13 @@ import java.util.List;
 @Service
 public class ChannelLoggingImplementation {
 
-       @Autowired
-       private ChannelLoggingRespository channelLoggingRespository;
+   @Autowired
+   private ChannelLoggingRespository channelLoggingRespository;
 
-        public ChannelLogging save (@Param("channelLogging")ChannelLogging channelLogging ){
+    public ChannelLogging save (@Param("channelLogging")ChannelLogging channelLogging ){
 
-            return this.channelLoggingRespository.save(channelLogging);
-        }
-
+        return this.channelLoggingRespository.save(channelLogging);
+    }
 
     public List<ChannelLogging> findAllChannelConfigurationLogging(
             @Param("offset") Integer offset,
@@ -36,10 +35,10 @@ public class ChannelLoggingImplementation {
                 new OffsetBasedPageRequest(offset, limit, Sort.by(BackEndUtils.makeOrderListFromGridSortOrder(sortFields))));
     }
 
-
     public Integer countAllChannelConfigurationLogging(@Param("channelIp")String channelIp,
-                                                       @Param("channelPort")String channelPort){
+                                                  @Param("channelPort")String channelPort){
         return this.channelLoggingRespository.countAllChannelConfigurationLogging(channelIp,channelPort);
     }
+
 
 }

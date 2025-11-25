@@ -161,7 +161,9 @@ public class ForcefullyChangePasswordDialog extends Dialog {
 
         this.formLayout.addFormItem(username, getTranslation("User.username"));
         this.formLayout.addFormItem(oldPassword, getTranslation("User.oldPassword"));
+
         this.formLayout.addFormItem(newPassword, getTranslation("User.newPassword"));
+
         this.formLayout.addFormItem(retypePassword, getTranslation("User.password.retype"));
 
 

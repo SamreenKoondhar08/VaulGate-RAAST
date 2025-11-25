@@ -42,6 +42,10 @@ import com.vaadin.flow.spring.SpringVaadinSession;
 import org.springframework.beans.factory.annotation.Autowired;
 
 
+/**
+ * Created by Dawood on 3/2/2020.
+ **/
+
 
 @Route(value="channelconfiguration", layout = MainLayout.class)
 public class ChannelConfigurationListView extends SplitViewFrame implements BeforeEnterObserver, KeyNotifier {
@@ -63,6 +67,7 @@ public class ChannelConfigurationListView extends SplitViewFrame implements Befo
     private Integer PageSize = 10;
     private DetailsDrawer detailsDrawer;
     private DetailsDrawerHeader detailsDrawerHeader;
+    private ChannelUI selectedEntity;
 
     private Tabs tabs;
     private Tab edit;
@@ -152,18 +157,42 @@ public class ChannelConfigurationListView extends SplitViewFrame implements Befo
 
     private Component createMZGrid(){
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
+
+
+        this.mzGrid.setExcelFileName(getTranslation("channelConfiguration"));
         this.mzGrid.getMZGridWithHeader().setVisible(false);
         this.mzGrid.getGrid().setRowsDraggable(false);
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
-           Logger.info("Making Excel File for Download \n");
+            Logger.info("Making Excel File for Download \n");
             this.mzGrid.DownloadExcelFileButton.setEnabled(true);
         });
+
         return this.mzGrid;
     }
 
+
+//    //// Added by Hiba 17 Nov for logs
+//    private void log(ChannelUI entity) {
+//
+//
+//        Logger.info("The SecurityQuestions Grid selected , Description: "+entity.getChannelName());
+//
+//    }
+//////
     private PaginatedGrid createGrid() {
         this.grid = new PaginatedGrid<>();
         this.grid.setSelectionMode(Grid.SelectionMode.SINGLE);
+//        /// Added by Hiba 17 Nov for logs
+//        this.grid.addItemClickListener(e -> {
+//            this.selectedEntity = e.getItem();
+//
+//            if(UserSessionUtility.checkUserHasPermission(Access.VDN_SECURITY_QUESTIONS_VIEW)) {
+//                setViewDetails(createDetailsDrawer());
+//                log(e.getItem());
+//
+//            }
+//        });
+//        ////
 
         Header channelNameHeader = new Header();
         channelNameHeader.addClassName("form-header");
@@ -226,7 +255,7 @@ public class ChannelConfigurationListView extends SplitViewFrame implements Befo
 
         Header viewHeader = new Header();
         viewHeader.addClassName("form-header");
-        viewHeader.setText(getTranslation("main.View"));
+        viewHeader.setText(getTranslation("ChannelConfiguration.View"));
         Grid.Column view = this.grid.addColumn(new ComponentRenderer<>(this::makeViewIcon))
                 .setAutoWidth(true)
                 .setHeader(viewHeader)
@@ -279,8 +308,13 @@ public class ChannelConfigurationListView extends SplitViewFrame implements Befo
                 entity, this.channelUIImplementation,this.channelLoggingImplementation);
 
         detailsDrawer.setContent(channelConfigurationSliderDetails);
+
         detailsDrawer.show();
     }
+
+
+
+
 
     private Component makeEditIcon(ChannelUI entity) {
         Button button = UIUtils.createTertiaryInlineButton(VaadinIcon.EDIT);

@@ -81,7 +81,7 @@ public class RoleAddEditComponent extends FormLayout {
         this.statusComboBox.setDataProvider(DataProvider.ofCollection(EnumCaptions.ActiveInactiveEnum.listOfValues()));
         this.statusComboBox.setItemLabelGenerator(statusEnum -> getTranslation(statusEnum.getName()));
         this.statusComboBox.setClearButtonVisible(true);
-        this.statusComboBox.setPlaceholder("Role.status");
+        this.statusComboBox.setPlaceholder("Status");
 
     }
 

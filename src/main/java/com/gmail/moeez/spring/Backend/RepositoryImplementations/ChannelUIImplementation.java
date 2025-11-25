@@ -56,6 +56,9 @@ public class ChannelUIImplementation {
 //        return this.channelUIRepository.countAllChannelConfigurationUI(channelName,channelIp);
 //    }
 
+    public ChannelUI save(ChannelUI channelUI){
+        return this.channelUIRepository.save(channelUI);
+    }
 
     public List<ChannelUI> findAllChannelConfigurationUI(
             @Param("offset") Integer offset,
@@ -75,18 +78,14 @@ public class ChannelUIImplementation {
     }
 
 
-
-
-
-    public ChannelUI save(ChannelUI channelUI){
-        return this.channelUIRepository.save(channelUI);
-    }
+    ///////////////////////////////////////////////////////////
 
 
     public ChannelUI findById(@Param("id")long id){
-        return this.channelUIRepository.findById(id);
+        return this.channelUIRepository.findByid(id);
     }
 
+    ///////////////////////////////////////////////////////////
 
 }
 

@@ -9,6 +9,7 @@ import com.gmail.moeez.spring.ui.components.MZGrid.MZGrid;
 import com.gmail.moeez.spring.ui.util.GridSortFields;
 import com.gmail.moeez.spring.ui.util.LumoStyles;
 import com.gmail.moeez.spring.ui.util.UIUtils;
+import com.gmail.moeez.spring.ui.views.RaastFtOutSaf.RaastFtOutSafFilter;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -140,14 +141,11 @@ public class SystemConfigurationSearchForm extends FormLayout {
 
         cancel.addClickListener(e -> {
             Logger.info("The reset button is pressed \n");
-
-            // Identifier field ko reset karta hai
             this.systemConfigurationFilter.binder.readBean(null);
 
-            // FIX: Data Provider ka filter clear karein aur grid ko refresh karein
             if(this.dp != null){
-                this.dp.setFilter(null); // Filter ko null set kiya
-                this.mzGrid.getGrid().getDataProvider().refreshAll(); // Grid aur 'No. of Records' ko update kiya
+                this.dp.setFilter(null);
+                this.mzGrid.getGrid().getDataProvider().refreshAll();
             }
 
             if(this.mzGrid != null) {
@@ -222,27 +220,11 @@ public class SystemConfigurationSearchForm extends FormLayout {
     }
 
 
-    public String getIdentifierValue() {
 
-        // Farz karein 'identifierField' woh TextField hai jo search ke liye use ho raha hai
-        if (identifierField != null) {
 
-            // 1. Value nikal kar trim karein
-            String value = identifierField.getValue();
+      /// ///Added by Samreen Koondhar
 
-            if (value != null) {
-                value = value.trim();
-            }
-
-            // 2. Check karein agar trim karne ke baad bhi khaali hai
-            if (value == null || value.isEmpty()) {
-                return null; // Null return karein taake backend "no filter" samjhe
-            }
-
-            return value; // Sahi filter value return karein
-        }
-
-        // Agar field hi initialize nahi hua
-        return null;
+    public SystemConfigurationFilter getCurrentFilter() {
+        return this.systemConfigurationFilter;
     }
 }

@@ -44,7 +44,7 @@ public class SwitchResponseCodesSliderDetails extends Div {
         div.add(codes);
 
         CustomListItem displayName = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
-                textGenerator(switchRespCodes.getDisplayName()), getTranslation("SwitchResponseCodes.DisplayName"));
+                textGenerator(switchRespCodes.getDisplayName()), getTranslation("SwitchResponseCodes.Description"));
         displayName.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
         displayName.getContent().setSpacing(Bottom.XS);
         displayName.getContent().setFlexWrap(FlexWrap.WRAP);
@@ -57,12 +57,13 @@ public class SwitchResponseCodesSliderDetails extends Div {
         title.getContent().setFlexWrap(FlexWrap.WRAP);
         div.add(title);
 
-        CustomListItem frenchTitle = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
-                textGenerator(switchRespCodes.getFraTitle()), getTranslation("SwitchResponseCodes.FrenchTitle"));
-        frenchTitle.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
-        frenchTitle.getContent().setSpacing(Bottom.XS);
-        frenchTitle.getContent().setFlexWrap(FlexWrap.WRAP);
-        div.add(frenchTitle);
+        // REMOVED: French Title
+        // CustomListItem frenchTitle = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
+        //         textGenerator(switchRespCodes.getFraTitle()), getTranslation("SwitchResponseCodes.FrenchTitle"));
+        // frenchTitle.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+        // frenchTitle.getContent().setSpacing(Bottom.XS);
+        // frenchTitle.getContent().setFlexWrap(FlexWrap.WRAP);
+        // div.add(frenchTitle);
 
         CustomListItem description = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
                 textGenerator(switchRespCodes.getDescription()), getTranslation("SwitchResponseCodes.Description"));
@@ -71,12 +72,13 @@ public class SwitchResponseCodesSliderDetails extends Div {
         description.getContent().setFlexWrap(FlexWrap.WRAP);
         div.add(description);
 
-        CustomListItem fraDescription = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
-                textGenerator(switchRespCodes.getFraDescription()), getTranslation("SwitchResponseCodes.FrenchDescription"));
-        fraDescription.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
-        fraDescription.getContent().setSpacing(Bottom.XS);
-        fraDescription.getContent().setFlexWrap(FlexWrap.WRAP);
-        div.add(fraDescription);
+        // REMOVED: French Description
+        // CustomListItem fraDescription = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
+        //         textGenerator(switchRespCodes.getFraDescription()), getTranslation("SwitchResponseCodes.FrenchDescription"));
+        // fraDescription.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+        // fraDescription.getContent().setSpacing(Bottom.XS);
+        // fraDescription.getContent().setFlexWrap(FlexWrap.WRAP);
+        // div.add(fraDescription);
 
 
         return div;

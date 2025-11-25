@@ -64,6 +64,19 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.button.ButtonVariant;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.function.Supplier;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import java.util.ArrayList;
+import java.util.List;
 //import org.vaadin.klaudeta.PaginatedGrid;
 
 @Route(value="user", layout = MainLayout.class)
@@ -247,10 +260,29 @@ public class UsersListView extends SplitViewFrame implements BeforeEnterObserver
     private Component createMZGrid(){
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
+        this.mzGrid.setExcelFileName("User"); // Set the base file name
+
+        // Existing Download (Current Page) Button Listener
         this.mzGrid.getDownloadExcelFileButton().addClickListener(e -> {
             makeExcelFile();
-          this.mzGrid.DownloadExcelFileButton.setEnabled(true);
+            this.mzGrid.DownloadExcelFileButton.setEnabled(true);
         });
+
+        // --- BULK EXPORT/DOWNLOAD Added by Samreen koondhar 06/11/2025----START ---
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+            this.handleBulkDownloadClick();
+        });
+
+        Component header = this.mzGrid.getTableHeader();
+        if (header instanceof FlexBoxLayout) {
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
+        // --- BULK EXPORT/DOWNLOAD END ---
+
         return this.mzGrid;
     }
 
@@ -345,19 +377,20 @@ public class UsersListView extends SplitViewFrame implements BeforeEnterObserver
         lastLoginDateHeader.addClassName("form-header");
         lastLoginDateHeader.setText(getTranslation("User.lastLoginDateTime"));
         Grid.Column lastLoginDate = grid.addColumn(user ->  user.getLastLoginDateTime() != null  ? user.getLastLoginDateTime().format(
-                DateTimeFormatter.ofPattern(
-                        "MMM dd, YYYY HH:mm:ss",
-                        SpringVaadinSession.getCurrent().getAttribute("language") != null
-                                ? ((Locale)SpringVaadinSession.getCurrent().getAttribute("language"))
-                                : Locale.ENGLISH
-                )
-        ) : "NA")
+                        DateTimeFormatter.ofPattern(
+                                "MMM dd, YYYY HH:mm:ss",
+                                SpringVaadinSession.getCurrent().getAttribute("language") != null
+                                        ? ((Locale)SpringVaadinSession.getCurrent().getAttribute("language"))
+                                        : Locale.ENGLISH
+                        )
+                ) : "NA")
                 .setAutoWidth(true)
                 .setHeader(lastLoginDateHeader)
                 .setFlexGrow(0)
                 .setTextAlign(ColumnTextAlign.END);
         lastLoginDate.setKey("lastLoginDate");
-        lastLoginDate.setSortProperty("lastLoginDate").setSortable(true).setResizable(true);
+
+        lastLoginDate.setSortProperty("lastLoginDateTime").setSortable(true).setResizable(true);
 
         Header createdDateTimeHeader = new Header();
         createdDateTimeHeader.addClassName("form-header");
@@ -398,7 +431,7 @@ public class UsersListView extends SplitViewFrame implements BeforeEnterObserver
                 .setFlexGrow(0)
                 .setTextAlign(ColumnTextAlign.END);
         userRole.setKey("roleName");
-        userRole.setSortProperty("roleName").setSortable(true).setResizable(true);
+        userRole.setSortProperty("roleName").setSortable(false).setResizable(true);
         //endregion
         return grid;
     }
@@ -437,7 +470,7 @@ public class UsersListView extends SplitViewFrame implements BeforeEnterObserver
 
             XSSFWorkbook workbook = new XSSFWorkbook();
 
-            XSSFSheet sheet = workbook.createSheet("grid");
+            XSSFSheet sheet = workbook.createSheet("User");
             String[] columns = {  getTranslation("User.logged"),
                     getTranslation("User.firstName"),
                     getTranslation("User.lastName"),
@@ -503,7 +536,7 @@ public class UsersListView extends SplitViewFrame implements BeforeEnterObserver
 
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
-                    new StreamResource("grid.xlsx",  new InputStreamFactory() {
+                    new StreamResource("User_List.xlsx",  new InputStreamFactory() {
                         @Override
                         public InputStream createInputStream() {
                             return new ByteArrayInputStream(bytes);
@@ -538,4 +571,135 @@ public class UsersListView extends SplitViewFrame implements BeforeEnterObserver
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }
+
+
+    // --- BULK EXPORT/DOWNLOAD METHOD Added by Samreen koondhar 06/11/2025----START ---
+
+    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
+            new LinkedHashMap<String, String>() {{
+                put("logged", "User.logged");
+                put("firstName", "User.firstName");
+                put("lastName", "User.lastName");
+                put("username", "User.username");
+                put("status", "User.status");
+                put("lastIp", "User.lastIp");
+                put("lastLoginDateTime", "User.lastLoginDateTime");
+                put("createdDateTime", "User.createdDateTime");
+                put("creatorUser", "User.creatorUser");
+                put("userRoleHeader", "User.userRoleHeader");
+
+            }}
+    );
+
+    private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
+    );
+
+    private void handleBulkDownloadClick() {
+        Logger.info("Starting Bulk Download for all Users with applied filters.\n");
+
+        try {
+            String firstName = this.userRolesSearchForm.getFirstNameValue();
+            String lastName = this.userRolesSearchForm.getLastNameValue();
+            String username = this.userRolesSearchForm.getUsernameValue();
+            Boolean logged = this.userRolesSearchForm.getLoggedValue();
+            String status = this.userRolesSearchForm.getStatusValue();
+
+            List<User> allData = this.userRepositoryImplementation.findAllUsersForDownload(
+                    firstName,
+                    lastName,
+                    username,
+                    logged,
+                    status
+            );
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    Workbook workbook = new XSSFWorkbook();
+                    Sheet sheet = workbook.createSheet("User");
+
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+
+                    List<String> orderedFields = EXCEL_COLUMNS_ORDER;
+
+                    int colNum = 0;
+                    Row headerRow = sheet.createRow(0);
+
+                    for (String fieldName : orderedFields) {
+                        String userFriendlyName = EXCEL_COLUMNS_MAP.getOrDefault(fieldName, fieldName);
+                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(colNum++);
+                        cell.setCellValue(getTranslation(userFriendlyName));
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+                    Locale currentLocale = SpringVaadinSession.getCurrent().getAttribute("language") != null
+                            ? ((Locale) SpringVaadinSession.getCurrent().getAttribute("language"))
+                            : Locale.ENGLISH;
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd, YYYY HH:mm:ss", currentLocale);
+                    int rowNum = 1;
+                    for (User user : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        colNum = 0;
+
+                        for (String fieldName : orderedFields) {
+                            String cellValue = "NA";
+
+                            if (fieldName.equals("logged")) {
+                                cellValue = getTranslation(EnumCaptions.YesNoBooleanEnum.valueOfKey(user.getLogged()).getName());
+                            } else if (fieldName.equals("firstName")) {
+                                cellValue = user.getFirstName() != null ? user.getFirstName() : "NA";
+                            } else if (fieldName.equals("lastName")) {
+                                cellValue = user.getLastName() != null ? user.getLastName() : "NA";
+                            } else if (fieldName.equals("username")) {
+                                cellValue = user.getUsername() != null ? user.getUsername() : "NA";
+                            } else if (fieldName.equals("status")) {
+                                cellValue = user.getStatus() != null ? getTranslation(EnumCaptions.UIUserStatusEnum.valueOfKey(String.valueOf(user.getStatus())).getName()) : "NA";
+                            } else if (fieldName.equals("lastIp")) {
+                                cellValue = user.getLastIp() != null ? user.getLastIp() : "NA";
+                            } else if (fieldName.equals("lastLoginDateTime")) {
+                                cellValue = user.getLastLoginDateTime() != null ? user.getLastLoginDateTime().format(formatter) : "NA";
+                            } else if (fieldName.equals("createdDateTime")) {
+                                cellValue = user.getCreatedDateTime() != null ? user.getCreatedDateTime().format(formatter) : "NA";
+                            } else if (fieldName.equals("creatorUser")) {
+                                cellValue = user.getCreatorUser() != null ? user.getCreatorUser().getUsername() : "NA";
+                            } else if (fieldName.equals("userRoleHeader")) {
+                                cellValue = user.getUserRoles() != null ? makeRolesCommaSeperated(user.getUserRoles()) : "NA";
+                            }
+
+                            row.createCell(colNum++).setCellValue(cellValue);
+                        }
+                    }
+
+                    for (int i = 0; i < orderedFields.size(); i++) {
+                        sheet.autoSizeColumn(i);
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Excel Generation for User List Bulk Download: " + ExceptionUtils.getStackTrace(e));
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+
+            this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
+
+        } catch (Exception e) {
+            Logger.error("Download All button click error (User List): " + ExceptionUtils.getStackTrace(e));
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+    // --- BULK EXPORT/DOWNLOAD METHOD Added by Samreen koondhar 06/11/2025----END ---
 }

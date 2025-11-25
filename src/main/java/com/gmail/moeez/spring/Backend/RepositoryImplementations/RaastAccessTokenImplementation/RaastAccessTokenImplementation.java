@@ -66,4 +66,23 @@ public class RaastAccessTokenImplementation {
         );
     }
 
+    /// //Added by Samreen Koondhar on 05/11/2025///////////////
+    public List<RaastAccessToken> findAllRaastRecordsForDownload(
+            Long createdDateStart,
+            Long createdDateEnd,
+            Long createdTimeStart,
+            Long createdTimeEnd,
+            Integer isExpired
+    ) {
+
+        return this.raastAccessTokenRepository.findAllForDownload(
+                createdDateStart,
+                createdDateEnd,
+                createdTimeStart,
+                createdTimeEnd,
+                isExpired
+        );
+    }
+    /// ////////////////////end///////
+
 }

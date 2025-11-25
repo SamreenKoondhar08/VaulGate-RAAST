@@ -27,7 +27,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 @CssImport("./styles/components/details-drawer.css")
 public class UserRolesSliderDetails extends Div {
 	protected MyLogger Logger = MyLogger.getLogger(UserRolesSliderDetails.class);
-    private RoleRepositoryImplementation roleRepositoryImplementation;
+	private RoleRepositoryImplementation roleRepositoryImplementation;
 
 	public UserRolesSliderDetails(RoleRepositoryImplementation roleRepositoryImplementation, Role entity) {
 		try {
@@ -48,9 +48,14 @@ public class UserRolesSliderDetails extends Div {
 		editRoleButton.addClickListener(e -> {
 			Logger.info("The RoleEditform started  \n");
 
-            RoleFormDialog roleFormDialog = new RoleFormDialog(roleRepositoryImplementation, entity,editRoleButton);
+			RoleFormDialog roleFormDialog = new RoleFormDialog(roleRepositoryImplementation, entity,editRoleButton);
 
-			if(entity.getName().equals("root")){
+			roleFormDialog.addDetachListener(event -> {
+				editRoleButton.setEnabled(true);
+			});
+
+			// 👈 FIX: Null check added for entity.getName()
+			if(entity.getName() != null && entity.getName().equals("root")){
 				/**
 				 * If entity is root privilege than check if the logged in user has root privileges
 				 */
@@ -60,6 +65,7 @@ public class UserRolesSliderDetails extends Div {
 					presentUnsucessfulNotification("User.rootRoleEditAllow.message");
 				}
 			}else{
+				// Agar name null hai, ya "root" nahi hai, toh form open kar do
 				roleFormDialog.setOpened(true);
 			}
 		});
@@ -67,7 +73,7 @@ public class UserRolesSliderDetails extends Div {
 		editRoleButton.addClassName("custom-primary-button");
 		editRoleButton.addClassName("list-item");
 		editRoleButton.setVisible(UserSessionUtility.checkUserHasPermission(Access.VDN_USER_ROLE_CREATE) || UserSessionUtility.checkUserHasPermission(Access.VDN_USER_ROLE_EDIT));
-//		div.add(editRoleButton);
+//     div.add(editRoleButton);
 
 		CustomListItem editRoleButtonBox = new CustomListItem("");
 		editRoleButtonBox.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);

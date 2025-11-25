@@ -140,4 +140,24 @@ public class SecurityLogImplementation {
 
 
 //    #############################################################################################################
+
+
+    // --- BULK EXPORT/DOWNLOAD METHOD Added by Samreen koondhar 06/11/2025----START ---
+
+    public List<SecurityLog> findAllForDownload(
+            @Param("username") String username,
+            @Param("action") UserAction action,
+            @Param("DateFrom") LocalDateTime DateFrom,
+            @Param("DateTo") LocalDateTime DateTo
+    ){
+        return this.securityLogRepository.findAllForDownload(
+                username,
+                action,
+                DateFrom,
+                DateTo
+        );
+    }
+    // --- BULK EXPORT/DOWNLOAD METHOD Added by Samreen koondhar 06/11/2025----END ---
+
+
 }

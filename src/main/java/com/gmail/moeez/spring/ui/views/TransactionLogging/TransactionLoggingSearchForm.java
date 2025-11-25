@@ -4,7 +4,6 @@ package com.gmail.moeez.spring.ui.views.TransactionLogging;
 import com.gmail.moeez.spring.Backend.GeneralDataProviders.*;
 import com.gmail.moeez.spring.Backend.Models.Biller.BillerConfiguration;
 import com.gmail.moeez.spring.Backend.Models.Channel.ChannelUI;
-import com.gmail.moeez.spring.Backend.Models.IllicoRequestTransactionCodes;
 import com.gmail.moeez.spring.Backend.Models.SwitchRespCodes;
 import com.gmail.moeez.spring.Backend.Models.TransactionCode;
 import com.gmail.moeez.spring.Backend.Models.TransactionLog;
@@ -35,8 +34,6 @@ import com.vaadin.flow.data.provider.DataProvider;
 import com.vaadin.flow.data.provider.SortDirection;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.spring.SpringVaadinSession;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -111,20 +108,27 @@ public class TransactionLoggingSearchForm extends FormLayout {
 
     private void initiateFormFields(){
 
-        rrn.setPlaceholder(getTranslation("TransactionLog.rrn"));
-        rrn.setRequiredIndicatorVisible(true);
-        rrn.setValueChangeMode(ValueChangeMode.EAGER);
+//        rrn.setPlaceholder(getTranslation("TransactionLog.rrn"));
+//        rrn.setRequiredIndicatorVisible(true);
+//        rrn.setValueChangeMode(ValueChangeMode.EAGER);
+//
+//        rrn.addValueChangeListener(event ->{
+//            this.transactionLogFilter.setRrnFilter(event.getValue());
+//            cancel.setEnabled(true);
+//        });
 
-        rrn.addValueChangeListener(event ->{
+        this.rrn.setPlaceholder(getTranslation("TransactionLog.rrn"));
+        this.rrn.setValueChangeMode(ValueChangeMode.EAGER);
+        this.rrn.addValueChangeListener(event ->{
             this.transactionLogFilter.setRrnFilter(event.getValue());
             cancel.setEnabled(true);
         });
 
-        origDataElement.setPlaceholder(getTranslation("TransactionLog.origDataElement"));
-        origDataElement.setRequiredIndicatorVisible(true);
-        origDataElement.setValueChangeMode(ValueChangeMode.EAGER);
+        this.origDataElement.setPlaceholder(getTranslation("TransactionLog.origDataElement"));
+//        origDataElement.setRequiredIndicatorVisible(true);
+        this.origDataElement.setValueChangeMode(ValueChangeMode.EAGER);
 
-        origDataElement.addValueChangeListener(event ->{
+        this.origDataElement.addValueChangeListener(event ->{
             this.transactionLogFilter.setOrigDataElement(event.getValue());
             cancel.setEnabled(true);
         });
@@ -144,31 +148,31 @@ public class TransactionLoggingSearchForm extends FormLayout {
 //            this.transactionLogFilter.setServiceNameFilter(event.getValue());
 //        });
 
-        destinationMobile.setPlaceholder(getTranslation("TransactionLog.destMobileNumber"));
-        destinationMobile.setRequiredIndicatorVisible(true);
-        destinationMobile.setValueChangeMode(ValueChangeMode.EAGER);
+        this.destinationMobile.setPlaceholder(getTranslation("TransactionLog.destMobileNumber"));
+//        destinationMobile.setRequiredIndicatorVisible(true);
+        this.destinationMobile.setValueChangeMode(ValueChangeMode.EAGER);
 
-        destinationMobile.addValueChangeListener(event ->{
+        this.destinationMobile.addValueChangeListener(event ->{
             this.transactionLogFilter.setDestinationMobileFilter(event.getValue());
             cancel.setEnabled(true);
         });
 
-        transactionTypeComboBox.setPageSize(this.PageSize);
-        transactionTypeComboBox.setDataProvider(getTransactionTypeDataProvider());
-        transactionTypeComboBox.setItemLabelGenerator(transactionCode -> transactionCode.getServiceName());
-        transactionTypeComboBox.setClearButtonVisible(true);
-        transactionTypeComboBox.setPlaceholder(getTranslation("TransactionLog.transactionType"));
-        transactionTypeComboBox.addValueChangeListener(event ->{
+        this.transactionTypeComboBox.setPageSize(this.PageSize);
+        this.transactionTypeComboBox.setDataProvider(getTransactionTypeDataProvider());
+       this. transactionTypeComboBox.setItemLabelGenerator(transactionCode -> transactionCode.getServiceName());
+        this.transactionTypeComboBox.setClearButtonVisible(true);
+       this.transactionTypeComboBox.setPlaceholder(getTranslation("TransactionLog.transactionType"));
+        this.transactionTypeComboBox.addValueChangeListener(event ->{
             this.transactionLogFilter.setTransactionCode(event.getValue());
            cancel.setEnabled(true);
         });
 
-        channelUIComboBox.setPageSize(this.PageSize);
-        channelUIComboBox.setDataProvider(getChannelDataProvider());
-        channelUIComboBox.setItemLabelGenerator(channelUI -> channelUI.getChannelName());
-        channelUIComboBox.setClearButtonVisible(true);
-        channelUIComboBox.setPlaceholder(getTranslation("TransactionLog.channel"));
-        channelUIComboBox.addValueChangeListener(event ->{
+        this.channelUIComboBox.setPageSize(this.PageSize);
+        this.channelUIComboBox.setDataProvider(getChannelDataProvider());
+        this.channelUIComboBox.setItemLabelGenerator(channelUI -> channelUI.getChannelName());
+        this.channelUIComboBox.setClearButtonVisible(true);
+        this.channelUIComboBox.setPlaceholder(getTranslation("TransactionLog.channel"));
+        this.channelUIComboBox.addValueChangeListener(event ->{
             this.transactionLogFilter.setChannelUIFilter(event.getValue());
           cancel.setEnabled(true);
         });
@@ -203,64 +207,64 @@ public class TransactionLoggingSearchForm extends FormLayout {
 
         ;
 //        respCode.setItems(getSwitchRespCodes());
-        respCode.setPageSize(this.PageSize);
-        respCode.setDataProvider(getSwitchRespCodesDataProvider());
-        respCode.setItemLabelGenerator(SwitchRespCodes::toString);
-        respCode.setClearButtonVisible(true);
-        respCode.setPlaceholder(getTranslation("TransactionLog.respCode"));
-        respCode.addValueChangeListener(event ->{
+        this.respCode.setPageSize(this.PageSize);
+        this.respCode.setDataProvider(getSwitchRespCodesDataProvider());
+        this.respCode.setItemLabelGenerator(SwitchRespCodes::toString);
+        this.respCode.setClearButtonVisible(true);
+        this.respCode.setPlaceholder(getTranslation("TransactionLog.respCode"));
+       this.respCode.addValueChangeListener(event ->{
             this.transactionLogFilter.setRespCodeFilter(event.getValue());
             cancel.setEnabled(true);
         });
 
-        billerConfigurationComboBox.setPageSize(this.PageSize);
-        billerConfigurationComboBox.setDataProvider(getBillerConfigurationDataProvider());
-        billerConfigurationComboBox.setItemLabelGenerator(BillerConfiguration::getBillerName);
-        billerConfigurationComboBox.setClearButtonVisible(true);
-        billerConfigurationComboBox.setPlaceholder(getTranslation("TransactionLog.biller"));
-        billerConfigurationComboBox.addValueChangeListener(event ->{
+        this.billerConfigurationComboBox.setPageSize(this.PageSize);
+        this.billerConfigurationComboBox.setDataProvider(getBillerConfigurationDataProvider());
+        this.billerConfigurationComboBox.setItemLabelGenerator(BillerConfiguration::getBillerName);
+        this.billerConfigurationComboBox.setClearButtonVisible(true);
+        this.billerConfigurationComboBox.setPlaceholder(getTranslation("TransactionLog.biller"));
+        this.billerConfigurationComboBox.addValueChangeListener(event ->{
             this.transactionLogFilter.setBillerConfigurationFilter(event.getValue());
            cancel.setEnabled(true);
         });
 
 
-        stan.setPlaceholder(getTranslation("TransactionLog.stan"));
-        stan.setRequiredIndicatorVisible(true);
-        stan.setRequired(true);
-        stan.setValueChangeMode(ValueChangeMode.EAGER);
+        this.stan.setPlaceholder(getTranslation("TransactionLog.stan"));
+//        stan.setRequiredIndicatorVisible(true);
+//        this.stan.setRequired(true);
+        this.stan.setValueChangeMode(ValueChangeMode.EAGER);
 
-        stan.addValueChangeListener(event ->{
+        this.stan.addValueChangeListener(event ->{
             this.transactionLogFilter.setStanFilter(event.getValue());
            cancel.setEnabled(true);
         });
 
 
-        cnic.setPlaceholder(getTranslation("TransactionLog.cnic"));
-        cnic.setRequiredIndicatorVisible(true);
-        cnic.setRequired(true);
-        cnic.setValueChangeMode(ValueChangeMode.EAGER);
+        this.cnic.setPlaceholder(getTranslation("TransactionLog.cnic"));
+//        cnic.setRequiredIndicatorVisible(true);
+//        this.cnic.setRequired(true);
+        this.cnic.setValueChangeMode(ValueChangeMode.EAGER);
 
-        cnic.addValueChangeListener(event ->{
+        this.cnic.addValueChangeListener(event ->{
             this.transactionLogFilter.setCnicFilter(event.getValue());
            cancel.setEnabled(true);
         });
 
 
-        cardNumber.setPlaceholder(getTranslation("TransactionLog.cardNumber"));
-        cardNumber.setRequiredIndicatorVisible(true);
-        cardNumber.setRequired(true);
-        cardNumber.setValueChangeMode(ValueChangeMode.EAGER);
+        this.cardNumber.setPlaceholder(getTranslation("TransactionLog.cardNumber"));
+//        cardNumber.setRequiredIndicatorVisible(true);
+//        this.cardNumber.setRequired(true);
+        this.cardNumber.setValueChangeMode(ValueChangeMode.EAGER);
 
-        cardNumber.addValueChangeListener(event ->{
+        this.cardNumber.addValueChangeListener(event ->{
             this.transactionLogFilter.setCardNumberFilter(event.getValue());
             cancel.setEnabled(true);
         });
 
-        consumerNumber.setPlaceholder(getTranslation("TransactionLog.consumerNumber"));
-        consumerNumber.setRequiredIndicatorVisible(true);
-        consumerNumber.setValueChangeMode(ValueChangeMode.EAGER);
+        this.consumerNumber.setPlaceholder(getTranslation("TransactionLog.consumerNumber"));
+//        consumerNumber.setRequiredIndicatorVisible(true);
+        this.consumerNumber.setValueChangeMode(ValueChangeMode.EAGER);
 
-        consumerNumber.addValueChangeListener(event ->{
+        this.consumerNumber.addValueChangeListener(event ->{
             this.transactionLogFilter.setConsumerNumberFilter(event.getValue());
            cancel.setEnabled(true);
         });
@@ -273,23 +277,23 @@ public class TransactionLoggingSearchForm extends FormLayout {
 //        });
 
 
-        accountNumber.setPlaceholder(getTranslation("TransactionLog.accountNumber"));
-        accountNumber.setRequiredIndicatorVisible(true);
-        accountNumber.setRequired(true);
-        accountNumber.setValueChangeMode(ValueChangeMode.EAGER);
+        this.accountNumber.setPlaceholder(getTranslation("TransactionLog.accountNumber"));
+//        accountNumber.setRequiredIndicatorVisible(true);
+//        this.accountNumber.setRequired(true);
+        this.accountNumber.setValueChangeMode(ValueChangeMode.EAGER);
 
-        accountNumber.addValueChangeListener(event ->{
+        this.accountNumber.addValueChangeListener(event ->{
             this.transactionLogFilter.setAccountNumberFilter(event.getValue());
           cancel.setEnabled(true);
         });
 
 
-        mobileNumber.setPlaceholder(getTranslation("TransactionLog.mobileNumber"));
-        mobileNumber.setRequiredIndicatorVisible(true);
-        mobileNumber.setRequired(true);
-        mobileNumber.setValueChangeMode(ValueChangeMode.EAGER);
+        this.mobileNumber.setPlaceholder(getTranslation("TransactionLog.mobileNumber"));
+//        mobileNumber.setRequiredIndicatorVisible(true);
+//        this.mobileNumber.setRequired(true);
+        this.mobileNumber.setValueChangeMode(ValueChangeMode.EAGER);
 
-        mobileNumber.addValueChangeListener(event ->{
+        this.mobileNumber.addValueChangeListener(event ->{
             this.transactionLogFilter.setMobileNumberFilter(event.getValue());
            cancel.setEnabled(true);
         });
@@ -395,20 +399,25 @@ public class TransactionLoggingSearchForm extends FormLayout {
 //        this.transactionLogFilter.binder.forField(illicoRequestTransactionCodesComboBox)
 //                .bind(TransactionLogFilter::getIllicoRequestTransactionCodes, TransactionLogFilter::setIllicoRequestTransactionCodes);
 
-        this.transactionLogFilter.binder.forField(tranDateFrom).withValidator(
-                TranDateFrom ->(TranDateFrom == null && tranDateTo.getValue() == null)
-                        ? true
-                        : TranDateFrom !=null && tranDateTo.getValue() !=null && !TranDateFrom.isAfter(tranDateTo.getValue()),
-                getTranslation("main.KindlyProvideAppropriateDateLength")
-        ).bind(TransactionLogFilter::getTranDateFromFilter, TransactionLogFilter::setTranDateFromFilter);
+        // TranDateFrom Validator
+        this.transactionLogFilter.binder.forField(tranDateFrom)
+                .asRequired(getTranslation("main.KindlyProvideAppropriateDateLength"))
+                .withValidator(
+                        TranDateFrom -> (TranDateFrom == null || tranDateTo.getValue() == null)
+                                ? true
+                                : !TranDateFrom.isAfter(tranDateTo.getValue()),
+                        getTranslation("main.KindlyProvideAppropriateDateLength")
+                ).bind(TransactionLogFilter::getTranDateFromFilter, TransactionLogFilter::setTranDateFromFilter);
 
-        this.transactionLogFilter.binder.forField(tranDateTo).withValidator(
-                TranDateTo ->(TranDateTo == null && tranDateFrom.getValue() == null)
-                        ? true
-                        : TranDateTo !=null && tranDateFrom.getValue() !=null && !TranDateTo.isBefore(tranDateFrom.getValue()),
-                getTranslation("main.KindlyProvideAppropriateDateLength")
-        ).bind(TransactionLogFilter::getTranDateToFilter, TransactionLogFilter::setTranDateToFilter);
-
+        // TranDateTo Validator
+        this.transactionLogFilter.binder.forField(tranDateTo)
+                .asRequired(getTranslation("main.KindlyProvideAppropriateDateLength"))
+                .withValidator(
+                        TranDateTo -> (TranDateTo == null || tranDateFrom.getValue() == null)
+                                ? true
+                                : !TranDateTo.isBefore(tranDateFrom.getValue()),
+                        getTranslation("main.KindlyProvideAppropriateDateLength")
+                ).bind(TransactionLogFilter::getTranDateToFilter, TransactionLogFilter::setTranDateToFilter);
     }
 
     private void initiateForm(){
@@ -687,4 +696,9 @@ public class TransactionLoggingSearchForm extends FormLayout {
 
     }
 /// end//
+
+
+public TransactionLogFilter getCurrentFilter() {
+    return this.transactionLogFilter;
+}
 }

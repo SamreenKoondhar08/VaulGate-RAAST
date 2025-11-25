@@ -5,6 +5,7 @@ import com.gmail.moeez.spring.Backend.Models.User.Role;
 import com.gmail.moeez.spring.Backend.Models.User.UserAction;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.RoleRepositoryImplementation;
 import com.gmail.moeez.spring.Backend.RepositoryImplementations.SecurityLogImplementation;
+import com.gmail.moeez.spring.Backend.RepositoryImplementations.UserRolesImplementation;
 import com.gmail.moeez.spring.Configuration.Logging.MyLogger;
 import com.gmail.moeez.spring.Configuration.security.AuthenticaticationAndPermission.Access;
 import com.gmail.moeez.spring.ui.components.FlexBoxLayout;
@@ -45,7 +46,33 @@ import com.vaadin.flow.spring.SpringVaadinSession;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 
-//import org.vaadin.klaudeta.PaginatedGrid;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.button.ButtonVariant;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.*;
+import java.util.function.Supplier;
+
+import com.vaadin.flow.data.provider.Query;
+import com.vaadin.flow.server.InputStreamFactory;
+import com.vaadin.flow.server.StreamRegistration;
+import com.vaadin.flow.server.StreamResource;
+import com.vaadin.flow.server.VaadinSession;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.stream.Collectors;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+
+
 
 @Route(value="user-roles", layout = MainLayout.class)
 public class UserRolesListView extends SplitViewFrame implements BeforeEnterObserver, KeyNotifier {
@@ -55,12 +82,10 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
     private AppBar appBar;
     private FlexBoxLayout AddRecordBox;
 
-
-
     @Autowired
     private RoleRepositoryImplementation roleRepositoryImplementation;
-
-
+    @Autowired
+    private UserRolesImplementation userRolesImplementation;
     private MZGrid mzGrid;
     private PaginatedGrid<Role> grid;
 
@@ -91,8 +116,6 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
 
     @Override
     protected void onAttach(AttachEvent attachEvent) {
-
-
 
         Logger.info("User Role List started \n");
         UI.getCurrent().getPage().setTitle(getTranslation("main.Role"));
@@ -127,27 +150,26 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
         appBar = MainLayout.get().getAppBar();
 
         AddRecord = UIUtils.createSmallButton(getTranslation("Role.addRole"));
-        ///
+
         AddRecord.setDisableOnClick(true);
         AddRecord.setWidth("250");
         AddRecord.addClassName("custom-primary-button");
         AddRecord.addClassName("list-item");
-        //region Anas For ticket VI-RAW-202111171 on 4 Jan 2022
-        /*Added by Anas for user role permission report*/
+
         AddRecord.getStyle().set("margin-right","20px");
-//endregion
+
+
         AddRecord.addClickListener(e -> {
             Logger.info("The RoleForm Started \n");
             RoleFormDialog roleFormDialog = new RoleFormDialog(roleRepositoryImplementation, new Role() , AddRecord);
             roleFormDialog.setOpened(true);
+            roleFormDialog.addDetachListener(event -> {
+                AddRecord.setEnabled(true);
+            });
         });
 
-        //region Anas For ticket VI-RAW-202111171 on 4 Jan 2022
-        /*Below line commented  and added new line by Anas for user role permission report*/
-
-        //AddRecordBox = new FlexBoxLayout(AddRecord);
         AddRecordBox = new FlexBoxLayout(AddRecord,new UserRolePermissionsExcelReport().createDownloadButtonGlobalReport(this.roleRepositoryImplementation));
-//endregion
+
         AddRecordBox.setJustifyContentMode(FlexComponent.JustifyContentMode.START);
         AddRecordBox.setAlignItems(FlexComponent.Alignment.BASELINE);
         AddRecordBox.setPadding(Horizontal.RESPONSIVE_L, Bottom.XS);
@@ -171,8 +193,6 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
         this.details.addClassNames("tab-bar__heading");
 
         this.tabs = new Tabs(this.details);
-
-//		this.tabs.addClassName("tab-bar__heading");
 
         this.tabs.addThemeVariants(TabsVariant.LUMO_EQUAL_WIDTH_TABS);
         this.tabs.addSelectedChangeListener(e -> {
@@ -202,21 +222,21 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
         detailsDrawer.setContent(new UserRolesSliderDetails(this.roleRepositoryImplementation, entity));
         this.tabs.setSelectedTab(this.details);
         this.details.setVisible(true);
-        /// Added by Hiba 17 Nov for logs
+
         log(entity);
-        ///
+
         secLog(UserAction.VIEW, entity);
         detailsDrawer.show();
     }
 
 
-    ////// Added by Hiba 17 Nov for logs
+
     public void log(Role entity){
 
         Logger.info("The UserRole Grid selected , name: "+entity.getName() + "\n");
 
     }
-    /////
+
 
 
     private Component createContent(){
@@ -236,15 +256,34 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
         return content;
     }
 
+
     private Component createMZGrid(){
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
+        this.mzGrid.setExcelFileName("Role");
+
+
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> {
-           Logger.info("Making Excel File For Download \n");
+            Logger.info("Making Excel File For Download \n");
+            makeExcelFile();
             this.mzGrid.DownloadExcelFileButton.setEnabled(true);
-
-
         });
+
+
+        Button downloadAllButton = new Button(getTranslation("main.DownloadAll"), VaadinIcon.DOWNLOAD.create());
+        downloadAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        downloadAllButton.addClassName("custom-download-button");
+
+        downloadAllButton.addClickListener(event -> {
+            this.handleBulkDownloadClick();
+        });
+
+        Component header = this.mzGrid.getTableHeader();
+        if (header instanceof FlexBoxLayout) {
+            ((FlexBoxLayout) header).add(downloadAllButton);
+        }
+
+
         return this.mzGrid;
     }
 
@@ -298,7 +337,188 @@ public class UserRolesListView extends SplitViewFrame implements BeforeEnterObse
         return grid;
     }
 
+
+
+
+    private void makeExcelFile() {
+        try {
+            Logger.info("Making Simple Excel File For Download Grid (UserRolesListView) \n");
+
+            List<Role> roles = grid.getDataProvider()
+                    .fetch(new Query<>())
+                    .collect(Collectors.toList());
+
+            if (roles.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Workbook workbook = new XSSFWorkbook();
+            Sheet sheet = workbook.createSheet("Roles");
+            String[] columns = {
+                    getTranslation("Role.roleName"),
+                    getTranslation("Role.status"),
+                    getTranslation("Role.creatorUser")
+            };
+            Font headerFont = workbook.createFont();
+            headerFont.setBold(true);
+            CellStyle headerCellStyle = workbook.createCellStyle();
+            headerCellStyle.setFont(headerFont);
+
+            Row headerRow = sheet.createRow(0);
+            int colNum = 0;
+            for (String columnName : columns) {
+                Cell cell = headerRow.createCell(colNum++);
+                cell.setCellValue(columnName);
+                cell.setCellStyle(headerCellStyle);
+            }
+            int rowNum = 1;
+
+            for (Role role : roles) {
+                Row row = sheet.createRow(rowNum++);
+                colNum = 0;
+
+                // 1. Role Name
+                row.createCell(colNum++).setCellValue(role.getName() != null ? role.getName() : "NA");
+
+                String statusValue;
+                if (role.getStatus() != null) {
+                    statusValue = getTranslation(EnumCaptions.ActiveInactiveEnum.valueOfKey(role.getStatus()).getName());
+                } else {
+                    statusValue = "NA";
+                }
+                row.createCell(colNum++).setCellValue(statusValue);
+
+                // 3. Creator User
+                row.createCell(colNum++).setCellValue(role.getCreatorUser() != null ? role.getCreatorUser().getUsername() : "NA");
+            }
+
+            for (int i = 0; i < columns.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+            byte[] bytes = convertToByteArray(workbook);
+            StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
+                    new StreamResource(this.mzGrid.getExcelFileName() + ".xlsx",  new InputStreamFactory() { // mzGrid.getExcelFileName() use kiya
+                        @Override
+                        public InputStream createInputStream() {
+                            return new ByteArrayInputStream(bytes);
+                        }
+                    })
+            );
+            UI.getCurrent().getPage().setLocation(registration.getResourceUri());
+
+        }
+        catch (Exception e) {
+            Logger.error("Error in Simple Excel Download (UserRolesListView): \n" + ExceptionUtils.getStackTrace(e));
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }
+    private byte[] convertToByteArray(Workbook workbook) throws Exception{
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        try {
+            workbook.write(bos);
+        }
+        finally {
+            bos.close();
+        }
+        return bos.toByteArray();
+    }
     private void secLog(UserAction action, Object object){
         ((SecurityLogImplementation) SpringVaadinSession.getCurrent().getAttribute("SecurityLogImplementation")).secLog(action, object, getClass().getSimpleName());
     }
-}
+
+    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
+            new LinkedHashMap<String, String>() {{
+                put("name", "Role.roleName");
+                put("status", "Role.status");
+                put("creatorUser", "Role.creatorUser");
+            }}
+    );
+
+    private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
+    );
+
+    private void handleBulkDownloadClick() {
+        Logger.info("Starting Bulk Download for all Roles with applied filters.\n");
+
+        try {
+            String roleName = this.userRolesSearchForm.getRoleNameValue();
+
+
+            List<Role> allData = this.userRolesImplementation.findAllRolesForDownload(
+                    roleName
+            );
+
+            if (allData.isEmpty()) {
+                Notification.show(getTranslation("main.NoRecordFoundForDownload"), 3000, Notification.Position.BOTTOM_END);
+                return;
+            }
+
+            Supplier<InputStream> excelGenerator = () -> {
+                try {
+                    ByteArrayOutputStream excelStream = new ByteArrayOutputStream();
+                    Workbook workbook = new XSSFWorkbook();
+                    Sheet sheet = workbook.createSheet("Role");
+
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+
+                    List<String> orderedFields = EXCEL_COLUMNS_ORDER;
+
+                    int colNum = 0;
+                    Row headerRow = sheet.createRow(0);
+
+                    for (String fieldName : orderedFields) {
+                        String userFriendlyName = EXCEL_COLUMNS_MAP.getOrDefault(fieldName, fieldName);
+                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(colNum++);
+                        cell.setCellValue(getTranslation(userFriendlyName));
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+                    int rowNum = 1;
+
+                    for (Role role : allData) {
+                        Row row = sheet.createRow(rowNum++);
+                        colNum = 0;
+
+                        for (String fieldName : orderedFields) {
+                            String cellValue = "NA";
+
+                            if (fieldName.equals("name")) {
+                                cellValue = role.getName() != null ? role.getName() : "NA";
+                            } else if (fieldName.equals("status")) {
+
+                                cellValue = role.getStatus() != null ? getTranslation(EnumCaptions.ActiveInactiveEnum.valueOfKey(role.getStatus()).getName()) : "NA";
+                            } else if (fieldName.equals("creatorUser")) {
+                                cellValue = role.getCreatorUser() != null ? role.getCreatorUser().getUsername() : "NA";
+                            }
+
+
+                            row.createCell(colNum++).setCellValue(cellValue);
+                        }
+                    }
+
+                    for (int i = 0; i < orderedFields.size(); i++) {
+                        sheet.autoSizeColumn(i);
+                    }
+
+                    workbook.write(excelStream);
+                    workbook.close();
+                    return new ByteArrayInputStream(excelStream.toByteArray());
+
+                } catch (Exception e) {
+                    Logger.error("Error during Excel Generation for Role List Bulk Download: " + ExceptionUtils.getStackTrace(e));
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            };
+
+            this.mzGrid.downloadAllAsExcel(this.mzGrid.getExcelFileName(), excelGenerator::get);
+
+        } catch (Exception e) {
+            Logger.error("Download All button click error (Role List): " + ExceptionUtils.getStackTrace(e));
+            Notification.show(getTranslation("main.DownloadError"), 3000, Notification.Position.BOTTOM_END);
+        }
+    }}

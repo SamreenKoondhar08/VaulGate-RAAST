@@ -31,6 +31,16 @@ public interface SystemConfigRepo extends JpaRepository<SystemConfig, Long> {
     Integer countSystemConfigsByIdentifier(
             @Param("identifier") String identifier);
 
+// --- BULK DOWNLOAD METHOD Added by Samreen koondhar on 05/11/2025 ---
 
+    @Query("select sc from SystemConfig sc " +
+            "WHERE (:identifier is null or UPPER(sc.identifier) LIKE UPPER(CONCAT('%', :identifier, '%'))) " +
+            "ORDER BY sc.id DESC"
+    )
+    List<SystemConfig> findAllForDownload(
+            @Param("identifier") String identifier
+    );
+
+    // end ------------------------------------------------------------------
 
 }
