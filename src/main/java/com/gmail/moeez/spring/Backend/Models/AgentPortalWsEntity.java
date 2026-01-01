@@ -2,6 +2,7 @@ package com.gmail.moeez.spring.Backend.Models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.gmail.moeez.spring.Backend.Models.Agents.AgentInformation;
 import com.gmail.moeez.spring.Backend.Models.Agents.SubAgentInformation;
 import com.gmail.moeez.spring.Backend.Models.Agents.SuperAgentInformation;
 import com.gmail.moeez.spring.Backend.Models.graphModels.CombinedDashboardGraph;
@@ -230,6 +231,10 @@ public class AgentPortalWsEntity {
     private String permissions;
 
     private String memo;
+
+    private String epstrantype;
+
+    private String channelid;
 
 //    private List<AgentListObj> agentlist;
 
@@ -1168,6 +1173,22 @@ public class AgentPortalWsEntity {
 
     public void setRespcodedesc(String respcodedesc) {
         this.respcodedesc = respcodedesc;
+    }
+
+    public String getEpstrantype() {
+        return epstrantype;
+    }
+
+    public void setEpstrantype(String epstrantype) {
+        this.epstrantype = epstrantype;
+    }
+
+    public String getChannelid() {
+        return channelid;
+    }
+
+    public void setChannelid(String channelid) {
+        this.channelid = channelid;
     }
 }
 

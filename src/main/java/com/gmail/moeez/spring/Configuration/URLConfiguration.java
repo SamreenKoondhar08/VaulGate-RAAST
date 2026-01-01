@@ -9,15 +9,17 @@ import org.springframework.stereotype.Component;
 public class URLConfiguration
 {
     @Autowired
-    public URLConfiguration(@Value("${openapi.URL}") String openapi,@Value("${middleware.URL}") String middleware) {
+    public URLConfiguration(@Value("${openapi.URL}") String openapi,@Value("${middleware.URL}") String middleware,@Value("${apiServiceGateway.URL}") String apiServiceGateway ) {
         System.out.println("================== " + openapi + "================== ");
         System.out.println("================== " + middleware + "================== ");
+        System.out.println("================== " + apiServiceGateway + "================== ");
 
         System.out.println("Application Version : " + "1.8.100.100"); //Oops respcode handling
 
 
         RequestHandler.rawopenapi = openapi;
         RequestHandler.rawmiddleware = middleware;
+        RequestHandler.apiServiceGateway = apiServiceGateway;
 //        RequestHandler.openapi = openapi;
     }
 }

@@ -241,10 +241,7 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
     );
 //      Huzaifa Elahi Customer Device Session History 20/06/25
 
-///////////////////////////////////////////////////////////////////
-
-
-
+    /// ////////////////////////////////////////////////////////////////
 
 
     // -- BULK DOWNLOAD METHOD Added by samreen koondhar 04/11/2025   ---
@@ -298,4 +295,39 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
 
     );
 // end ------------------------------------------------------------------
+
+
+    // Samreen Koondhar: Updated Duplicate Request query to include RRN and remove RefNum 01-01-2026
+    @Query(value = "SELECT * FROM ws_log WHERE servicename IN ('RaastFundsTransferOut','RaastFundsTransferIn') " +
+            "AND respcode = '56' AND reserved = '1' AND (RESERVED2 IS NULL OR RESERVED2 = '0') " +
+            "AND (:serviceName IS NULL OR SERVICENAME LIKE '%' || :serviceName || '%') " +
+            "AND (:tranType IS NULL OR TRANTYPE LIKE '%' || :tranType || '%') " +
+            "AND (:raastMsgId IS NULL OR RAAST_MSG_ID LIKE '%' || :raastMsgId || '%') " +
+            "AND (:txnRef IS NULL OR TXNREFNUM LIKE '%' || :txnRef || '%') " +
+            "AND (:rrn IS NULL OR RRN LIKE '%' || :rrn || '%') " +
+            "ORDER BY id DESC", nativeQuery = true)
+    List<TransactionLog> findDuplicateRequests(
+            @Param("serviceName") String serviceName,
+            @Param("tranType") String tranType,
+            @Param("raastMsgId") String raastMsgId,
+            @Param("txnRef") String txnRef,
+            @Param("rrn") String rrn,
+            Pageable pageable
+    );
+
+    // Samreen Koondhar: Updated count query for Duplicate Request with RRN 01-01-2026
+    @Query(value = "SELECT count(*) FROM ws_log WHERE servicename IN ('RaastFundsTransferOut','RaastFundsTransferIn') " +
+            "AND respcode = '56' AND reserved = '1' AND (RESERVED2 IS NULL OR RESERVED2 = '0') " +
+            "AND (:serviceName IS NULL OR SERVICENAME LIKE '%' || :serviceName || '%') " +
+            "AND (:tranType IS NULL OR TRANTYPE LIKE '%' || :tranType || '%') " +
+            "AND (:raastMsgId IS NULL OR RAAST_MSG_ID LIKE '%' || :raastMsgId || '%') " +
+            "AND (:txnRef IS NULL OR TXNREFNUM LIKE '%' || :txnRef || '%') " +
+            "AND (:rrn IS NULL OR RRN LIKE '%' || :rrn || '%')", nativeQuery = true)
+    Integer countDuplicateRequests(
+            @Param("serviceName") String serviceName,
+            @Param("tranType") String tranType,
+            @Param("raastMsgId") String raastMsgId,
+            @Param("txnRef") String txnRef,
+            @Param("rrn") String rrn
+    );
 }

@@ -53,7 +53,7 @@ public class RequestHandler {
     private final String ENCRYPT_KEY_SEND_SECURITY_QUESTIONS = "HxigAS9s8pidBb/01rXYSA9toiXW/ENAF1duhiuivR5icIMnVewL5YmevIruC+PIxuv9+4r+KAXye71ILPG5BVVLSS+sI25JslfHnikNFq1t/Oo1qUttMRezd88ae3zT";
 
 
-    public static String rawopenapi,rawmiddleware; // Added by Affan on 14-September-23
+    public static String rawopenapi,rawmiddleware , apiServiceGateway; // Added by Affan on 14-September-23
     private final String key = "9852075794EF6B4923F88F439D4ADF8C";
     private final int keySize = 168;
 
@@ -1209,11 +1209,55 @@ public class RequestHandler {
         }
         return this.agentPortalWsEntity;
     }
-    ////////////////////////////////////////////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////////
 
 
+
+    // Samreen Koondhar: Updated RequestDuplicate API mapping 01-01-2026
+    public AgentPortalWsEntity requestDuplicateAPICall(TransactionLog transactionLog) {
+        notification.setDuration(10000);
+        this.agentPortalWsEntity = new AgentPortalWsEntity();
+        client = Client.create();
+        client.setConnectTimeout(connectionTimeout);
+        client.setReadTimeout(connectionReadTimeout);
+
+        try {
+            WebResource webResource = client.resource(apiServiceGateway + this.portalProperties.getPropertyValue("middleware.requestDuplicate"));
+
+            // Samreen Koondhar: Setting payload as per user requirement 01-01-2026
+            this.agentPortalWsEntity.setEpstrantype("RequestDuplicate");
+            this.agentPortalWsEntity.setChannelid("9954");
+            this.agentPortalWsEntity.setTranrefnumber(transactionLog.getTxnRefNumber() );
+            this.agentPortalWsEntity.setTransdatetime(transactionLog.getTranDateTime());
+            this.agentPortalWsEntity.setOrigdataelement(transactionLog.getOrigDataElement());
+            this.agentPortalWsEntity.setOriginalapi("RaastFundsTransferOut");
+            this.agentPortalWsEntity.setEncryptkey(ENCRYPT_KEY);
+
+            this.agentPortalWsEntity = webResource.type(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .post(AgentPortalWsEntity.class, this.agentPortalWsEntity);
+
+            ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+            String json = ow.writeValueAsString(this.agentPortalWsEntity);
+            Logger.info("json object: "+json);
+            Logger.info("URI: "+String.valueOf(webResource.getURI()));
+
+            if (this.agentPortalWsEntity.getRespcode() == null ||
+                    (!(this.agentPortalWsEntity.getRespcode().equals(EnumCaptions.TransactionResponseCodeEnum.AGENT_APPROVED.getKey()))
+                            && !(this.agentPortalWsEntity.getRespcode().equals(EnumCaptions.TransactionResponseCodeEnum.APPROVED.getKey())))
+            ) {
+                handleResponseCodes(this.agentPortalWsEntity);
+            }
+
+            return agentPortalWsEntity;
+        } catch (Exception e) {
+            // Samreen Koondhar: Exception handling for duplicate call 01-01-2026
+            this.agentPortalWsEntity.setRespcode("TIMEOUT1000");
+            Logger.error("Error in requestDuplicateAPICall : \n" + ExceptionUtils.getStackTrace(e));
+        } finally {
+            client.destroy();
+        }
+        return this.agentPortalWsEntity;
+    }
 
 
 

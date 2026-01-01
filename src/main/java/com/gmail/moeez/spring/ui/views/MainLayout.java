@@ -1400,6 +1400,7 @@ public class MainLayout extends FlexBoxLayout
         makeFraudMenu(menu);
         makeRaastRejectCodeMenuThroughEnum(menu);
         makeRaastMessageLogMenuThroughEnum(menu);
+        makeDuplicateRequestMenuThroughEnum(menu);
 // Removed Customer from UI - Samreen Koondhar, 26-09-2025
 //        makeCustomerThroughEnum(menu);
 
@@ -2209,6 +2210,32 @@ private void makeRaastAccessTokenMenuThroughEnum(NaviMenu menu){
 //    }
 //
 
+    // Samreen Koondhar: Added Duplicate Request Menu 30-12-2025
+    private void makeDuplicateRequestMenuThroughEnum(NaviMenu menu) {
+
+        EnumCaptions.ViewsEnum duplicateRequestListViewEnum = EnumCaptions.ViewsEnum.DuplicateRequestListView;
+
+        NaviItem duplicateRequestListViewNaviItem = new NaviItem(
+                duplicateRequestListViewEnum.getIcon(),
+                getTranslation(duplicateRequestListViewEnum.getTitle()),
+                duplicateRequestListViewEnum.getKey()
+        );
+        duplicateRequestListViewNaviItem.setVisible(false);
+
+        Icon icon = UIUtils.createTertiaryIcon(VaadinIcon.COPY);
+        icon.setColor("var(--default-secondary-color)");
+
+        NaviItem duplicateRequestParentNaviItem = new NaviItem(icon, getTranslation("main.DuplicateRequest"), null);
+
+        duplicateRequestParentNaviItem.addSubItem(duplicateRequestListViewNaviItem);
+
+        menu.add(duplicateRequestParentNaviItem);
+
+        addNaviItemInMenuIfUserHavePrivilege(menu, duplicateRequestListViewNaviItem,
+                UserSessionUtility.checkUserHasPermission(duplicateRequestListViewEnum.getAccess()));
+
+        duplicateRequestParentNaviItem.setVisible(setParentNaviItemVisibility(menu, duplicateRequestParentNaviItem));
+    }
 
     private void makeChannelMenuThroughEnum(NaviMenu menu){
 

@@ -332,4 +332,44 @@ public class TransactionLogImplementation {
     }
     /// //end//
 
-}
+
+
+    // Samreen Koondhar: Updated Implementation for Duplicate Request with RRN 01-01-2026
+    public List<TransactionLog> findDuplicateRequests(
+            Integer offset,
+            Integer limit,
+            List<GridSortFields> sortFields,
+            String serviceName,
+            String tranType,
+            String raastMsgId,
+            String txnRef,
+            String rrn
+    ) {
+        return this.transactionLogRepository.findDuplicateRequests(
+                serviceName,
+                tranType,
+                raastMsgId,
+                txnRef,
+                rrn,
+                new OffsetBasedPageRequest(offset, limit, Sort.by(BackEndUtils.makeOrderListFromGridSortOrder(sortFields)))
+        );
+    }
+
+    // Samreen Koondhar: Updated Count Implementation for Duplicate Request with RRN 01-01-2026
+    public Integer countDuplicateRequests(
+            String serviceName,
+            String tranType,
+            String raastMsgId,
+            String txnRef,
+            String rrn
+    ) {
+        return this.transactionLogRepository.countDuplicateRequests(
+                serviceName,
+                tranType,
+                raastMsgId,
+                txnRef,
+                rrn
+        );
+    }
+    }
+

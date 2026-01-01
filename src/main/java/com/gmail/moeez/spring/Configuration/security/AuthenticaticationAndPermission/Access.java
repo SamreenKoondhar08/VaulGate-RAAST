@@ -250,6 +250,11 @@ public enum Access {
     ///////////////////////// Hritik Added on 14/6/2023 - End ////////////////////////
 //email huzaifa
 
+
+
+    // Samreen Koondhar: Added Duplicate Request Permissions 30-12-2025
+    VDN_DUPLICATE_REQUEST_SESSION(316, PARENT_NODE, "Duplicate Request"),
+    VDN_DUPLICATE_REQUEST_VIEW(317, VDN_DUPLICATE_REQUEST_SESSION, "Duplicate Request List");
 /// ///////////end ///Samreen
 
 
@@ -383,7 +388,7 @@ public enum Access {
 
 
 
-//    Edited: Max Value -> 315
+//    Edited: Max Value -> 317
 
     ;
 
