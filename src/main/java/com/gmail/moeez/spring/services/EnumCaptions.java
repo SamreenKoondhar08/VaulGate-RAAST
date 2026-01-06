@@ -35,6 +35,7 @@ import com.gmail.moeez.spring.ui.views.MerchantActivityLogout.MWMerchantActivity
 import com.gmail.moeez.spring.ui.views.Merchants.MWMerchant.MWMerchantsListView;
 import com.gmail.moeez.spring.ui.views.Merchants.MWMerchantSession.MWMerchantsSessionListView;
 import com.gmail.moeez.spring.ui.views.NotificationsConfig.NotificationsConfigListView;
+import com.gmail.moeez.spring.ui.views.RequestForCancellation.RequestForCancellationListView;
 import com.gmail.moeez.spring.ui.views.SDC.MWSDC.MWSDCListView;
 import com.gmail.moeez.spring.ui.views.SDC.MWSDCSession.MWSDCSessionListView;
 import com.gmail.moeez.spring.ui.views.SMSConfiguration.SMSConfigListView;
@@ -75,7 +76,7 @@ public class EnumCaptions {
         ///////////////////////// Samreen Koondhar Added on 29/09/2025 - Start  //////////////////////////////
         SystemConfigurationListView(VaadinIcon.COGS, SystemConfigurationListView.class, "main.SystemConfiguration", Access.VDN_SYSTEM_CONFIG_VIEW, "System Configuration List View"),
         PACSConfigurationListView(VaadinIcon.FILE_TEXT_O, PACSConfigurationListView.class, "main.PACSConfig", Access.VDN_PACS_CONFIG_LIST, "PACS Configuration List View"),
-        RaastFtOutSafListView(VaadinIcon.LIST_UL, RaastFtOutSafListView.class, "main.RaastOutboundLog", Access.VDN_RAAST_SAF_OUT_VIEW, "Raast Fund Transfer Outbound SAF Records"),
+        RaastFtOutSafListView(VaadinIcon.LIST_UL, RaastFtOutSafListView.class, "main.RaastOutboundLog", Access.VDN_RAAST_SAF_OUT_VIEW, "Raast Inquiry Records"),
         RaastFTInTrackerListView(VaadinIcon.SEARCH, RaastFTInTrackerListView.class, "main.RaastInboundTracker", Access.VDN_RAAST_FT_IN_VIEW, "Raast Fund Transfer Inbound Tracker"),
         RaastFTOutTrackerListView(VaadinIcon.SEARCH, RaastFTOutTrackerListView.class, "main.RaastOutboundTracker", Access.VDN_RAAST_FT_OUT_VIEW, "Raast Fund Transfer Outbound Tracker"),
         RaastAccessTokenListView(VaadinIcon.KEY_O, RaastAccessTokenListView.class, "main.RaastAccessToken", Access.VDN_RAAST_ACCESS_TOKEN_VIEW, "Raast Access Token List View"),
@@ -84,6 +85,8 @@ public class EnumCaptions {
         RaastMessageLogListView(VaadinIcon.LIST_UL, RaastMessageLogListView.class, "main.raastmessagelog", Access.VDN_RAAST_MESSAGE_LOG_VIEW,"Raast Reject Code List View"),
         DuplicateRequestListView(VaadinIcon.COPY, DuplicateRequestListView.class, "main.DuplicateRequest", Access.VDN_DUPLICATE_REQUEST_VIEW, "Duplicate Request List View"),
         ///////////////////////// Samreen Koondhar Added on 00/00/2025 - End  //////////////////////////////
+
+        RequestForCancellationListView(VaadinIcon.COPY, RequestForCancellationListView.class, "main.RequestForCancellation", Access.VDN_REQUEST_FOR_CANCELLATION_VIEW, "Request For Cancellation List View"),
 
         //        Moeez Updated, Dated: August 27th 2021, Subject: VT-RAW-202108261
 //        Customers(VaadinIcon.USER_CHECK,  MWCustomerListView.class ,"main.MWCustomer", Access.VDN_MW_CUSTOMER_LIST,"MWCustomer"),

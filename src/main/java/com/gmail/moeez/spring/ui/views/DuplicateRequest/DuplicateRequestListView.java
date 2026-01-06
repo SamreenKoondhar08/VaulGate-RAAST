@@ -86,7 +86,7 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
     private TransactionLog selectedLog;
 
     // Samreen Koondhar: Excel Column mapping 01-01-2026
-    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
+    private static final Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(
             new LinkedHashMap<String, String>() {{
                 put("serviceName", "Service Name");
                 put("raastMsgId", "Raast Msg ID");
@@ -95,10 +95,6 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
                 put("apiName", "API Name");
                 put("mobileNumber", "Mobile Number");
             }}
-    );
-
-    private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
-            new java.util.ArrayList<>(EXCEL_COLUMNS_MAP.keySet())
     );
 
     public DuplicateRequestListView(TransactionLogImplementation transactionLogImplementation) {
@@ -195,7 +191,8 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
 
             if (response != null &&
                     (EnumCaptions.TransactionResponseCodeEnum.APPROVED.getKey().equals(response.getRespcode()) ||
-                            EnumCaptions.TransactionResponseCodeEnum.AGENT_APPROVED.getKey().equals(response.getRespcode()))) {
+                            EnumCaptions.TransactionResponseCodeEnum.AGENT_APPROVED.getKey().equals(response.getRespcode()) ||
+                             "200".equals(response.getRespcode()))) {
 
                 Logger.info("Duplicate Request Successful for RRN: " + log.getRrn());
                 presentSuccessfulNotification();
@@ -1785,7 +1782,7 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
 
    
 // Samreen Koondhar: Updated with all required columns for Bulk Download 01-01-2026
-    private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP_INTERNAL = new LinkedHashMap<String, String>() {{
+    private static final Map<String, String> EXCEL_COLUMNS_MAP_INTERNAL = new LinkedHashMap<String, String>() {{
 
         // --- Standard TransactionLog Fields ---
         put("rrn", "TransactionLog.rrn");
@@ -1882,6 +1879,11 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
         put("purposeOfTxn", "TransactionLog.purposeOfTxn");
         put("mapId", "TransactionLog.mapId");
     }};
+
+    private static final List<String> EXCEL_COLUMNS_ORDER = Collections.unmodifiableList(
+        new java.util.ArrayList<>(EXCEL_COLUMNS_MAP_INTERNAL.keySet())
+    );
+
     // Samreen Koondhar: Updated handleBulkDownloadClick to support all columns and filters 01-01-2026
     private void handleBulkDownloadClick() {
         try {
@@ -1911,12 +1913,12 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
                     // Header Style
                     Font headerFont = workbook.createFont();
                     headerFont.setBold(true);
-                    org.apache.poi.ss.usermodel.CellStyle headerCellStyle = workbook.createCellStyle();
+                    CellStyle headerCellStyle = workbook.createCellStyle();
                     headerCellStyle.setFont(headerFont);
 
                     // Decimal Style for Amounts
-                    org.apache.poi.ss.usermodel.DataFormat format = workbook.createDataFormat();
-                    org.apache.poi.ss.usermodel.CellStyle decimalStyle = workbook.createCellStyle();
+                    DataFormat format = workbook.createDataFormat();
+                    CellStyle decimalStyle = workbook.createCellStyle();
                     decimalStyle.setDataFormat(format.getFormat("0.00"));
 
                     Class<?> clazz = TransactionLog.class;
@@ -1925,8 +1927,8 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
                     Row headerRow = sheet.createRow(0);
                     int colNumHeader = 0;
                     for (String fieldName : EXCEL_COLUMNS_ORDER) {
-                        String translationKey = EXCEL_COLUMNS_MAP.get(fieldName);
-                        org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(colNumHeader++);
+                        String translationKey = EXCEL_COLUMNS_MAP_INTERNAL.get(fieldName);
+                        Cell cell = headerRow.createCell(colNumHeader++);
                         cell.setCellValue(getTranslation(translationKey));
                         cell.setCellStyle(headerCellStyle);
                     }

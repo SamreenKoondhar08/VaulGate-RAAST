@@ -1401,6 +1401,9 @@ public class MainLayout extends FlexBoxLayout
         makeRaastRejectCodeMenuThroughEnum(menu);
         makeRaastMessageLogMenuThroughEnum(menu);
         makeDuplicateRequestMenuThroughEnum(menu);
+
+		makeRequestForCancellationMenuThroughEnum(menu);
+
 // Removed Customer from UI - Samreen Koondhar, 26-09-2025
 //        makeCustomerThroughEnum(menu);
 
@@ -2236,6 +2239,33 @@ private void makeRaastAccessTokenMenuThroughEnum(NaviMenu menu){
 
         duplicateRequestParentNaviItem.setVisible(setParentNaviItemVisibility(menu, duplicateRequestParentNaviItem));
     }
+
+	//MFahad Adding:
+	private void makeRequestForCancellationMenuThroughEnum(NaviMenu menu) {
+
+		EnumCaptions.ViewsEnum requestForCancellationListViewEnum = EnumCaptions.ViewsEnum.RequestForCancellationListView;
+
+		NaviItem requestForCancellationListViewNaviItem = new NaviItem(
+			requestForCancellationListViewEnum.getIcon(),
+			getTranslation(requestForCancellationListViewEnum.getTitle()),
+			requestForCancellationListViewEnum.getKey()
+		);
+		requestForCancellationListViewNaviItem.setVisible(false);
+
+		Icon icon = UIUtils.createTertiaryIcon(VaadinIcon.COPY);
+		icon.setColor("var(--default-secondary-color)");
+
+		NaviItem requestForCancellationParentNaviItem = new NaviItem(icon, getTranslation("main.RequestForCancellation"), null);
+
+		requestForCancellationParentNaviItem.addSubItem(requestForCancellationListViewNaviItem);
+
+		menu.add(requestForCancellationParentNaviItem);
+
+		addNaviItemInMenuIfUserHavePrivilege(menu, requestForCancellationListViewNaviItem,
+			UserSessionUtility.checkUserHasPermission(requestForCancellationListViewEnum.getAccess()));
+
+		requestForCancellationParentNaviItem.setVisible(setParentNaviItemVisibility(menu, requestForCancellationParentNaviItem));
+	}
 
     private void makeChannelMenuThroughEnum(NaviMenu menu){
 

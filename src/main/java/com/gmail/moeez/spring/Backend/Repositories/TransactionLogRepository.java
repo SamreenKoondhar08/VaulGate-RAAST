@@ -330,4 +330,37 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
             @Param("txnRef") String txnRef,
             @Param("rrn") String rrn
     );
+
+
+    @Query(value = "SELECT * FROM ws_log WHERE servicename IN ('RaastFundsTransferIn') " +
+        "AND respcode = '00' AND (CANCEL_REQ_SUBMITTED is null OR CANCEL_REQ_SUBMITTED = '0') " +
+        "AND (:serviceName IS NULL OR SERVICENAME LIKE '%' || :serviceName || '%') " +
+        "AND (:tranType IS NULL OR TRANTYPE LIKE '%' || :tranType || '%') " +
+        "AND (:raastMsgId IS NULL OR RAAST_MSG_ID LIKE '%' || :raastMsgId || '%') " +
+        "AND (:txnRef IS NULL OR TXNREFNUM LIKE '%' || :txnRef || '%') " +
+        "AND (:rrn IS NULL OR RRN LIKE '%' || :rrn || '%') " +
+        "ORDER BY id DESC", nativeQuery = true)
+    List<TransactionLog> findRequestsForCancellation(
+        @Param("serviceName") String serviceName,
+        @Param("tranType") String tranType,
+        @Param("raastMsgId") String raastMsgId,
+        @Param("txnRef") String txnRef,
+        @Param("rrn") String rrn,
+        Pageable pageable
+    );
+
+    @Query(value = "SELECT count(*) FROM ws_log WHERE servicename IN ('RaastFundsTransferIn') " +
+        "AND respcode = '00' AND (CANCEL_REQ_SUBMITTED is null OR CANCEL_REQ_SUBMITTED = '0') " +
+        "AND (:serviceName IS NULL OR SERVICENAME LIKE '%' || :serviceName || '%') " +
+        "AND (:tranType IS NULL OR TRANTYPE LIKE '%' || :tranType || '%') " +
+        "AND (:raastMsgId IS NULL OR RAAST_MSG_ID LIKE '%' || :raastMsgId || '%') " +
+        "AND (:txnRef IS NULL OR TXNREFNUM LIKE '%' || :txnRef || '%') " +
+        "AND (:rrn IS NULL OR RRN LIKE '%' || :rrn || '%')", nativeQuery = true)
+    Integer countRequestsForCancellation(
+        @Param("serviceName") String serviceName,
+        @Param("tranType") String tranType,
+        @Param("raastMsgId") String raastMsgId,
+        @Param("txnRef") String txnRef,
+        @Param("rrn") String rrn
+    );
 }

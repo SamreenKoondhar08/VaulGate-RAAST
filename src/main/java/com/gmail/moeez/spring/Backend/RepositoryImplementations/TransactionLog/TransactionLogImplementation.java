@@ -371,5 +371,43 @@ public class TransactionLogImplementation {
                 rrn
         );
     }
+
+
+    //MFahad 02/01/2026: Adding for Request for Cancellation Module
+    public List<TransactionLog> findRequestsForCancellation(
+        Integer offset,
+        Integer limit,
+        List<GridSortFields> sortFields,
+        String serviceName,
+        String tranType,
+        String raastMsgId,
+        String txnRef,
+        String rrn
+    ) {
+        return this.transactionLogRepository.findRequestsForCancellation(
+            serviceName,
+            tranType,
+            raastMsgId,
+            txnRef,
+            rrn,
+            new OffsetBasedPageRequest(offset, limit, Sort.by(BackEndUtils.makeOrderListFromGridSortOrder(sortFields)))
+        );
     }
+
+    public Integer countRequestsForCancellation(
+        String serviceName,
+        String tranType,
+        String raastMsgId,
+        String txnRef,
+        String rrn
+    ) {
+        return this.transactionLogRepository.countRequestsForCancellation(
+            serviceName,
+            tranType,
+            raastMsgId,
+            txnRef,
+            rrn
+        );
+    }
+}
 

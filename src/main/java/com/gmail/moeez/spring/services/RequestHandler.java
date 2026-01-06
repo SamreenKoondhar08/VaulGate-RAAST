@@ -48,7 +48,8 @@ public class RequestHandler {
 //    public static final String TransactionApproved = "00";
 
     private TranslationProvider translationProvider = new TranslationProvider();
-    private final String ENCRYPT_KEY = "DL4ZJ0ZqiqOPSSIlEB2dSQ+H1n1A5sFRDXgpADedKzgL2lgc+SrvM959RqG7UPqC9hq9wv+beu0JYSq5IpcEfcmyxNfWQENQrYxW5hk46lOoOJ1QJopQR7tKT5pQPF81";
+//    private final String ENCRYPT_KEY = "DL4ZJ0ZqiqOPSSIlEB2dSQ+H1n1A5sFRDXgpADedKzgL2lgc+SrvM959RqG7UPqC9hq9wv+beu0JYSq5IpcEfcmyxNfWQENQrYxW5hk46lOoOJ1QJopQR7tKT5pQPF81";
+    private final String ENCRYPT_KEY = "3lm3l90cwIo9LANfqnF1lOVeWvcvCyg2/hsJ5sBm/ar/tRpbNFD2DMjQK3eA96c3+09pLVx2j7TabsCOrgbdZ+rgUROEibfNh6+ElPLl14e0YSG6ZyuZBbOk/0Y7UNY4";
     private final String ENCRYPT_KEY_RESEND = "gHcm4/La6Cs34fvA8SkfsrMD71LA6wSA9ewIYoMtraAFj0TDvzjb37Ok4W/DTtUC1hSr4WLilpzB+AKBkOEsOg8Yljrkp00NvXBrovojwLHuccdyRLa3KBe3O9vI/kuU";
     private final String ENCRYPT_KEY_SEND_SECURITY_QUESTIONS = "HxigAS9s8pidBb/01rXYSA9toiXW/ENAF1duhiuivR5icIMnVewL5YmevIruC+PIxuv9+4r+KAXye71ILPG5BVVLSS+sI25JslfHnikNFq1t/Oo1qUttMRezd88ae3zT";
 
@@ -1211,7 +1212,6 @@ public class RequestHandler {
     }
 
 
-
     // Samreen Koondhar: Updated RequestDuplicate API mapping 01-01-2026
     public AgentPortalWsEntity requestDuplicateAPICall(TransactionLog transactionLog) {
         notification.setDuration(10000);
@@ -1226,10 +1226,11 @@ public class RequestHandler {
             // Samreen Koondhar: Setting payload as per user requirement 01-01-2026
             this.agentPortalWsEntity.setEpstrantype("RequestDuplicate");
             this.agentPortalWsEntity.setChannelid("9954");
-            this.agentPortalWsEntity.setTranrefnumber(transactionLog.getTxnRefNumber() );
+
+            this.agentPortalWsEntity.setTranrefnumber("RD"+transactionLog.getTxnRefNumber());
             this.agentPortalWsEntity.setTransdatetime(transactionLog.getTranDateTime());
-            this.agentPortalWsEntity.setOrigdataelement(transactionLog.getOrigDataElement());
-            this.agentPortalWsEntity.setOriginalapi("RaastFundsTransferOut");
+            this.agentPortalWsEntity.setOrigdataelement(transactionLog.getTxnRefNumber());
+            this.agentPortalWsEntity.setOriginalapi(transactionLog.getServiceName());
             this.agentPortalWsEntity.setEncryptkey(ENCRYPT_KEY);
 
             this.agentPortalWsEntity = webResource.type(MediaType.APPLICATION_JSON)
@@ -1243,7 +1244,8 @@ public class RequestHandler {
 
             if (this.agentPortalWsEntity.getRespcode() == null ||
                     (!(this.agentPortalWsEntity.getRespcode().equals(EnumCaptions.TransactionResponseCodeEnum.AGENT_APPROVED.getKey()))
-                            && !(this.agentPortalWsEntity.getRespcode().equals(EnumCaptions.TransactionResponseCodeEnum.APPROVED.getKey())))
+                            && !(this.agentPortalWsEntity.getRespcode().equals(EnumCaptions.TransactionResponseCodeEnum.APPROVED.getKey()))
+                            && !(this.agentPortalWsEntity.getRespcode().equals("200")))
             ) {
                 handleResponseCodes(this.agentPortalWsEntity);
             }
@@ -1259,21 +1261,53 @@ public class RequestHandler {
         return this.agentPortalWsEntity;
     }
 
+    public AgentPortalWsEntity requestForCancellationAPICall(TransactionLog transactionLog) {
+        notification.setDuration(10000);
+        this.agentPortalWsEntity = new AgentPortalWsEntity();
+        client = Client.create();
+        client.setConnectTimeout(connectionTimeout);
+        client.setReadTimeout(connectionReadTimeout);
 
+        try {
+            WebResource webResource = client.resource(apiServiceGateway + this.portalProperties.getPropertyValue("middleware.requestForCancellation"));
 
+            this.agentPortalWsEntity.setEpstrantype("RequestForCancellation");
+            this.agentPortalWsEntity.setChannelid("9954");
 
+            this.agentPortalWsEntity.setTranrefnumber("RC"+transactionLog.getTxnRefNumber());
+            this.agentPortalWsEntity.setTransdatetime(transactionLog.getTranDateTime());
+            this.agentPortalWsEntity.setOrigdataelement(transactionLog.getTxnRefNumber());
+            this.agentPortalWsEntity.setOriginalapi(transactionLog.getServiceName());
+            this.agentPortalWsEntity.setEncryptkey(ENCRYPT_KEY);
 
+            Logger.info("Request For Cancellation API Call Payload: "+new ObjectMapper().writeValueAsString(this.agentPortalWsEntity));
 
+            this.agentPortalWsEntity = webResource.type(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .post(AgentPortalWsEntity.class, this.agentPortalWsEntity);
 
+            ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+            String json = ow.writeValueAsString(this.agentPortalWsEntity);
+            Logger.info("json object: "+json);
+            Logger.info("URI: "+String.valueOf(webResource.getURI()));
 
+            if (this.agentPortalWsEntity.getRespcode() == null ||
+                (!(this.agentPortalWsEntity.getRespcode().equals(EnumCaptions.TransactionResponseCodeEnum.AGENT_APPROVED.getKey()))
+                    && !(this.agentPortalWsEntity.getRespcode().equals(EnumCaptions.TransactionResponseCodeEnum.APPROVED.getKey()))
+                    && !(this.agentPortalWsEntity.getRespcode().equals("200")))
+            ) {
+                handleResponseCodes(this.agentPortalWsEntity);
+            }
 
-
-
-
-
-
-
-
+            return agentPortalWsEntity;
+        } catch (Exception e) {
+            this.agentPortalWsEntity.setRespcode("TIMEOUT1000");
+            Logger.error("Error in requestForCancellation : \n" + ExceptionUtils.getStackTrace(e));
+        } finally {
+            client.destroy();
+        }
+        return this.agentPortalWsEntity;
+    }
 
 
 

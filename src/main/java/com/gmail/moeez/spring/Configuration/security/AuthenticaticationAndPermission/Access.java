@@ -55,8 +55,8 @@ public enum Access {
     VDN_PACS_CONFIG_EDIT(280, VDN_PACS_CONFIG_LIST, "PACS Configuration Edit"),
 
     // --- RaastFtOutSafListView Access Permissions ---
-    VDN_RAAST_SAF_OUT_SESSION(281, PARENT_NODE, "Raast SAF Outbound Log"),
-    VDN_RAAST_SAF_OUT_VIEW(282, VDN_RAAST_SAF_OUT_SESSION, "Raast Outbound Log View"),
+    VDN_RAAST_SAF_OUT_SESSION(281, PARENT_NODE, "Raast Inquiry Records"),
+    VDN_RAAST_SAF_OUT_VIEW(282, VDN_RAAST_SAF_OUT_SESSION, "Raast Inquiry Records"),
 
     // --- RaastFTInTrackerListView Access Permissions ---
     VDN_RAAST_FT_IN_SESSION(283, PARENT_NODE, "Raast Inbound Tracker Log"),
@@ -254,8 +254,13 @@ public enum Access {
 
     // Samreen Koondhar: Added Duplicate Request Permissions 30-12-2025
     VDN_DUPLICATE_REQUEST_SESSION(316, PARENT_NODE, "Duplicate Request"),
-    VDN_DUPLICATE_REQUEST_VIEW(317, VDN_DUPLICATE_REQUEST_SESSION, "Duplicate Request List");
-/// ///////////end ///Samreen
+    VDN_DUPLICATE_REQUEST_VIEW(317, VDN_DUPLICATE_REQUEST_SESSION, "Duplicate Request List"),
+    /// ///////////end ///Samreen
+
+
+    VDN_REQUEST_FOR_CANCELLATION(318, PARENT_NODE, "Request For Cancellation"),
+    VDN_REQUEST_FOR_CANCELLATION_VIEW(319, VDN_REQUEST_FOR_CANCELLATION, "Request For Cancellation List");
+
 
 
 //    VDN_SECURITY_QUESTIONS(142, PARENT_NODE, "Security Questions"),
@@ -388,7 +393,7 @@ public enum Access {
 
 
 
-//    Edited: Max Value -> 317
+//    Edited: Max Value -> 319
 
     ;
 

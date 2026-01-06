@@ -747,6 +747,9 @@ public class TransactionLog extends BaseEntity<Long> {
     @Column(name = "MAP_ID", length = 50)
     private String mapId;
 
+    @Column(name = "CANCEL_REQ_SUBMITTED")
+    private String cancelReqSubmitted;
+
     //end //Samreen Koondhar
 //    public DateTime getDateTimeObject(String stringDate) {
 //        if(stringDate == null){return null;}
@@ -2640,6 +2643,14 @@ public class TransactionLog extends BaseEntity<Long> {
 
     public void setMapId(String mapId) {
         this.mapId = mapId;
+    }
+
+    public String getCancelReqSubmitted(){
+        return this.cancelReqSubmitted;
+    }
+
+    public void setCancelReqSubmitted(String cancelReqSubmitted){
+        this.cancelReqSubmitted = cancelReqSubmitted;
     }
 
     //end// Samreen Koondhar
