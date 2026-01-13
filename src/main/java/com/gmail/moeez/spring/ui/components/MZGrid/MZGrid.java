@@ -36,13 +36,12 @@ import java.io.ByteArrayInputStream;
 import java.util.function.Supplier;
 import java.io.InputStream;
 
-
 @CssImport(value = "./styles/styles.css")
 public class MZGrid extends FlexBoxLayout{
     private PaginatedGrid grid;
     private Integer PageSize = 10;
     private TextField numberOfRecordsInput;
-   public Button DownloadExcelFileButton;
+    public Button DownloadExcelFileButton;
     private FlexBoxLayout TableHeader;
     private FlexBoxLayout MZGridWithHeader = new FlexBoxLayout();
     private FlexBoxLayout NoRecordsBox = new FlexBoxLayout();
@@ -335,11 +334,9 @@ public class MZGrid extends FlexBoxLayout{
         }
     }
 
-
     public void setExcelFileName(String excelFileName) {
         this.excelFileName = excelFileName;
     }
-
 
     public String getExcelFileName() {
         return excelFileName;
@@ -347,30 +344,30 @@ public class MZGrid extends FlexBoxLayout{
 
 
     /// /Added By Samreen koondhar 04/11/2025//////////start
-public void downloadAllAsExcel(
-        String excelFileName,
-        Supplier<InputStream> excelGeneratorSupplier
-) {
-    try {
+    public void downloadAllAsExcel(
+            String excelFileName,
+            Supplier<InputStream> excelGeneratorSupplier
+    ) {
+        try {
 
-        StreamResource streamResource = new StreamResource(excelFileName + "_All_Record.xlsx", () -> {
-            try {
-                return excelGeneratorSupplier.get();
-            } catch (Exception e) {
-                e.printStackTrace();
-                return new ByteArrayInputStream(new byte[0]);
-            }
-        });
+            StreamResource streamResource = new StreamResource(excelFileName + "_All_Records.xlsx", () -> {
+                try {
+                    return excelGeneratorSupplier.get();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    return new ByteArrayInputStream(new byte[0]);
+                }
+            });
 
-        final StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(streamResource);
-        UI.getCurrent().getPage().setLocation(registration.getResourceUri());
+            final StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(streamResource);
+            UI.getCurrent().getPage().setLocation(registration.getResourceUri());
 
-    } catch (Exception e) {
-        e.printStackTrace();
-        Notification.show(getTranslation("main.DownloadErrorOccurred"), 3000, Notification.Position.BOTTOM_END);
+        } catch (Exception e) {
+            e.printStackTrace();
+            Notification.show(getTranslation("main.DownloadErrorOccurred"), 3000, Notification.Position.BOTTOM_END);
+        }
     }
-}
 
-/// //end //
+    /// //end //
 
 }

@@ -114,7 +114,7 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
 
     @Override
     protected void onAttach(AttachEvent attachEvent) {
-        UI.getCurrent().getPage().setTitle(getTranslation("RequestForCancellation"));
+        UI.getCurrent().getPage().setTitle(getTranslation("main.RequestForCancellation"));
         try {
             this.mzGrid = new MZGrid();
             super.onAttach(attachEvent);
@@ -169,7 +169,7 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
     private Component createMZGrid() {
         this.mzGrid = new MZGrid(createGrid(), this.PageSize);
         this.mzGrid.getMZGridWithHeader().setVisible(false);
-        this.mzGrid.setExcelFileName("Requests_For_Cancellation.xlsx");
+        this.mzGrid.setExcelFileName("Request_For_Cancellation_List.xlsx");
         this.mzGrid.getDownloadExcelFileButton().addClickListener(event -> this.makeExcelFile());
 
         // Samreen Koondhar: Adding Bulk Download Button 01-01-2026
@@ -285,7 +285,7 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
         Header mobileNumberHeader = new Header();
         mobileNumberHeader.addClassName("form-header");
         mobileNumberHeader.setText(getTranslation("TransactionLog.mobileNumber"));
-        Grid.Column mobileNumber = grid.addColumn(TransactionLog::getMobileNumber)
+        Grid.Column mobileNumber = grid.addColumn(transactionLog -> transactionLog.getMobileNumber() != null ? transactionLog.getMobileNumber() : "NA")
                 .setAutoWidth(true)
                 .setHeader(mobileNumberHeader)
                 .setFlexGrow(0)
@@ -320,14 +320,13 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
         Header apiNameHeader = new Header();
         apiNameHeader.addClassName("form-header");
         apiNameHeader.setText(getTranslation("TransactionLog.apiName"));
-        Grid.Column apiName = grid.addColumn(TransactionLog::getApiName)
+        Grid.Column apiName = grid.addColumn(transactionLog -> transactionLog.getApiName() != null ? transactionLog.getApiName() : "NA")
                 .setAutoWidth(true)
                 .setHeader(apiNameHeader)
                 .setFlexGrow(0)
                 .setTextAlign(ColumnTextAlign.END);
         apiName.setKey("apiName").setResizable(true);
         apiName.setSortProperty("apiName");
-
 
 
         Header billerHeader = new Header();
@@ -718,7 +717,7 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
                                         .toLocalDateTime() :
                                 null,
 
-                        java.time.format.DateTimeFormatter.ofPattern("MMM dd, YYYY HH:mm:ss").withLocale(new Locale("en")))) // Aap apna desired format de sakte hain
+                        java.time.format.DateTimeFormatter.ofPattern("MMM dd, YYYY HH:mm:ss").withLocale(new Locale("en"))))     // Aap apna desired format de sakte hain
                 .setAutoWidth(true)
                 .setHeader(paymentCreditDateTimeHeader)
                 .setFlexGrow(0)
@@ -1509,7 +1508,7 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
 
     private void makeExcelFile() {
         try {
-            Logger.info("Making Excel File For Download Grid(TransactionLogListView) \n");
+            Logger.info("Making Excel File For Download Grid(RequestForCancellationListView) \n");
 
             List<TransactionLog> transactionLogList = grid.getDataProvider()
                     .fetch(new Query<>())
@@ -1518,7 +1517,9 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
             XSSFWorkbook workbook = new XSSFWorkbook();
 
             XSSFSheet sheet = workbook.createSheet("grid");
-            String[] columns = {getTranslation("TransactionLog.rrn"),
+            String[] columns = {
+
+                    getTranslation("TransactionLog.rrn"),
                     getTranslation("TransactionLog.origDataElement"),
                     getTranslation("TransactionLog.mobileNumber"),
                     getTranslation("TransactionLog.transactionType"),
@@ -1675,6 +1676,9 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
                 row.createCell(index++).setCellValue(data.getIsPaymentReceived() != null && data.getIsPaymentReceived() == 1 ? "Yes" : "No");
                 row.createCell(index++).setCellValue(data.getIsPaymentStatusSent() != null && data.getIsPaymentStatusSent() == 1 ? "Yes" : "No");
 
+                SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, YYYY HH:mm:ss");
+                row.createCell(index++).setCellValue(data.getPaymentCreditDateTime() != null ? sdf.format(data.getPaymentCreditDateTime()) : "NA");
+
 //                // PAYMENT_CREDIT_DATE_TIME
 //                row.createCell(index++).setCellValue(data.getPaymentCreditDateTime() != null ? UIUtils.getLocalDateTimeString(data.getPaymentCreditDateTime()) : "NA");
 
@@ -1747,7 +1751,7 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
 
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
-                    new StreamResource("TransactionLog.xlsx",  new InputStreamFactory() {
+                    new StreamResource("Requests_For_Cancellation_Bulk_List.xlsx",  new InputStreamFactory() {
                         @Override
                         public InputStream createInputStream() {
                             return new ByteArrayInputStream(bytes);
@@ -1758,13 +1762,15 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
 
         }
         catch (FileNotFoundException e) {
-            Logger.error("Error in Downloading File(TransactionLogListView): \n" + ExceptionUtils.getStackTrace(e));
+            Logger.error("Error in Downloading File(RequestForCancellationListView): \n" + ExceptionUtils.getStackTrace(e));
         } catch (IOException e) {
-            Logger.error("Error in Downloading File(TransactionLogListView): \n" + ExceptionUtils.getStackTrace(e));
+            Logger.error("Error in Downloading File(RequestForCancellationListView): \n" + ExceptionUtils.getStackTrace(e));
         } catch (Exception e) {
-            Logger.error("Error in Downloading File(TransactionLogListView): \n" + ExceptionUtils.getStackTrace(e));
+            Logger.error("Error in Downloading File(RequestForCancellationListView): \n" + ExceptionUtils.getStackTrace(e));
         }
     }
+
+
 
     private byte[] convertToByteArray(XSSFWorkbook workbook) throws Exception{
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
@@ -1953,7 +1959,11 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
                                 else if (fieldName.equals("billerName")) {
                                     cellValue = item.getBillerName() != null ? item.getBillerName() : "NA";
                                 }
-                                // 3. Special Handling: Boolean/Integer Status Fields (Yes/No)
+                                // 3. Channel Name
+                                else if (fieldName.equals("channel")) {
+                                    cellValue = item.getChannel() != null ? item.getChannel().getChannelName() : "NA";
+                                }
+                                // 4. Special Handling: Boolean/Integer Status Fields (Yes/No)
                                 else if (fieldName.startsWith("isPayment") || fieldName.startsWith("isReversal") || fieldName.startsWith("isAlias")) {
                                     Field field = findField(clazz, fieldName);
                                     field.setAccessible(true);
@@ -1966,7 +1976,7 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
                                         cellValue = "No";
                                     }
                                 }
-                                // 4. Default Handling: Reflection
+                                // 5. Default Handling: Reflection
                                 else {
                                     Field field = findField(clazz, fieldName);
                                     field.setAccessible(true);
@@ -2013,7 +2023,7 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
                 }
             };
 
-            this.mzGrid.downloadAllAsExcel("Requests_For_Cancellation_Report.xlsx", excelGenerator::get);
+            this.mzGrid.downloadAllAsExcel("Requests_For_Cancellation_Report", excelGenerator::get);
 
         } catch (Exception e) {
             Logger.error("Download Error: " + e.getLocalizedMessage());

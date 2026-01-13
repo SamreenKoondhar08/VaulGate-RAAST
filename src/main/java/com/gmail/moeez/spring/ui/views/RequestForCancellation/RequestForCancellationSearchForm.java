@@ -113,7 +113,7 @@ public class RequestForCancellationSearchForm extends FormLayout {
                     }
                     secLog(UserAction.SEARCH, requestForCancellationFilter);
 
-                    if (this.mzGrid != null && this.mzGrid.getMZGridWithHeader() != null) {
+                    if (this.mzGrid != null && this.mzGrid.getMZGridWithHeader() != null && !this.mzGrid.getNoRecordsBox().isVisible()) {
                         this.mzGrid.getMZGridWithHeader().setVisible(true);
                     }
                 } else {

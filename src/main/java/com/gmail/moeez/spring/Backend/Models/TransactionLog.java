@@ -7,6 +7,7 @@ import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.DynamicUpdate;
 
 import javax.persistence.*;
+import java.util.Date;
 
 /**
  * Created by HP on 10/01/2019.
@@ -568,7 +569,7 @@ public class TransactionLog extends BaseEntity<Long> {
     private Integer isPaymentStatusSent;
 
     @Column(name = "PAYMENT_CREDIT_DATE_TIME")
-    private java.util.Date paymentCreditDateTime;
+    private Date paymentCreditDateTime;
 
     @Column(name = "SRC_ACCOUNT_TITLE")
     private String srcAccountTitle;
@@ -2128,11 +2129,11 @@ public class TransactionLog extends BaseEntity<Long> {
     }
 
     // PAYMENT_CREDIT_DATE_TIME
-    public java.util.Date getPaymentCreditDateTime() {
+    public Date getPaymentCreditDateTime() {
         return paymentCreditDateTime;
     }
 
-    public void setPaymentCreditDateTime(java.util.Date paymentCreditDateTime) {
+    public void setPaymentCreditDateTime(Date paymentCreditDateTime) {
         this.paymentCreditDateTime = paymentCreditDateTime;
     }
 

@@ -2658,23 +2658,24 @@ public class RequestHandler {
 
         //Response Code Management Block
 
-        //When no response recieved
+        //When no response received
         if (agentPortalWsEntity.getRespcode() == null || agentPortalWsEntity.getRespcode().equals("")) {
-            notification.setText("ResponseCode.UnfortunatelyErrorOccured");
+            notification.setText(this.translationProvider.getTranslation("ResponseCode.UnfortunatelyErrorOccured", ENGLISH));
             notification.setOpened(true);
         }
 
         //When session logout response recieved
         if (agentPortalWsEntity.getRespcode().equals(EnumCaptions.TransactionResponseCodeEnum.AGENT_SESSION_EXPIRED.getKey())) {
-            notification.setText("ResponseCode.RequestTimeOut");
+            notification.setText(this.translationProvider.getTranslation("ResponseCode.RequestTimeOut", ENGLISH));
 //            logoutAPICall();
             SecurityUtils.logOut();
             notification.setOpened(true);
-        } else {
-//            notification.setText(UI.getCurrent().getTranslation(EnumCaptions.TransactionResponseCodeEnum.valueOfKey(agentPortalWsEntity.getRespcode()).getName()));
-//            notification.setText(this.translationProvider.getTranslation(EnumCaptions.TransactionResponseCodeEnum.valueOfKey(agentPortalWsEntity.getRespcode()).getName(), ENGLISH));
-            notification.setOpened(true);
         }
+//        } else {
+////            notification.setText(UI.getCurrent().getTranslation(EnumCaptions.TransactionResponseCodeEnum.valueOfKey(agentPortalWsEntity.getRespcode()).getName()));
+////            notification.setText(this.translationProvider.getTranslation(EnumCaptions.TransactionResponseCodeEnum.valueOfKey(agentPortalWsEntity.getRespcode()).getName(), ENGLISH));
+//            notification.setOpened(true);
+//        }
 
         //Ending Block
 //        notification.setOpened(true);

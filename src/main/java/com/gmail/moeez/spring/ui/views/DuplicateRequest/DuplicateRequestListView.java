@@ -112,7 +112,7 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
 
     @Override
     protected void onAttach(AttachEvent attachEvent) {
-        UI.getCurrent().getPage().setTitle(getTranslation("DuplicateRequest"));
+        UI.getCurrent().getPage().setTitle(getTranslation("main.DuplicateRequest"));
         try {
             this.mzGrid = new MZGrid();
             super.onAttach(attachEvent);
@@ -142,7 +142,7 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
             }
         });
 
-        detailsDrawerHeader = new DetailsDrawerHeader(getTranslation("DuplicateRequest"), this.tabs);
+        detailsDrawerHeader = new DetailsDrawerHeader(getTranslation("main.DuplicateRequest"), this.tabs);
         detailsDrawerHeader.addCloseListener(e -> detailsDrawer.hide());
         detailsDrawer.setHeader(detailsDrawerHeader);
         detailsDrawer.setOverflow(Overflow.AUTO);
@@ -217,6 +217,8 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
         }
     }
     //////////////////////////////////
+
+
     private PaginatedGrid createGrid() {
         this.grid = new PaginatedGrid<>();
 
@@ -287,7 +289,7 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
         Header mobileNumberHeader = new Header();
         mobileNumberHeader.addClassName("form-header");
         mobileNumberHeader.setText(getTranslation("TransactionLog.mobileNumber"));
-        Grid.Column mobileNumber = grid.addColumn(TransactionLog::getMobileNumber)
+        Grid.Column mobileNumber = grid.addColumn(transactionLog -> transactionLog.getMobileNumber() != null ? transactionLog.getMobileNumber() : "NA")
                 .setAutoWidth(true)
                 .setHeader(mobileNumberHeader)
                 .setFlexGrow(0)
@@ -322,7 +324,7 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
         Header apiNameHeader = new Header();
         apiNameHeader.addClassName("form-header");
         apiNameHeader.setText(getTranslation("TransactionLog.apiName"));
-        Grid.Column apiName = grid.addColumn(TransactionLog::getApiName)
+        Grid.Column apiName = grid.addColumn(transactionLog -> transactionLog.getApiName() != null ? transactionLog.getApiName() : "NA")
                 .setAutoWidth(true)
                 .setHeader(apiNameHeader)
                 .setFlexGrow(0)
@@ -1507,11 +1509,9 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
         secLog(UserAction.VIEW, log);
     }
 
-
-
     private void makeExcelFile() {
         try {
-            Logger.info("Making Excel File For Download Grid(TransactionLogListView) \n");
+            Logger.info("Making Excel File For Download Grid(DuplicateRequestList) \n");
 
             List<TransactionLog> transactionLogList = grid.getDataProvider()
                     .fetch(new Query<>())
@@ -1677,6 +1677,9 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
                 row.createCell(index++).setCellValue(data.getIsPaymentReceived() != null && data.getIsPaymentReceived() == 1 ? "Yes" : "No");
                 row.createCell(index++).setCellValue(data.getIsPaymentStatusSent() != null && data.getIsPaymentStatusSent() == 1 ? "Yes" : "No");
 
+                SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, YYYY HH:mm:ss");
+                row.createCell(index++).setCellValue(data.getPaymentCreditDateTime() != null ? sdf.format(data.getPaymentCreditDateTime()) : "NA");
+
 //                // PAYMENT_CREDIT_DATE_TIME
 //                row.createCell(index++).setCellValue(data.getPaymentCreditDateTime() != null ? UIUtils.getLocalDateTimeString(data.getPaymentCreditDateTime()) : "NA");
 
@@ -1749,7 +1752,7 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
 
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
-                    new StreamResource("TransactionLog.xlsx",  new InputStreamFactory() {
+                    new StreamResource("DuplicateRequestList.xlsx",  new InputStreamFactory() {
                         @Override
                         public InputStream createInputStream() {
                             return new ByteArrayInputStream(bytes);
@@ -1760,11 +1763,11 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
 
         }
         catch (FileNotFoundException e) {
-            Logger.error("Error in Downloading File(TransactionLogListView): \n" + ExceptionUtils.getStackTrace(e));
+            Logger.error("Error in Downloading File(DuplicateRequestList): \n" + ExceptionUtils.getStackTrace(e));
         } catch (IOException e) {
-            Logger.error("Error in Downloading File(TransactionLogListView): \n" + ExceptionUtils.getStackTrace(e));
+            Logger.error("Error in Downloading File(DuplicateRequestList): \n" + ExceptionUtils.getStackTrace(e));
         } catch (Exception e) {
-            Logger.error("Error in Downloading File(TransactionLogListView): \n" + ExceptionUtils.getStackTrace(e));
+            Logger.error("Error in Downloading File(DuplicateRequestList): \n" + ExceptionUtils.getStackTrace(e));
         }
     }
 
@@ -1956,7 +1959,11 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
                                 else if (fieldName.equals("billerName")) {
                                     cellValue = item.getBillerName() != null ? item.getBillerName() : "NA";
                                 }
-                                // 3. Special Handling: Boolean/Integer Status Fields (Yes/No)
+                                // 3. Channel Name
+                                else if (fieldName.equals("channel")) {
+                                    cellValue = item.getChannel() != null ? item.getChannel().getChannelName() : "NA";
+                                }
+                                // 4. Special Handling: Boolean/Integer Status Fields (Yes/No)
                                 else if (fieldName.startsWith("isPayment") || fieldName.startsWith("isReversal") || fieldName.startsWith("isAlias")) {
                                     Field field = findField(clazz, fieldName);
                                     field.setAccessible(true);
@@ -1969,7 +1976,7 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
                                         cellValue = "No";
                                     }
                                 }
-                                // 4. Default Handling: Reflection
+                                // 5. Default Handling: Reflection
                                 else {
                                     Field field = findField(clazz, fieldName);
                                     field.setAccessible(true);
@@ -2016,7 +2023,7 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
                 }
             };
 
-            this.mzGrid.downloadAllAsExcel("Duplicate_Requests_Report.xlsx", excelGenerator::get);
+            this.mzGrid.downloadAllAsExcel("Duplicate_Requests_Report", excelGenerator::get);
 
         } catch (Exception e) {
             Logger.error("Download Error: " + e.getLocalizedMessage());
@@ -2068,7 +2075,7 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
         notification.setPosition(Notification.Position.BOTTOM_START);
         notification.addThemeVariants(NotificationVariant.LUMO_CONTRAST);
         notification.setDuration(10000);
-        notification.setText(getTranslation(message));
+        notification.setText(message);
         notification.setOpened(true);
     }
 
