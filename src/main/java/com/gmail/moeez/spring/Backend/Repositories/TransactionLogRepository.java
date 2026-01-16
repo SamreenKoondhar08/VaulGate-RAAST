@@ -301,7 +301,7 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
     @Query(value = "SELECT * FROM ws_log WHERE servicename IN ('RaastFundsTransferOut','RaastFundsTransferIn') " +
             "AND respcode = '56' AND reserved = '1' AND (RESERVED2 IS NULL OR RESERVED2 = '0') " +
             "AND (:serviceName IS NULL OR SERVICENAME LIKE '%' || :serviceName || '%') " +
-            "AND (:tranType IS NULL OR TRANTYPE LIKE '%' || :tranType || '%') " +
+            "AND (:tranType IS NULL OR API_NAME LIKE '%' || :tranType || '%') " +
             "AND (:raastMsgId IS NULL OR RAAST_MSG_ID LIKE '%' || :raastMsgId || '%') " +
             "AND (:txnRef IS NULL OR TXNREFNUM LIKE '%' || :txnRef || '%') " +
             "AND (:rrn IS NULL OR RRN LIKE '%' || :rrn || '%') " +
@@ -319,7 +319,7 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
     @Query(value = "SELECT count(*) FROM ws_log WHERE servicename IN ('RaastFundsTransferOut','RaastFundsTransferIn') " +
             "AND respcode = '56' AND reserved = '1' AND (RESERVED2 IS NULL OR RESERVED2 = '0') " +
             "AND (:serviceName IS NULL OR SERVICENAME LIKE '%' || :serviceName || '%') " +
-            "AND (:tranType IS NULL OR TRANTYPE LIKE '%' || :tranType || '%') " +
+            "AND (:tranType IS NULL OR API_NAME LIKE '%' || :tranType || '%') " +
             "AND (:raastMsgId IS NULL OR RAAST_MSG_ID LIKE '%' || :raastMsgId || '%') " +
             "AND (:txnRef IS NULL OR TXNREFNUM LIKE '%' || :txnRef || '%') " +
             "AND (:rrn IS NULL OR RRN LIKE '%' || :rrn || '%')", nativeQuery = true)
@@ -335,7 +335,7 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
     @Query(value = "SELECT * FROM ws_log WHERE servicename IN ('RaastFundsTransferIn') " +
         "AND respcode = '00' AND (CANCEL_REQ_SUBMITTED is null OR CANCEL_REQ_SUBMITTED = '0') " +
         "AND (:serviceName IS NULL OR SERVICENAME LIKE '%' || :serviceName || '%') " +
-        "AND (:tranType IS NULL OR TRANTYPE LIKE '%' || :tranType || '%') " +
+        "AND (:tranType IS NULL OR API_NAME LIKE '%' || :tranType || '%') " +
         "AND (:raastMsgId IS NULL OR RAAST_MSG_ID LIKE '%' || :raastMsgId || '%') " +
         "AND (:txnRef IS NULL OR TXNREFNUM LIKE '%' || :txnRef || '%') " +
         "AND (:rrn IS NULL OR RRN LIKE '%' || :rrn || '%') " +
@@ -352,7 +352,7 @@ public interface TransactionLogRepository extends JpaRepository<TransactionLog, 
     @Query(value = "SELECT count(*) FROM ws_log WHERE servicename IN ('RaastFundsTransferIn') " +
         "AND respcode = '00' AND (CANCEL_REQ_SUBMITTED is null OR CANCEL_REQ_SUBMITTED = '0') " +
         "AND (:serviceName IS NULL OR SERVICENAME LIKE '%' || :serviceName || '%') " +
-        "AND (:tranType IS NULL OR TRANTYPE LIKE '%' || :tranType || '%') " +
+        "AND (:tranType IS NULL OR API_NAME LIKE '%' || :tranType || '%') " +
         "AND (:raastMsgId IS NULL OR RAAST_MSG_ID LIKE '%' || :raastMsgId || '%') " +
         "AND (:txnRef IS NULL OR TXNREFNUM LIKE '%' || :txnRef || '%') " +
         "AND (:rrn IS NULL OR RRN LIKE '%' || :rrn || '%')", nativeQuery = true)

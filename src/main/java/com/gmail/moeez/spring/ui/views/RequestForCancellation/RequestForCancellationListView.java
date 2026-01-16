@@ -1751,7 +1751,7 @@ public class RequestForCancellationListView extends SplitViewFrame implements Be
 
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
-                    new StreamResource("Requests_For_Cancellation_Bulk_List.xlsx",  new InputStreamFactory() {
+                    new StreamResource("Requests_For_Cancellation_List.xlsx",  new InputStreamFactory() {
                         @Override
                         public InputStream createInputStream() {
                             return new ByteArrayInputStream(bytes);

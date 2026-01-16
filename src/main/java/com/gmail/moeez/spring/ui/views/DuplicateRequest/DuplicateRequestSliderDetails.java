@@ -43,7 +43,7 @@ public class DuplicateRequestSliderDetails extends Div {
         txnRefNumber.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
         txnRefNumber.getContent().setSpacing(Bottom.XS);
         txnRefNumber.getContent().setFlexWrap(FlexWrap.WRAP);
-//		div.add(txnRefNumber);
+		div.add(txnRefNumber);
 
         CustomListItem rrn = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
                 textGenerator(transactionLog.getRrn()),  getTranslation("TransactionLog.rrn"));
