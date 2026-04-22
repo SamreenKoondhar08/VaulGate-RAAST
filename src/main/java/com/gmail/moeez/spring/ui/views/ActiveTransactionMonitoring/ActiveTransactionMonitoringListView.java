@@ -157,6 +157,18 @@ public class ActiveTransactionMonitoringListView extends SplitViewFrame implemen
         rrn.setKey("rrn");
         rrn.setSortProperty("rrn").setSortable(true).setResizable(true);
 
+
+        Header serviceNameHeader = new Header();
+        serviceNameHeader.addClassName("form-header");
+        serviceNameHeader.setText(getTranslation("TransactionLog.serviceName"));
+        Grid.Column serviceName = grid.addColumn(MVTransactionLog::getServiceName)
+                .setAutoWidth(true)
+                .setHeader(serviceNameHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        serviceName.setKey("serviceName").setResizable(true);
+        serviceName.setSortProperty("serviceName");
+
         Header origDataElementHeader = new Header();
         origDataElementHeader.addClassName("form-header");
         origDataElementHeader.setText(getTranslation("TransactionLog.origDataElement"));

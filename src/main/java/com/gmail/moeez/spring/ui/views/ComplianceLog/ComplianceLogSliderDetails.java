@@ -47,11 +47,22 @@ public class ComplianceLogSliderDetails extends Div {
         txnRefNumber.getContent().setFlexWrap(FlexWrap.WRAP);
 //		div.add(txnRefNumber);
 
+
+
+
+
         CustomListItem rrn = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
                 textGenerator(complianceLog.getRrn()),  getTranslation("ComplianceLog.rrn"));
         rrn.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
         rrn.getContent().setSpacing(Bottom.XS);
         div.add(rrn);
+
+        CustomListItem serviceNameItem = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CLIPBOARD_USER),
+                textGenerator(complianceLog.getServiceName()), getTranslation("ComplianceLog.serviceName"));
+        serviceNameItem.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+        serviceNameItem.getContent().setSpacing(Bottom.XS);
+        serviceNameItem.getContent().setFlexWrap(FlexWrap.WRAP);
+        div.add(serviceNameItem);
 
         CustomListItem origDataElement = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
                 textGenerator(complianceLog.getOrigDataElement()),  getTranslation("ComplianceLog.origDataElement"));

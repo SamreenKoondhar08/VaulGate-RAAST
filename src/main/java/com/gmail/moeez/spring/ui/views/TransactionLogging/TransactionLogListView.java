@@ -315,6 +315,19 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
         rrn.setKey("rrn");
         rrn.setSortProperty("rrn").setSortable(true).setResizable(true);
 
+
+
+                Header serviceNameHeader = new Header();
+        serviceNameHeader.addClassName("form-header");
+        serviceNameHeader.setText(getTranslation("TransactionLog.serviceName"));
+        Grid.Column serviceName = grid.addColumn(TransactionLog::getServiceName)
+                .setAutoWidth(true)
+                .setHeader(serviceNameHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        serviceName.setKey("serviceName").setResizable(true);
+        serviceName.setSortProperty("serviceName");
+
 //        Header channelHeader = new Header();
 //        channelHeader.addClassName("form-header");
 //        channelHeader.setText(getTranslation("WalletGeneralLedger.channel"));
@@ -367,16 +380,7 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
         channel.setKey("channel");
         channel.setSortProperty("channel").setSortable(true).setResizable(true);
 
-//        Header serviceNameHeader = new Header();
-//        serviceNameHeader.addClassName("form-header");
-//        serviceNameHeader.setText(getTranslation("TransactionLog.serviceName"));
-//        Grid.Column serviceName = grid.addColumn(TransactionLog::getServiceName)
-//                .setAutoWidth(true)
-//                .setHeader(serviceNameHeader)
-//                .setFlexGrow(0)
-//                .setTextAlign(ColumnTextAlign.END);
-//        serviceName.setKey("serviceName").setResizable(true);
-//        serviceName.setSortProperty("serviceName");
+
 
         Header apiNameHeader = new Header();
         apiNameHeader.addClassName("form-header");
@@ -1570,7 +1574,7 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
                     getTranslation("TransactionLog.transactionType"),
                     getTranslation("WalletGeneralLedger.channel"),
                     getTranslation("TransactionLog.biller"),
-                   // getTranslation("TransactionLog.serviceName"),
+                    getTranslation("TransactionLog.serviceName"),
                     getTranslation("TransactionLog.TranCurrency"),
                     getTranslation("TransactionLog.amountTran"),
                     getTranslation("TransactionLog.srcAmountCharge"),
@@ -1684,12 +1688,12 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
                 int index = 0;
                 Row row = sheet.createRow(++rowNum);
                 row.createCell(index++).setCellValue(data.getRrn() != null ? data.getRrn() : "NA");
+                row.createCell(index++).setCellValue(data.getServiceName() != null ? data.getServiceName() : "NA");
                 row.createCell(index++).setCellValue(data.getOrigDataElement() != null ? data.getOrigDataElement() : "NA");
                 row.createCell(index++).setCellValue(data.getMobileNumber() != null ? data.getMobileNumber() : "NA");
                 row.createCell(index++).setCellValue(data.getApiName() != null ? data.getApiName() : "NA");
                 row.createCell(index++).setCellValue(data.getChannel() != null ? data.getChannel().getChannelName() : "NA");
                 row.createCell(index++).setCellValue(data.getBillerName() != null ? data.getBillerName() : "NA");
-              //  row.createCell(index++).setCellValue(data.getServiceName() != null ? data.getServiceName() : "NA");
                 row.createCell(index++).setCellValue(data.getTranCurrency() != null ? checkIfUSDOrCDF(data.getTranCurrency()) : "NA");
                 row.createCell(index++).setCellValue(data.getAmountTran() != null ? UIUtils.formatAmount(data.getAmountTran()) : "NA");
                 row.createCell(index++).setCellValue(data.getSrcAmountCharge() != null ? UIUtils.formatAmount(data.getSrcAmountCharge()) : "NA");

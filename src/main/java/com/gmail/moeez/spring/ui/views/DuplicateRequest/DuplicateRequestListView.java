@@ -1783,7 +1783,7 @@ public class DuplicateRequestListView extends SplitViewFrame implements BeforeEn
         return bos.toByteArray();
     }
 
-   
+
 // Samreen Koondhar: Updated with all required columns for Bulk Download 01-01-2026
     private static final java.util.Map<String, String> EXCEL_COLUMNS_MAP_INTERNAL = new LinkedHashMap<String, String>() {{
 
