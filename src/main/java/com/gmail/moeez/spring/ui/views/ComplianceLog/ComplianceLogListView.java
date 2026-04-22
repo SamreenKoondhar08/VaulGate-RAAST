@@ -278,6 +278,18 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
         rrn.setSortProperty("rrn").setSortable(true).setResizable(true);
 
 
+        Header serviceNameHeader = new Header();
+        serviceNameHeader.addClassName("form-header");
+        serviceNameHeader.setText(getTranslation("ComplianceLog.serviceName"));
+        Grid.Column serviceName = grid.addColumn(ComplianceLog::getServiceName)
+                .setAutoWidth(true)
+                .setHeader(serviceNameHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.END);
+        serviceName.setKey("serviceName").setResizable(true);
+        serviceName.setSortProperty("serviceName");
+
+
         Header origDataElementHeader = new Header();
         origDataElementHeader.addClassName("form-header");
         origDataElementHeader.setText(getTranslation("ComplianceLog.origDataElement"));
@@ -1470,12 +1482,12 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
 
             XSSFSheet sheet = workbook.createSheet("grid");
             String[] columns = {getTranslation("ComplianceLog.rrn"),
+                    getTranslation("ComplianceLog.serviceName"),
                     getTranslation("ComplianceLog.origDataElement"),
                     getTranslation("ComplianceLog.mobileNumber"),
                     getTranslation("ComplianceLog.apiName"),
                     getTranslation("WalletGeneralLedger.channel"),
                     getTranslation("ComplianceLog.biller"),
-                    // getTranslation("ComplianceLog.serviceName"),
                     getTranslation("ComplianceLog.TranCurrency"),
                     getTranslation("ComplianceLog.amountTran"),
                     getTranslation("ComplianceLog.srcAmountCharge"),
@@ -1587,12 +1599,12 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
                 int index = 0;
                 Row row = sheet.createRow(++rowNum);
                 row.createCell(index++).setCellValue(data.getRrn() != null ? data.getRrn() : "NA");
+                row.createCell(index++).setCellValue(data.getServiceName() != null ? data.getServiceName() : "NA");
                 row.createCell(index++).setCellValue(data.getOrigDataElement() != null ? data.getOrigDataElement() : "NA");
                 row.createCell(index++).setCellValue(data.getMobileNumber() != null ? data.getMobileNumber() : "NA");
                 row.createCell(index++).setCellValue(data.getApiName() != null ? data.getApiName() : "NA");
                 row.createCell(index++).setCellValue(data.getChannel() != null ? data.getChannel().getChannelName() : "NA");
                 row.createCell(index++).setCellValue(data.getBillerName() != null ? data.getBillerName() : "NA");
-                //  row.createCell(index++).setCellValue(data.getServiceName() != null ? data.getServiceName() : "NA");
                 row.createCell(index++).setCellValue(data.getTranCurrency() != null ? checkIfUSDOrCDF(data.getTranCurrency()) : "NA");
                 row.createCell(index++).setCellValue(data.getAmountTran() != null ? UIUtils.formatAmount(data.getAmountTran()) : "NA");
                 row.createCell(index++).setCellValue(data.getSrcAmountCharge() != null ? UIUtils.formatAmount(data.getSrcAmountCharge()) : "NA");

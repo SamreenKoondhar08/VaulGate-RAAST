@@ -47,11 +47,20 @@ public class TransactionLogSliderDetails extends Div {
 		txnRefNumber.getContent().setFlexWrap(FlexWrap.WRAP);
 //		div.add(txnRefNumber);
 
+
+
 		CustomListItem rrn = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
 				textGenerator(transactionLog.getRrn()),  getTranslation("TransactionLog.rrn"));
 		rrn.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
 		rrn.getContent().setSpacing(Bottom.XS);
 		div.add(rrn);
+
+		CustomListItem serviceNameItem = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.FILE_TEXT),
+				textGenerator(transactionLog.getServiceName()), getTranslation("TransactionLog.serviceName"));
+		serviceNameItem.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		serviceNameItem.getContent().setSpacing(Bottom.XS);
+		serviceNameItem.getContent().setFlexWrap(FlexWrap.WRAP);
+		div.add(serviceNameItem);
 
 		CustomListItem origDataElement = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
 				textGenerator(transactionLog.getOrigDataElement()),  getTranslation("TransactionLog.origDataElement"));
