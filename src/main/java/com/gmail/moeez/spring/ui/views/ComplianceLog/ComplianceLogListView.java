@@ -1776,6 +1776,7 @@ public class ComplianceLogListView extends SplitViewFrame implements BeforeEnter
 
         // --- ComplianceLog Fields --- // <--- Name Updated
         put("rrn", "ComplianceLog.rrn");
+        put("serviceName", "ComplianceLog.serviceName");
         put("origDataElement", "ComplianceLog.origDataElement");
         put("mobileNumber", "ComplianceLog.mobileNumber");
         put("channel", "ComplianceLog.channel");

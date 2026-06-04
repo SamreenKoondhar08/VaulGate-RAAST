@@ -1865,6 +1865,7 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
 
         // --- TransactionLog Fields ---
         put("rrn", "TransactionLog.rrn");
+        put("serviceName", "TransactionLog.serviceName");
         put("origDataElement", "TransactionLog.origDataElement");
         put("mobileNumber", "TransactionLog.mobileNumber");
         put("channel", "TransactionLog.channel");

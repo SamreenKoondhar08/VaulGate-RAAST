@@ -157,15 +157,24 @@ public class TransactionLoggingSearchForm extends FormLayout {
             cancel.setEnabled(true);
         });
 
+        /// //////////////////Service name
+
         this.transactionTypeComboBox.setPageSize(this.PageSize);
         this.transactionTypeComboBox.setDataProvider(getTransactionTypeDataProvider());
-       this. transactionTypeComboBox.setItemLabelGenerator(transactionCode -> transactionCode.getServiceName());
+        this.transactionTypeComboBox.setItemLabelGenerator(transactionCode -> transactionCode.getServiceName());
         this.transactionTypeComboBox.setClearButtonVisible(true);
-       this.transactionTypeComboBox.setPlaceholder(getTranslation("TransactionLog.transactionType"));
-        this.transactionTypeComboBox.addValueChangeListener(event ->{
-            this.transactionLogFilter.setTransactionCode(event.getValue());
-           cancel.setEnabled(true);
+        this.transactionTypeComboBox.setPlaceholder(getTranslation("TransactionLog.serviceName"));
+
+        this.transactionTypeComboBox.addValueChangeListener(event -> {
+            if (event.getValue() != null) {
+                this.transactionLogFilter.setServiceNameFilter(event.getValue().getServiceName());
+            } else {
+                this.transactionLogFilter.setServiceNameFilter(null);
+            }
+            cancel.setEnabled(true);
         });
+
+        /// /////////////end
 
         this.channelUIComboBox.setPageSize(this.PageSize);
         this.channelUIComboBox.setDataProvider(getChannelDataProvider());
@@ -346,6 +355,19 @@ public class TransactionLoggingSearchForm extends FormLayout {
         this.transactionLogFilter.binder.forField(rrn)
                 .bind(TransactionLogFilter::getRrnFilter, TransactionLogFilter::setRrnFilter);
 
+        /// ////////service Name
+        this.transactionLogFilter.binder.forField(transactionTypeComboBox)
+                .bind(
+                        filter -> null,
+                        (filter, value) -> {
+                            if (value != null) {
+                                filter.setServiceNameFilter(value.getServiceName());
+                            } else {
+                                filter.setServiceNameFilter(null);
+                            }
+                        }
+                );
+       ///  ///////////////////End
         this.transactionLogFilter.binder.forField(origDataElement)
                 .bind(TransactionLogFilter::getOrigDataElement, TransactionLogFilter::setOrigDataElement);
 
