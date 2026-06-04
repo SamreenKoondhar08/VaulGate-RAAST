@@ -150,15 +150,24 @@ public class ComplianceLogSearchForm extends FormLayout {
             this.cancel.setEnabled(true);
         });
 
+
+        ////////Service Name////start
         this.transactionTypeComboBox.setPageSize(this.PageSize);
         this.transactionTypeComboBox.setDataProvider(getTransactionTypeDataProvider());
         this.transactionTypeComboBox.setItemLabelGenerator(transactionCode -> transactionCode.getServiceName());
         this.transactionTypeComboBox.setClearButtonVisible(true);
-        this.transactionTypeComboBox.setPlaceholder(getTranslation("ComplianceLog.transactionType"));
-        this.transactionTypeComboBox.addValueChangeListener(event ->{
-            this.complianceLogFilter.setTransactionCode(event.getValue());
+        this.transactionTypeComboBox.setPlaceholder(getTranslation("ComplianceLog.serviceName"));
+
+        this.transactionTypeComboBox.addValueChangeListener(event -> {
+            if (event.getValue() != null) {
+                this.complianceLogFilter.setServiceNameFilter(event.getValue().getServiceName());
+            } else {
+                this.complianceLogFilter.setServiceNameFilter(null);
+            }
             this.cancel.setEnabled(true);
         });
+/// ////////////////End
+
 
         this.channelUIComboBox.setPageSize(this.PageSize);
         this.channelUIComboBox.setDataProvider(getChannelDataProvider());
@@ -328,6 +337,21 @@ public class ComplianceLogSearchForm extends FormLayout {
     private void initiateBinder(){
         this.complianceLogFilter.binder.forField(rrn)
                 .bind(ComplianceLogFilter::getRrnFilter, ComplianceLogFilter::setRrnFilter);
+
+
+        ////////Service Name////start
+        this.complianceLogFilter.binder.forField(transactionTypeComboBox)
+                .bind(
+                        filter -> null,
+                        (filter, value) -> {
+                            if (value != null) {
+                                filter.setServiceNameFilter(value.getServiceName());
+                            } else {
+                                filter.setServiceNameFilter(null);
+                            }
+                        }
+                );
+        /// //end
 
         this.complianceLogFilter.binder.forField(origDataElement)
                 .bind(ComplianceLogFilter::getOrigDataElement, ComplianceLogFilter::setOrigDataElement);
