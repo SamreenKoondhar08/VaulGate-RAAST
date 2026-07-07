@@ -51,9 +51,7 @@ public class SMSConfigSearchForm extends FormLayout {
     //Form Elements
     private ComboBox<EnumCaptions.CustomerTypeEnum> customerTypeEnumComboBox = new ComboBox<>();
     private TextField englishMessage = new TextField();
-    private TextField frenchMessage = new TextField();
     private TextField destinationEnglishMessage = new TextField();
-    private TextField destinationFrenchMessage = new TextField();
     private TextField category = new TextField();
 
     private Button search;
@@ -91,15 +89,6 @@ public class SMSConfigSearchForm extends FormLayout {
         });
 
 
-        frenchMessage.setPlaceholder(getTranslation("SmsConfig.FrenchMessage"));
-        frenchMessage.setValueChangeMode(ValueChangeMode.EAGER);
-
-        frenchMessage.addValueChangeListener(event -> {
-            this.smsConfigFilter.setFrenchMessageFilter(event.getValue());
-            cancel.setEnabled(true);
-        });
-
-
         destinationEnglishMessage.setPlaceholder(getTranslation("SmsConfig.DestinationEnglishMessage"));
         destinationEnglishMessage.setValueChangeMode(ValueChangeMode.EAGER);
 
@@ -108,14 +97,6 @@ public class SMSConfigSearchForm extends FormLayout {
             cancel.setEnabled(true);
         });
 
-
-        destinationFrenchMessage.setPlaceholder(getTranslation("SmsConfig.DestinationFrenchMessage"));
-        destinationFrenchMessage.setValueChangeMode(ValueChangeMode.EAGER);
-
-        destinationFrenchMessage.addValueChangeListener(event -> {
-            this.smsConfigFilter.setDestinationFrenchMessageFilter(event.getValue());
-            cancel.setEnabled(true);
-        });
 
         category.setPlaceholder(getTranslation("SmsConfig.Category"));
         category.setValueChangeMode(ValueChangeMode.EAGER);
@@ -133,14 +114,8 @@ public class SMSConfigSearchForm extends FormLayout {
         this.smsConfigFilter.getBinder().forField(englishMessage)
                 .bind(SMSConfigFilter::getEnglishMessageFilter, SMSConfigFilter::setEnglishMessageFilter);
 
-        this.smsConfigFilter.getBinder().forField(frenchMessage)
-                .bind(SMSConfigFilter::getFrenchMessageFilter, SMSConfigFilter::setFrenchMessageFilter);
-
         this.smsConfigFilter.getBinder().forField(destinationEnglishMessage)
                 .bind(SMSConfigFilter::getDestinationEnglishMessageFilter, SMSConfigFilter::setDestinationEnglishMessageFilter);
-
-        this.smsConfigFilter.getBinder().forField(destinationFrenchMessage)
-                .bind(SMSConfigFilter::getDestinationFrenchMessageFilter, SMSConfigFilter::setDestinationFrenchMessageFilter);
 
         this.smsConfigFilter.getBinder().forField(category)
                 .bind(SMSConfigFilter::getCategoryFilter, SMSConfigFilter::setCategoryFilter);
@@ -159,9 +134,7 @@ public class SMSConfigSearchForm extends FormLayout {
                         FormLayout.ResponsiveStep.LabelsPosition.TOP));
 
         this.add(englishMessage, 1);
-        this.add(frenchMessage, 1);
         this.add(destinationEnglishMessage, 1);
-        this.add(destinationFrenchMessage, 1);
         this.add(customerTypeEnumComboBox, 1);
         this.add(category,1);
 
@@ -182,8 +155,8 @@ public class SMSConfigSearchForm extends FormLayout {
         search.addClickListener(e -> {
             try {
                 ///////                  Added by Hiba 11 Nov 2022 for logs
-                if(englishMessage.isEmpty() && frenchMessage.isEmpty() &&
-                        destinationEnglishMessage.isEmpty() && destinationFrenchMessage.isEmpty() &&
+                if(englishMessage.isEmpty() &&
+                        destinationEnglishMessage.isEmpty() &&
                         customerTypeEnumComboBox.isEmpty() && category.isEmpty())
                 {
                     Logger.info("The SMSConfigSearchForm page started and search via wild search \n");
@@ -191,7 +164,7 @@ public class SMSConfigSearchForm extends FormLayout {
 
                 else
                 {
-                    Logger.info("The SMSConfigSearchForm page started and search via  English Message: "  +textGenerator(englishMessage.getValue())+ " French Message: "+textGenerator(frenchMessage.getValue())+ " Destination English Message: "+textGenerator(destinationEnglishMessage.getValue())+ " Destination French Message: "+textGenerator(destinationFrenchMessage.getValue())+
+                    Logger.info("The SMSConfigSearchForm page started and search via  English Message: "  +textGenerator(englishMessage.getValue())+ " Destination English Message: "+textGenerator(destinationEnglishMessage.getValue())+
                             " Customer Type: " + customerTypeEnumComboBox.getValue()+ " Category: " + textGenerator(category.getValue()) + "\n");
 
 
@@ -270,9 +243,9 @@ public class SMSConfigSearchForm extends FormLayout {
                                             query.getSortOrders().stream().map(sortOrder -> new GridSortFields(sortOrder.getSorted(), sortOrder.getDirection().equals(SortDirection.DESCENDING))).collect(Collectors.toList()),
                                             filter.map(f -> f.getCustomerTypeEnumFilter() != null ? f.getCustomerTypeEnumFilter().getKey().toString() : null).orElse(null),
                                             filter.map(f-> f.getEnglishMessageFilter()).orElse(null),
-                                            filter.map(f-> f.getFrenchMessageFilter()).orElse(null),
+                                            null,
                                             filter.map(f-> f.getDestinationEnglishMessageFilter()).orElse(null),
-                                            filter.map(f-> f.getDestinationFrenchMessageFilter()).orElse(null),
+                                            null,
                                             filter.map(f-> f.getCategoryFilter()).orElse(null)
                                     );
                             this.mzGrid.updateGrid(smsConfigList);
@@ -284,9 +257,9 @@ public class SMSConfigSearchForm extends FormLayout {
                             return this.smsConfigImplementation.countAll(
                                     filter.map(f -> f.getCustomerTypeEnumFilter() != null ? f.getCustomerTypeEnumFilter().getKey().toString() : null).orElse(null),
                                     filter.map(f-> f.getEnglishMessageFilter()).orElse(null),
-                                    filter.map(f-> f.getFrenchMessageFilter()).orElse(null),
+                                    null,
                                     filter.map(f-> f.getDestinationEnglishMessageFilter()).orElse(null),
-                                    filter.map(f-> f.getDestinationFrenchMessageFilter()).orElse(null),
+                                    null,
                                     filter.map(f-> f.getCategoryFilter()).orElse(null)
                             );
                         });

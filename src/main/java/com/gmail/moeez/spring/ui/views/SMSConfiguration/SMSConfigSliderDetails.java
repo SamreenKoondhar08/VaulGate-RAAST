@@ -57,12 +57,12 @@ public class SMSConfigSliderDetails extends Div {
         smsMessage.getContent().setFlexWrap(FlexWrap.WRAP);
         div.add(smsMessage);
 
-        CustomListItem FrenchMessage = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
-                setMessageBody(smsConfig.getFraMessage(),smsConfig.getFields()),  getTranslation("SmsConfig.FrenchMessage"));
-       FrenchMessage.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
-       FrenchMessage.getContent().setSpacing(Bottom.XS);
-       FrenchMessage.getContent().setFlexWrap(FlexWrap.WRAP);
-       div.add(FrenchMessage);
+//        CustomListItem FrenchMessage = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
+//                setMessageBody(smsConfig.getFraMessage(),smsConfig.getFields()),  getTranslation("SmsConfig.FrenchMessage"));
+//       FrenchMessage.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+//       FrenchMessage.getContent().setSpacing(Bottom.XS);
+//       FrenchMessage.getContent().setFlexWrap(FlexWrap.WRAP);
+//       div.add(FrenchMessage);
 
         CustomListItem DestinationEnglishMessage = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
                 setMessageBody(smsConfig.getDestEngMesage(),smsConfig.getDestFields()),  getTranslation("SmsConfig.DestinationEnglishMessage"));
@@ -72,12 +72,12 @@ public class SMSConfigSliderDetails extends Div {
         div.add(DestinationEnglishMessage);
 
 
-        CustomListItem DestinationFrenchMessage = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
-                setMessageBody(smsConfig.getDestFraMessage(),smsConfig.getDestFields()),  getTranslation("SmsConfig.DestinationFrenchMessage"));
-        DestinationFrenchMessage.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
-        DestinationFrenchMessage.getContent().setSpacing(Bottom.XS);
-        DestinationFrenchMessage.getContent().setFlexWrap(FlexWrap.WRAP);
-        div.add(DestinationFrenchMessage);
+//        CustomListItem DestinationFrenchMessage = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
+//                setMessageBody(smsConfig.getDestFraMessage(),smsConfig.getDestFields()),  getTranslation("SmsConfig.DestinationFrenchMessage"));
+//        DestinationFrenchMessage.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+//        DestinationFrenchMessage.getContent().setSpacing(Bottom.XS);
+//        DestinationFrenchMessage.getContent().setFlexWrap(FlexWrap.WRAP);
+//        div.add(DestinationFrenchMessage);
 
         CustomListItem reason = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.TICKET),
                 textGenerator(smsConfig.getReason()),  getTranslation("SmsLogs.Reason"));

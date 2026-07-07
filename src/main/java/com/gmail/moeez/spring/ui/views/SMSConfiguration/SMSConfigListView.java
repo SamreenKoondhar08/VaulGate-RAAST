@@ -349,18 +349,18 @@ public class SMSConfigListView extends SplitViewFrame implements BeforeEnterObse
         message.setKey("engMessage");
         message.setSortProperty("engMessage");
         message.setSortable(true).setResizable(true);
-
-        Header frenchMessageHeader = new Header();
-        frenchMessageHeader.addClassName("form-header");
-        frenchMessageHeader.setText(getTranslation("SmsConfig.FrenchMessage"));
-        Grid.Column frenchMessage = grid.addColumn(smsConfig -> smsConfig.getFraMessage() != null ? setMessageBody(smsConfig.getFraMessage(),smsConfig.getFields()) : "NA")
-                .setAutoWidth(true)
-                .setHeader(frenchMessageHeader)
-                .setFlexGrow(0)
-                .setTextAlign(ColumnTextAlign.START);
-        frenchMessage.setKey("fraMessage");
-        frenchMessage.setSortProperty("fraMessage");
-        frenchMessage.setSortable(true).setResizable(true);
+//
+//        Header frenchMessageHeader = new Header();
+//        frenchMessageHeader.addClassName("form-header");
+//        frenchMessageHeader.setText(getTranslation("SmsConfig.FrenchMessage"));
+//        Grid.Column frenchMessage = grid.addColumn(smsConfig -> smsConfig.getFraMessage() != null ? setMessageBody(smsConfig.getFraMessage(),smsConfig.getFields()) : "NA")
+//                .setAutoWidth(true)
+//                .setHeader(frenchMessageHeader)
+//                .setFlexGrow(0)
+//                .setTextAlign(ColumnTextAlign.START);
+//        frenchMessage.setKey("fraMessage");
+//        frenchMessage.setSortProperty("fraMessage");
+//        frenchMessage.setSortable(true).setResizable(true);
 
         return grid;
     }
@@ -419,9 +419,9 @@ public class SMSConfigListView extends SplitViewFrame implements BeforeEnterObse
                     getTranslation("SmsConfig.Category"),
                     getTranslation("SmsConfig.Reason"),
                     getTranslation("SmsConfig.EnglishMessage"),
-                    getTranslation("SmsConfig.FrenchMessage"),
+//                    getTranslation("SmsConfig.FrenchMessage"),
                     getTranslation("SmsConfig.DestinationEnglishMessage"),
-                    getTranslation("SmsConfig.DestinationFrenchMessage"),
+//                    getTranslation("SmsConfig.DestinationFrenchMessage"),
             };
 
 
@@ -447,9 +447,9 @@ public class SMSConfigListView extends SplitViewFrame implements BeforeEnterObse
                 row.createCell(index++).setCellValue(smsConfig.getCategory() != null ? smsConfig.getCategory() : "NA");
                 row.createCell(index++).setCellValue(smsConfig.getReason() != null ? smsConfig.getReason() : "NA");
                 row.createCell(index++).setCellValue(smsConfig.getEngMessage() != null ? setMessageBody(smsConfig.getEngMessage(),smsConfig.getFields()) : "NA");
-                row.createCell(index++).setCellValue(smsConfig.getFraMessage() != null ? setMessageBody(smsConfig.getFraMessage(),smsConfig.getFields()) : "NA");
+//                row.createCell(index++).setCellValue(smsConfig.getFraMessage() != null ? setMessageBody(smsConfig.getFraMessage(),smsConfig.getFields()) : "NA");
                 row.createCell(index++).setCellValue(smsConfig.getDestEngMesage() != null ? setMessageBody(smsConfig.getDestEngMesage(),smsConfig.getDestFields()) : "NA");
-                row.createCell(index++).setCellValue(smsConfig.getDestFraMessage() != null ? setMessageBody(smsConfig.getDestFraMessage(),smsConfig.getDestFields()) : "NA");
+//                row.createCell(index++).setCellValue(smsConfig.getDestFraMessage() != null ? setMessageBody(smsConfig.getDestFraMessage(),smsConfig.getDestFields()) : "NA");
             }
 
             for (int initializer = 0; initializer < columns.length; initializer++) {
