@@ -62,9 +62,9 @@ public class SMSConfigAddEditForm extends FormLayout {
     ComboBox<EnumCaptions.CustomerTypeEnum> customerTypeEnumComboBox = new ComboBox();
     TextField reason = new TextField();
     TextArea message = new TextArea();
-    TextArea FrenchMessage = new TextArea();
+//    TextArea FrenchMessage = new TextArea();
     TextArea DestinationEnglishMessage = new TextArea();
-    TextArea DestinationFrenchMessage = new TextArea();
+//    TextArea DestinationFrenchMessage = new TextArea();
 
     ComboBox<SwitchMessageFields> messageFieldsComboBox = new ComboBox<>();
     ComboBox<SwitchMessageFields> DestinationMessageFieldsComboBox = new ComboBox<>();
@@ -99,17 +99,17 @@ public class SMSConfigAddEditForm extends FormLayout {
         message.setRequired(true);
         message.setWidthFull();
 
-        FrenchMessage.getStyle().set("minHeight", "120px");
-        FrenchMessage.setRequired(true);
-        FrenchMessage.setWidthFull();
+//        FrenchMessage.getStyle().set("minHeight", "120px");
+//        FrenchMessage.setRequired(true);
+//        FrenchMessage.setWidthFull();
 
         DestinationEnglishMessage.getStyle().set("minHeight", "120px");
         DestinationEnglishMessage.setRequired(true);
         DestinationEnglishMessage.setWidthFull();
 
-        DestinationFrenchMessage.getStyle().set("minHeight", "120px");
-        DestinationFrenchMessage.setRequired(true);
-        DestinationFrenchMessage.setWidthFull();
+//        DestinationFrenchMessage.getStyle().set("minHeight", "120px");
+//        DestinationFrenchMessage.setRequired(true);
+//        DestinationFrenchMessage.setWidthFull();
 
         this.messageFieldsComboBox.setDataProvider(getSwitchMessageFieldsDataProvider());
         this.messageFieldsComboBox.setItemLabelGenerator(messageFields -> messageFields.getFieldName().toString());
@@ -191,17 +191,17 @@ public class SMSConfigAddEditForm extends FormLayout {
                 .withValidator(message -> message != null ,"Kindly provide message ")
                 .bind(SMSConfig::getEngMessage, SMSConfig::setEngMessage);
 
-        this.binder.forField(FrenchMessage)
-                .withValidator(message -> message != null ,"Kindly provide message ")
-                .bind(SMSConfig::getFraMessage, SMSConfig::setFraMessage);
+//        this.binder.forField(FrenchMessage)
+//                .withValidator(message -> message != null ,"Kindly provide message ")
+//                .bind(SMSConfig::getFraMessage, SMSConfig::setFraMessage);
 
         this.binder.forField(DestinationEnglishMessage)
                 .withValidator(message -> message != null ,"Kindly provide message ")
                 .bind(SMSConfig::getDestEngMesage, SMSConfig::setDestEngMesage);
 
-        this.binder.forField(DestinationFrenchMessage)
-                .withValidator(message -> message != null ,"Kindly provide message ")
-                .bind(SMSConfig::getDestFraMessage, SMSConfig::setDestFraMessage);
+//        this.binder.forField(DestinationFrenchMessage)
+//                .withValidator(message -> message != null ,"Kindly provide message ")
+//                .bind(SMSConfig::getDestFraMessage, SMSConfig::setDestFraMessage);
 
 
         this.binder.forField(customerTypeEnumComboBox)
@@ -232,12 +232,12 @@ public class SMSConfigAddEditForm extends FormLayout {
         this.addFormItem(customerTypeEnumComboBox, getTranslation("SmsConfig.CustomerType"));
         this.addFormItem(reason, getTranslation("SmsConfig.Reason"));
         this.addFormItem(message, getTranslation("SmsConfig.EnglishMessage"));
-        this.addFormItem(FrenchMessage, getTranslation("SmsConfig.FrenchMessage"));
+//        this.addFormItem(FrenchMessage, getTranslation("SmsConfig.FrenchMessage"));
         this.addFormItem(messageFieldsComboBox, getTranslation("SmsConfig.Fields"));
         this.addFormItem(listItemContainer,"Selected Items (Click Item to remove)");
 
         this.addFormItem(DestinationEnglishMessage, getTranslation("SmsConfig.DestinationEnglishMessage"));
-        this.addFormItem(DestinationFrenchMessage, getTranslation("SmsConfig.DestinationFrenchMessage"));
+//        this.addFormItem(DestinationFrenchMessage, getTranslation("SmsConfig.DestinationFrenchMessage"));
         this.addFormItem(DestinationMessageFieldsComboBox, getTranslation("SmsConfig.DestinationFields"));
         this.addFormItem(destinationlistItemContainer,"Selected Items (Click Item to remove)");
 
@@ -256,7 +256,7 @@ public class SMSConfigAddEditForm extends FormLayout {
                     this.smsConfig.setFields(makeFieldFromFieldsCode(listItemContainer));
                     this.smsConfig.setDestFields(makeFieldFromFieldsCode(destinationlistItemContainer));
                     this.binder.writeBean(this.smsConfig);
-                    excludeNewLineCharacters(message.getValue(),FrenchMessage.getValue(),DestinationEnglishMessage.getValue(),DestinationFrenchMessage.getValue());
+//                    excludeNewLineCharacters(message.getValue(),FrenchMessage.getValue(),DestinationEnglishMessage.getValue(),DestinationFrenchMessage.getValue());
                     if(hasId) {
                         updateObject(this.smsConfig);
                     }else{
@@ -382,20 +382,20 @@ public class SMSConfigAddEditForm extends FormLayout {
         }
     }
 
-    private void excludeNewLineCharacters(String englishMessage,String frenchMessage, String destinationEnglishMessage,String destinationFrenchMessage){
-        if(englishMessage.contains("\n")){
-            this.smsConfig.setEngMessage(englishMessage.replaceAll("\\n"," "));
-        }
-        if(frenchMessage.contains("\n")){
-            this.smsConfig.setFraMessage(frenchMessage.replaceAll("\\n"," "));
-        }
-        if(destinationEnglishMessage.contains("\n")){
-            this.smsConfig.setDestEngMesage(destinationEnglishMessage.replaceAll("\\n"," "));
-        }
-        if(destinationFrenchMessage.contains("\n")){
-            this.smsConfig.setDestFraMessage(destinationFrenchMessage.replaceAll("\\n"," "));
-        }
-    }
+//    private void excludeNewLineCharacters(String englishMessage,String frenchMessage, String destinationEnglishMessage,String destinationFrenchMessage){
+//        if(englishMessage.contains("\n")){
+//            this.smsConfig.setEngMessage(englishMessage.replaceAll("\\n"," "));
+//        }
+//        if(frenchMessage.contains("\n")){
+//            this.smsConfig.setFraMessage(frenchMessage.replaceAll("\\n"," "));
+//        }
+//        if(destinationEnglishMessage.contains("\n")){
+//            this.smsConfig.setDestEngMesage(destinationEnglishMessage.replaceAll("\\n"," "));
+//        }
+//        if(destinationFrenchMessage.contains("\n")){
+//            this.smsConfig.setDestFraMessage(destinationFrenchMessage.replaceAll("\\n"," "));
+//        }
+//    }
 
     public ConfigurableFilterDataProvider<SMSConfig, Void,SMSConfigFilter> getDp() {
         return dp;
