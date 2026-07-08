@@ -1553,10 +1553,23 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
         mapId.setSortable(true).setResizable(true);
 
 
+        // IBAN
+        Header ibanHeader = new Header();
+        ibanHeader.addClassName("form-header");
+        ibanHeader.setText(getTranslation("TransactionLog.iban"));
+        Grid.Column iban = grid.addColumn(transactionLog -> transactionLog.getIban() != null ? transactionLog.getIban() : "NA")
+                .setAutoWidth(true)
+                .setHeader(ibanHeader)
+                .setFlexGrow(0)
+                .setTextAlign(ColumnTextAlign.START);
+        iban.setKey("iban");
+        iban.setSortProperty("iban");
+        iban.setSortable(true).setResizable(true);
+
+
 // ------------------- End of New Added Columns//Samreen -------------------
         return grid;
     }
-
     private void makeExcelFile() {
         try {
             Logger.info("Making Excel File For Download Grid(TransactionLogListView) \n");
@@ -1566,238 +1579,91 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
                     .collect(Collectors.toList());
 
             XSSFWorkbook workbook = new XSSFWorkbook();
-
             XSSFSheet sheet = workbook.createSheet("grid");
-            String[] columns = {getTranslation("TransactionLog.rrn"),
-                    getTranslation("TransactionLog.origDataElement"),
-                    getTranslation("TransactionLog.mobileNumber"),
-                    getTranslation("TransactionLog.transactionType"),
-                    getTranslation("WalletGeneralLedger.channel"),
-                    getTranslation("TransactionLog.biller"),
-                    getTranslation("TransactionLog.serviceName"),
-                    getTranslation("TransactionLog.TranCurrency"),
-                    getTranslation("TransactionLog.amountTran"),
-                    getTranslation("TransactionLog.srcAmountCharge"),
-                    getTranslation("TransactionLog.destAmountCharge"),
-//                    getTranslation("TransactionLog.taxAmount"),
-                    getTranslation("TransactionLog.tranDateTime"),
-                    getTranslation("TransactionLog.respCode"),
-                    getTranslation("TransactionLog.stan"),
-                    getTranslation("TransactionLog.destMobileNumber"),
-                    getTranslation("TransactionLog.consumerNumber"),
-                    getTranslation("TransactionLog.externalId"),
-                    getTranslation("TransactionLog.externalRespCode"),
-                    getTranslation("TransactionLog.externalRespCodeDesc"),
-                    getTranslation("WebServiceSecurityParameters.GPSLatitude"),
-                    getTranslation("WebServiceSecurityParameters.GPSLongtitude"),
 
-                    // --- New Columns Added by Samreen Koondhar on 7/10/2025  Start ---
-                    getTranslation("TransactionLog.srcAmt"),
-                    getTranslation("TransactionLog.srcCurrency"),
-                    getTranslation("TransactionLog.raastRequestId"),
-                    getTranslation("TransactionLog.raastRecordId"),
-                    getTranslation("TransactionLog.raastMsgId"),
-                    getTranslation("TransactionLog.raastId"),
-                    getTranslation("TransactionLog.isPaymentPosted"),
-                    getTranslation("TransactionLog.isPaymentStatusReceived"),
-                    getTranslation("TransactionLog.isPaymentAccepted"),
-                    getTranslation("TransactionLog.isPaymentReceived"),
-                    getTranslation("TransactionLog.isPaymentStatusSent"),
-                    getTranslation("TransactionLog.paymentCreditDateTime"),
-                    getTranslation("TransactionLog.srcAccountTitle"),
-                    getTranslation("TransactionLog.srcBankCode"),
-                    getTranslation("TransactionLog.servicer"),
-                    getTranslation("TransactionLog.aliasStatus"),
-                    getTranslation("TransactionLog.aliasExpiry"),
-                    getTranslation("TransactionLog.aliasStartDate"),
-                    getTranslation("TransactionLog.aliasValue"),
-                    getTranslation("TransactionLog.aliasType"),
-                    getTranslation("TransactionLog.userDocValue"),
-                    getTranslation("TransactionLog.userDocType"),
-                    getTranslation("TransactionLog.errorDesc"),
-                    getTranslation("TransactionLog.errorCode"),
-                    getTranslation("TransactionLog.aliasRecordId"),
-                    getTranslation("TransactionLog.accountRecordId"),
-                    getTranslation("TransactionLog.settlementDelayWallet"),
-                    getTranslation("TransactionLog.srcChargeType"),
-                    getTranslation("TransactionLog.settlementDelayBank"),
-                    getTranslation("TransactionLog.merchantPrefix"),
-                    getTranslation("TransactionLog.isRegistered"),
-                    getTranslation("TransactionLog.destChargeWllt"),
-                    getTranslation("TransactionLog.destChargeTypeWllt"),
-                    getTranslation("TransactionLog.destChargeBank"),
-                    getTranslation("TransactionLog.destChargeTypeBank"),
-                    getTranslation("TransactionLog.closureReason"),
-                    getTranslation("TransactionLog.closingAuthorizer"),
-                    getTranslation("TransactionLog.closureDatetime"),
-                    getTranslation("TransactionLog.businessName"),
-                    getTranslation("TransactionLog.batchStatusFilter"),
-                    getTranslation("TransactionLog.bankId"),
-                    getTranslation("TransactionLog.raastTraceRefNo"),
-                    getTranslation("TransactionLog.raastEndToEndId"),
-                    getTranslation("TransactionLog.raastReconMsgId"),
-                    getTranslation("TransactionLog.raastReconReportId"),
-                    getTranslation("TransactionLog.raastReconDebitAmount"),
-                    getTranslation("TransactionLog.raastReconCreditAmount"),
-                    getTranslation("TransactionLog.raastReconTotalNetEntries"),
-                    getTranslation("TransactionLog.raastReconTotalNetAmount"),
-                    getTranslation("TransactionLog.raastReconTotalNetIndicator"),
-                    getTranslation("TransactionLog.raastReconTotalCreditNetEntries"),
-                    getTranslation("TransactionLog.raastReconTotalCreditNetAmount"),
-                    getTranslation("TransactionLog.raastReconTotalDebitNetEntries"),
-                    //end
-
-
-                    // --- Added by Samrren Koondhar on 03/11/2025
-
-                    getTranslation("TransactionLog.isAliasRegistered"),
-                    getTranslation("TransactionLog.isAliasDefault"),
-                    getTranslation("TransactionLog.beneficiaryId"),
-                    getTranslation("TransactionLog.beneBankCode"),
-                    getTranslation("TransactionLog.beneAcctTitle"),
-                    getTranslation("TransactionLog.isBeneficiaryAlias"),
-                    getTranslation("TransactionLog.paymentPurpose"),
-                    getTranslation("TransactionLog.channelId"),
-                    getTranslation("TransactionLog.isReversalInitiated"),
-                    getTranslation("TransactionLog.isReversalSuccess"),
-                    getTranslation("TransactionLog.reversalReason"),
-                    getTranslation("TransactionLog.isMerchantTxn"),
-                    getTranslation("TransactionLog.ruleId"),
-                    getTranslation("TransactionLog.beneBankAcctNo"),
-                    getTranslation("TransactionLog.purposeOfTxn"),
-                    getTranslation("TransactionLog.mapId"),
-
-// --- End ---
-            };
-            int rowNum = 0;
             Font headerFont = workbook.createFont();
             headerFont.setBold(true);
             CellStyle headerCellStyle = workbook.createCellStyle();
             headerCellStyle.setFont(headerFont);
-            // Create a Row
-            Row headerRow = sheet.createRow(0);
 
-            for (int initializer = 0; initializer < columns.length; initializer++) {
-                sheet.autoSizeColumn(initializer);
-                Cell cell = headerRow.createCell(initializer);
-                cell.setCellValue(columns[initializer]);
+            Class<?> clazz = TransactionLog.class;
+
+            // --- Header row: same source used by working bulk export ---
+            Row headerRow = sheet.createRow(0);
+            int colNumHeader = 0;
+            for (String fieldName : EXCEL_COLUMNS_ORDER) {
+                Cell cell = headerRow.createCell(colNumHeader++);
+                cell.setCellValue(getTranslation(EXCEL_COLUMNS_MAP.get(fieldName)));
                 cell.setCellStyle(headerCellStyle);
             }
 
+            // --- Data rows: reflection based, guaranteed alignment with header ---
+            int rowNum = 0;
             for (TransactionLog data : transactionLogList) {
-                int index = 0;
                 Row row = sheet.createRow(++rowNum);
-                row.createCell(index++).setCellValue(data.getRrn() != null ? data.getRrn() : "NA");
-                row.createCell(index++).setCellValue(data.getServiceName() != null ? data.getServiceName() : "NA");
-                row.createCell(index++).setCellValue(data.getOrigDataElement() != null ? data.getOrigDataElement() : "NA");
-                row.createCell(index++).setCellValue(data.getMobileNumber() != null ? data.getMobileNumber() : "NA");
-                row.createCell(index++).setCellValue(data.getApiName() != null ? data.getApiName() : "NA");
-                row.createCell(index++).setCellValue(data.getChannel() != null ? data.getChannel().getChannelName() : "NA");
-                row.createCell(index++).setCellValue(data.getBillerName() != null ? data.getBillerName() : "NA");
-                row.createCell(index++).setCellValue(data.getTranCurrency() != null ? checkIfUSDOrCDF(data.getTranCurrency()) : "NA");
-                row.createCell(index++).setCellValue(data.getAmountTran() != null ? UIUtils.formatAmount(data.getAmountTran()) : "NA");
-                row.createCell(index++).setCellValue(data.getSrcAmountCharge() != null ? UIUtils.formatAmount(data.getSrcAmountCharge()) : "NA");
-                row.createCell(index++).setCellValue(data.getDestAmountCharge() != null ? UIUtils.formatAmount(data.getDestAmountCharge()) : "NA");
-//                row.createCell(index++).setCellValue(data.getTaxAmount() != null ? UIUtils.formatAmount(data.getTaxAmount()) : "NA");
-                row.createCell(index++).setCellValue(data.getTranDateTime() != null ? UIUtils.getLocalDateTimeString(data.getTranDateTime()) : "NA");
-                row.createCell(index++).setCellValue(data.getRespCode() != null ? data.getRespCode().toString() : "");
-                row.createCell(index++).setCellValue(data.getStan() != null ? data.getStan() : "NA");
-                row.createCell(index++).setCellValue(data.getDestMobileNumber() != null ? data.getDestMobileNumber() : "NA");
-                row.createCell(index++).setCellValue(data.getConsumerNum() != null ? data.getConsumerNum() : "NA");
-                row.createCell(index++).setCellValue(data.getBillerTxnId() != null ? data.getBillerTxnId() : "NA");
-                row.createCell(index++).setCellValue(data.getBillerRespCode() != null ? data.getBillerRespCode() : "NA");
-                row.createCell(index++).setCellValue(data.getBillerRespCodeDesc() != null ? data.getBillerRespCodeDesc() : "NA");
-                row.createCell(index++).setCellValue(data.getWebServiceSecurityParameters() != null ? data.getWebServiceSecurityParameters().getGPSLatitude() : "NA");
-                row.createCell(index++).setCellValue(data.getWebServiceSecurityParameters() != null ? data.getWebServiceSecurityParameters().getGPSLongtitude() : "NA");
+                int colNum = 0;
 
-                // New Columns Data Insertion
-                row.createCell(index++).setCellValue(data.getSrcAmt() != null ? data.getSrcAmt() : "NA");
-                row.createCell(index++).setCellValue(data.getSrcCurrency() != null ? data.getSrcCurrency() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastRequestId() != null ? data.getRaastRequestId() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastRecordId() != null ? data.getRaastRecordId() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastMsgId() != null ? data.getRaastMsgId() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastId() != null ? data.getRaastId() : "NA");
+                for (String fieldName : EXCEL_COLUMNS_ORDER) {
+                    String cellValue;
+                    try {
+                        if (fieldName.equals("gpsLatitude")) {
+                            cellValue = data.getWebServiceSecurityParameters() != null
+                                    ? data.getWebServiceSecurityParameters().getGPSLatitude() : "NA";
+                        } else if (fieldName.equals("gpsLongtitude")) {
+                            cellValue = data.getWebServiceSecurityParameters() != null
+                                    ? data.getWebServiceSecurityParameters().getGPSLongtitude() : "NA";
+                        } else if (fieldName.equals("channel")) {
+                            cellValue = data.getChannel() != null ? data.getChannel().getChannelName() : "NA";
+                        } else if (fieldName.equals("billerName")) {
+                            cellValue = data.getBillerName() != null ? data.getBillerName() : "NA";
+                        } else if (fieldName.equals("tranCurrency")) {
+                            cellValue = data.getTranCurrency() != null ? checkIfUSDOrCDF(data.getTranCurrency()) : "NA";
+                        } else if (fieldName.startsWith("isPayment") || fieldName.startsWith("isReversal") || fieldName.startsWith("isAlias")) {
+                            Field field = findField(clazz, fieldName);
+                            field.setAccessible(true);
+                            Object value = field.get(data);
+                            cellValue = (value instanceof Number && ((Number) value).intValue() == 1) ? "Yes" : "No";
+                        } else {
+                            Field field = findField(clazz, fieldName);
+                            field.setAccessible(true);
+                            Object value = field.get(data);
+                            cellValue = value != null ? value.toString() : "NA";
 
-                // NUMBER(1) fields ko Yes/No mein convert kiya gaya hai
-                row.createCell(index++).setCellValue(data.getIsPaymentPosted() != null && data.getIsPaymentPosted() == 1 ? "Yes" : "No");
-                row.createCell(index++).setCellValue(data.getIsPaymentStatusReceived() != null && data.getIsPaymentStatusReceived() == 1 ? "Yes" : "No");
-                row.createCell(index++).setCellValue(data.getIsPaymentAccepted() != null && data.getIsPaymentAccepted() == 1 ? "Yes" : "No");
-                row.createCell(index++).setCellValue(data.getIsPaymentReceived() != null && data.getIsPaymentReceived() == 1 ? "Yes" : "No");
-                row.createCell(index++).setCellValue(data.getIsPaymentStatusSent() != null && data.getIsPaymentStatusSent() == 1 ? "Yes" : "No");
+                            boolean isAmountColumn = fieldName.equals("amountTran")
+                                    || fieldName.equals("srcAmountCharge")
+                                    || fieldName.equals("destAmountCharge");
 
-//                // PAYMENT_CREDIT_DATE_TIME
-//                row.createCell(index++).setCellValue(data.getPaymentCreditDateTime() != null ? UIUtils.getLocalDateTimeString(data.getPaymentCreditDateTime()) : "NA");
+                            if (isAmountColumn && !cellValue.equals("NA")) {
+                                row.createCell(colNum++).setCellValue(
+                                        Double.parseDouble(cellValue.replaceAll(",", "")) / 100.0);
+                                continue;
+                            }
 
-                row.createCell(index++).setCellValue(data.getSrcAccountTitle() != null ? data.getSrcAccountTitle() : "NA");
-                row.createCell(index++).setCellValue(data.getSrcBankCode() != null ? data.getSrcBankCode() : "NA");
-                row.createCell(index++).setCellValue(data.getServicer() != null ? data.getServicer() : "NA");
-                row.createCell(index++).setCellValue(data.getAliasStatus() != null ? data.getAliasStatus() : "NA");
-                row.createCell(index++).setCellValue(data.getAliasExpiry() != null ? data.getAliasExpiry() : "NA");
-                row.createCell(index++).setCellValue(data.getAliasStartDate() != null ? data.getAliasStartDate() : "NA");
-                row.createCell(index++).setCellValue(data.getAliasValue() != null ? data.getAliasValue() : "NA");
-                row.createCell(index++).setCellValue(data.getAliasType() != null ? data.getAliasType() : "NA");
-                row.createCell(index++).setCellValue(data.getUserDocValue() != null ? data.getUserDocValue() : "NA");
-                row.createCell(index++).setCellValue(data.getUserDocType() != null ? data.getUserDocType() : "NA");
-                row.createCell(index++).setCellValue(data.getErrorDesc() != null ? data.getErrorDesc() : "NA");
-                row.createCell(index++).setCellValue(data.getErrorCode() != null ? data.getErrorCode() : "NA");
-                row.createCell(index++).setCellValue(data.getAliasRecordId() != null ? data.getAliasRecordId() : "NA");
-                row.createCell(index++).setCellValue(data.getAccountRecordId() != null ? data.getAccountRecordId() : "NA");
-                row.createCell(index++).setCellValue(data.getSettlementDelayWallet() != null ? data.getSettlementDelayWallet() : "NA");
-                row.createCell(index++).setCellValue(data.getSrcChargeType() != null ? data.getSrcChargeType() : "NA");
-                row.createCell(index++).setCellValue(data.getSettlementDelayBank() != null ? data.getSettlementDelayBank() : "NA");
-                row.createCell(index++).setCellValue(data.getMerchantPrefix() != null ? data.getMerchantPrefix() : "NA");
-                row.createCell(index++).setCellValue(data.getIsRegistered() != null ? data.getIsRegistered() : "NA");
-                row.createCell(index++).setCellValue(data.getDestChargeWllt() != null ? data.getDestChargeWllt() : "NA");
-                row.createCell(index++).setCellValue(data.getDestChargeTypeWllt() != null ? data.getDestChargeTypeWllt() : "NA");
-                row.createCell(index++).setCellValue(data.getDestChargeBank() != null ? data.getDestChargeBank() : "NA");
-                row.createCell(index++).setCellValue(data.getDestChargeTypeBank() != null ? data.getDestChargeTypeBank() : "NA");
-                row.createCell(index++).setCellValue(data.getClosureReason() != null ? data.getClosureReason() : "NA");
-                row.createCell(index++).setCellValue(data.getClosingAuthorizer() != null ? data.getClosingAuthorizer() : "NA");
-                row.createCell(index++).setCellValue(data.getClosureDatetime() != null ? data.getClosureDatetime() : "NA");
-                row.createCell(index++).setCellValue(data.getBusinessName() != null ? data.getBusinessName() : "NA");
-                row.createCell(index++).setCellValue(data.getBatchStatusFilter() != null ? data.getBatchStatusFilter() : "NA");
-                row.createCell(index++).setCellValue(data.getBankId() != null ? data.getBankId() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastTraceRefNo() != null ? data.getRaastTraceRefNo() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastEndToEndId() != null ? data.getRaastEndToEndId() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastReconMsgId() != null ? data.getRaastReconMsgId() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastReconReportId() != null ? data.getRaastReconReportId() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastReconDebitAmount() != null ? UIUtils.formatAmount(data.getRaastReconDebitAmount()) : "NA");
-                row.createCell(index++).setCellValue(data.getRaastReconCreditAmount() != null ? UIUtils.formatAmount(data.getRaastReconCreditAmount()) : "NA");
-                row.createCell(index++).setCellValue(data.getRaastReconTotalNetEntries() != null ? data.getRaastReconTotalNetEntries() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastReconTotalNetAmount() != null ? UIUtils.formatAmount(data.getRaastReconTotalNetAmount()) : "NA");
-                row.createCell(index++).setCellValue(data.getRaastReconTotalNetIndicator() != null ? data.getRaastReconTotalNetIndicator() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastReconTotalCreditNetEntries() != null ? data.getRaastReconTotalCreditNetEntries() : "NA");
-                row.createCell(index++).setCellValue(data.getRaastReconTotalCreditNetAmount() != null ? UIUtils.formatAmount(data.getRaastReconTotalCreditNetAmount()) : "NA");
-                row.createCell(index++).setCellValue(data.getRaastReconTotalDebitNetEntries() != null ? data.getRaastReconTotalDebitNetEntries() : "NA");
-
-// --- New Cell  ---
-                row.createCell(index++).setCellValue(data.getIsAliasRegistered() != null ? data.getIsAliasRegistered() : "NA");
-                row.createCell(index++).setCellValue(data.getIsAliasDefault() != null ? data.getIsAliasDefault() : "NA");
-                row.createCell(index++).setCellValue(data.getBeneficiaryId() != null ? data.getBeneficiaryId() : "NA");
-                row.createCell(index++).setCellValue(data.getBeneBankCode() != null ? data.getBeneBankCode() : "NA");
-                row.createCell(index++).setCellValue(data.getBeneAcctTitle() != null ? data.getBeneAcctTitle() : "NA");
-                row.createCell(index++).setCellValue(data.getIsBeneficiaryAlias() != null ? data.getIsBeneficiaryAlias() : "NA");
-                row.createCell(index++).setCellValue(data.getPaymentPurpose() != null ? data.getPaymentPurpose() : "NA");
-                row.createCell(index++).setCellValue(data.getChannelId() != null ? data.getChannelId() : "NA");
-                row.createCell(index++).setCellValue(data.getIsReversalInitiated() != null ? data.getIsReversalInitiated() : "NA");
-                row.createCell(index++).setCellValue(data.getIsReversalSuccess() != null ? data.getIsReversalSuccess() : "NA");
-                row.createCell(index++).setCellValue(data.getReversalReason() != null ? data.getReversalReason() : "NA");
-                row.createCell(index++).setCellValue(data.getIsMerchantTxn() != null ? data.getIsMerchantTxn() : "NA");
-                row.createCell(index++).setCellValue(data.getRuleId() != null ? data.getRuleId().toString() : "NA");
-                row.createCell(index++).setCellValue(data.getBeneBankAcctNo() != null ? data.getBeneBankAcctNo() : "NA");
-                row.createCell(index++).setCellValue(data.getPurposeOfTxn() != null ? data.getPurposeOfTxn() : "NA");
-                row.createCell(index++).setCellValue(data.getMapId() != null ? data.getMapId() : "NA");
-// --- End ---
-
+                            if (fieldName.equals("tranDateTime") && cellValue.length() == 14) {
+                                try {
+                                    SimpleDateFormat inputFormat = new SimpleDateFormat("yyyyMMddHHmmss");
+                                    SimpleDateFormat outputFormat = new SimpleDateFormat("MMM dd, yyyy HH:mm:ss");
+                                    cellValue = outputFormat.format(inputFormat.parse(cellValue));
+                                } catch (java.text.ParseException ignored) {}
+                            }
+                        }
+                    } catch (NoSuchFieldException e) {
+                        cellValue = "N/A";
+                    } catch (Exception e) {
+                        cellValue = "ERROR";
+                        Logger.error("Error accessing field " + fieldName + ": " + e.getLocalizedMessage());
+                    }
+                    row.createCell(colNum++).setCellValue(cellValue);
+                }
             }
 
-            for (int initializer = 0; initializer < columns.length; initializer++) {
-                sheet.autoSizeColumn(initializer);
+            for (int i = 0; i < EXCEL_COLUMNS_ORDER.size(); i++) {
+                sheet.autoSizeColumn(i);
             }
 
             byte[] bytes = convertToByteArray(workbook);
             StreamRegistration registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(
-                    new StreamResource("TransactionLog.xlsx",  new InputStreamFactory() {
+                    new StreamResource("TransactionLog.xlsx", new InputStreamFactory() {
                         @Override
                         public InputStream createInputStream() {
                             return new ByteArrayInputStream(bytes);
@@ -1806,11 +1672,6 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
             );
             UI.getCurrent().getPage().setLocation(registration.getResourceUri());
 
-        }
-        catch (FileNotFoundException e) {
-            Logger.error("Error in Downloading File(TransactionLogListView): \n" + ExceptionUtils.getStackTrace(e));
-        } catch (IOException e) {
-            Logger.error("Error in Downloading File(TransactionLogListView): \n" + ExceptionUtils.getStackTrace(e));
         } catch (Exception e) {
             Logger.error("Error in Downloading File(TransactionLogListView): \n" + ExceptionUtils.getStackTrace(e));
         }
@@ -1960,6 +1821,7 @@ public class TransactionLogListView extends SplitViewFrame implements BeforeEnte
         put("purposeOfTxn", "TransactionLog.purposeOfTxn");
         put("mapId", "TransactionLog.mapId");
         // --- End 03/11/2025 ---
+        put("iban", "TransactionLog.iban");
     }};
 
     public static final java.util.Map<String, String> EXCEL_COLUMNS_MAP = Collections.unmodifiableMap(EXCEL_COLUMNS_MAP_INTERNAL);
