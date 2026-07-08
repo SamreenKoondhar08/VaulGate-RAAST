@@ -751,6 +751,9 @@ public class TransactionLog extends BaseEntity<Long> {
     @Column(name = "CANCEL_REQ_SUBMITTED")
     private String cancelReqSubmitted;
 
+    @Column(name = "IBAN", length = 34)
+    private String iban;
+
     //end //Samreen Koondhar
 //    public DateTime getDateTimeObject(String stringDate) {
 //        if(stringDate == null){return null;}
@@ -2626,6 +2629,14 @@ public class TransactionLog extends BaseEntity<Long> {
         return beneBankAcctNo;
     }
 
+
+    public String getIban() {
+        return iban;
+    }
+
+    public void setIban(String iban) {
+        this.iban = iban;
+    }
     public void setBeneBankAcctNo(String beneBankAcctNo) {
         this.beneBankAcctNo = beneBankAcctNo;
     }

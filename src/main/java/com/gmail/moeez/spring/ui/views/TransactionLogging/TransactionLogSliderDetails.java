@@ -1286,6 +1286,14 @@ public class TransactionLogSliderDetails extends Div {
 		mapId.getContent().setSpacing(Bottom.XS);
 		div.add(mapId);
 
+
+		// IBAN
+		CustomListItem iban = new CustomListItem(UIUtils.createTertiaryIcon(VaadinIcon.CREDIT_CARD),
+				textGenerator(transactionLog.getIban() != null ? transactionLog.getIban() : "NA"), getTranslation("TransactionLog.iban"));
+		iban.getContent().setAlignItems(FlexComponent.Alignment.BASELINE);
+		iban.getContent().setSpacing(Bottom.XS);
+		div.add(iban);
+
 // --- End ---
 
 		return div;
