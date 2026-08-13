@@ -14,7 +14,7 @@ public enum Access {
 
     //Vaadin Access Starts from here.
 
-    PARENT_NODE(100, ROOT, "VaulPay Permissions"),
+    PARENT_NODE(100, ROOT, "VaulRail Permissions"),
 
 
     VDN_USER(106, PARENT_NODE, "Users"),
