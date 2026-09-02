@@ -95,7 +95,11 @@ public class ActiveTransactionMonitoringListView extends SplitViewFrame implemen
 
             attachEvent.getUI().setPollInterval(10000);
             registration = attachEvent.getUI().addPollListener( e -> {
-                this.grid.setItems(this.transactionLogImplementation.findAllMVTransactionLogs());
+                try {
+                    this.grid.setItems(this.transactionLogImplementation.findAllMVTransactionLogs());
+                } catch (Exception ex) {
+                    Logger.error("Error refreshing Active Transactions grid: \n" + ExceptionUtils.getStackTrace(ex));
+                }
             });
 
             secLog(UserAction.VIEW_PAGE, "Page Started");
